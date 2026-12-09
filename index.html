@@ -651,9 +651,9 @@ const ORGEL_WHY = {
   calm:'두 곳의 기압 차이가 거의 없으면 바람이 약해요.'
 };
 // ---------- 땅 넓히기 ----------
-// 섬 크기(칸): 처음 12×12에서 시작해 골드를 내고 넓혀요
-const LAND = [12, 14, 16, 18, 20];
-const LAND_COST = [0, 300, 800, 2000, 5000];
+// 섬 크기(칸): 처음 14×14에서 시작해 골드를 내고 넓혀요 (최대 30×30)
+const LAND = [14, 18, 22, 26, 30];
+const LAND_COST = [0, 300, 1000, 2500, 6000];
 const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 해'];
 // =====================================================================
 //  모여봐요 과학의숲 2 — 게임 엔진
@@ -661,7 +661,8 @@ const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 
 // 주소 끝에 #all 을 붙이면 모든 단계를 끝낸 체험용 숲이 열려요 (학생 저장과 따로 저장)
 const DEMO = location.hash === '#all' || !!window.SF_DEMO;
 const SAVE_KEY = DEMO ? 'sciforest2_demo' : 'sciforest2_v1';
-const N = 20, TW = 64, TH = 32, OX = N*TW/2, OY = 230;
+const N = 30, TW = 64, TH = 32, OX = N*TW/2, OY = 230;
+const VIEW_MAX_W = 22*TW + 48; // 이보다 넓은 섬은 양옆이 잘리고 끌어서 둘러봐요
 const landSize = () => LAND[S.land||0], landOff = () => (N - landSize())/2;
 const inLand = (i,j) => { const o = landOff(), s = landSize(); return i >= o && j >= o && i < o+s && j < o+s; };
 const IT = {}; ITEMS.forEach(i => IT[i.id] = i);
@@ -676,7 +677,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qbase:{}, land:0, landVer:2, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qbase:{}, land:0, landVer:3, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -698,10 +699,11 @@ function load(){
       s.stats.crafts = Object.assign(defState().stats.crafts, (d.stats||{}).crafts||{});
       s.stats.gen = Object.assign(defState().stats.gen, (d.stats||{}).gen||{});
       s.eco = Object.assign(defState().eco, d.eco||{});
-      if(d.landVer !== 2){ // 예전 16×16 저장을 20×20 섬 가운데로 옮기기
-        s.buildings.forEach(b => { b.x += 2; b.y += 2; });
-        const np = {}; Object.entries(s.paths||{}).forEach(([k,v]) => { const [i,j] = k.split(',').map(Number); np[(i+2)+','+(j+2)] = v; }); s.paths = np;
-        s.land = 2; s.landVer = 2;
+      if(d.landVer !== 3){ // 예전 저장(16칸·20칸 지도)을 30칸 지도 가운데로 옮기기
+        const shift = d.landVer === 2 ? 5 : 7, oldSize = d.landVer === 2 ? [12,14,16,18,20][d.land||0] : 16;
+        s.buildings.forEach(b => { b.x += shift; b.y += shift; });
+        const np = {}; Object.entries(s.paths||{}).forEach(([k,v]) => { const [i,j] = k.split(',').map(Number); np[(i+shift)+','+(j+shift)] = v; }); s.paths = np;
+        s.land = LAND.findIndex(x => x >= oldSize); s.landVer = 3;
       }
       return s;
     }
@@ -953,14 +955,15 @@ function canPlace(id, x, y, rot, ignoreUid){
   return true;
 }
 
+const effZoom = () => S.zoom * Math.max(1, mapBox().w / VIEW_MAX_W);
 function mapBox(){ // 지금 섬 크기에 맞춘 화면 범위 (다음 확장 자리까지 살짝 보이게)
-  const o = landOff(), ls = landSize(), m = S.land < LAND.length-1 ? 1 : 0;
+  const o = landOff(), ls = landSize(), m = S.land < LAND.length-1 ? (LAND[S.land+1]-ls)/2 : 0;
   const L = P(o-m, o+ls+m), R = P(o+ls+m, o-m), T = P(o-m, o-m), B = P(o+ls+m, o+ls+m);
   return {x:L[0]-24, y:T[1]-250, w:R[0]-L[0]+48, h:B[1]-T[1]+250+70};
 }
 function renderMap(){
   const svg = $('#map');
-  const bx = mapBox(), z = S.zoom, vw = bx.w/z, vh = bx.h/z;
+  const bx = mapBox(), z = effZoom(), vw = bx.w/z, vh = bx.h/z;
   const cx = bx.x + bx.w/2 + S.panX, cy = bx.y + bx.h/2 + S.panY;
   svg.setAttribute('viewBox', `${cx-vw/2} ${cy-vh/2} ${vw} ${vh}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
@@ -971,7 +974,7 @@ function renderMap(){
   // 섬 옆면
   const lo = landOff(), ls = landSize();
   // 다음에 넓힐 자리 미리 보기
-  if(S.land < LAND.length-1){ const no = lo-1, ns = ls+2; sv('polygon', {points:pts([P(no,no),P(no+ns,no),P(no+ns,no+ns),P(no,no+ns)]), fill:'rgba(220,230,250,.10)', stroke:'rgba(220,230,250,.55)', 'stroke-width':2, 'stroke-dasharray':'8 8'}, svg); const c = P(no+ns, no+ns); svgText(svg, c[0], c[1]+26, 14, `🏝️ 다음 확장: ${ns}×${ns} · 🪙${fmt(LAND_COST[S.land+1])}`, {fill:'rgba(230,236,255,.9)', 'font-weight':800}); }
+  if(S.land < LAND.length-1){ const ns = LAND[S.land+1], no = (N - ns)/2; sv('polygon', {points:pts([P(no,no),P(no+ns,no),P(no+ns,no+ns),P(no,no+ns)]), fill:'rgba(220,230,250,.10)', stroke:'rgba(220,230,250,.55)', 'stroke-width':2, 'stroke-dasharray':'8 8'}, svg); const c = P(no+ns, no+ns); svgText(svg, c[0], c[1]+26, 14, `🏝️ 다음 확장: ${ns}×${ns} · 🪙${fmt(LAND_COST[S.land+1])}`, {fill:'rgba(230,236,255,.9)', 'font-weight':800}); }
   const L = P(lo,lo+ls), B = P(lo+ls,lo+ls), R = P(lo+ls,lo);
   sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:'#6b5a7a'}, svg);
   sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:'#4e4064'}, svg);
@@ -1101,7 +1104,7 @@ function setupMapInput(){
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if(Math.abs(dx) + Math.abs(dy) > 10) drag.moved = true;
     if(painting && e.buttons){ paintAt(cellAt(e)); return; }
-    if(drag.moved && S.zoom > 1 && !placing){ const k = mapBox().w/S.zoom / svg.clientWidth; S.panX = drag.px - dx*k; S.panY = drag.py - dy*k; clampPan(); renderMap(); }
+    if(drag.moved && effZoom() > 1 && !placing){ const k = mapBox().w/effZoom() / svg.clientWidth; S.panX = drag.px - dx*k; S.panY = drag.py - dy*k; clampPan(); renderMap(); }
   });
   svg.addEventListener('pointerup', e => {
     const d = drag; drag = null;
@@ -1110,7 +1113,7 @@ function setupMapInput(){
     onMapTap(e);
   });
 }
-function clampPan(){ const bx = mapBox(), mx = bx.w*(1-1/S.zoom)/2, my = bx.h*(1-1/S.zoom)/2; S.panX = Math.max(-mx, Math.min(mx, S.panX)); S.panY = Math.max(-my, Math.min(my, S.panY)); }
+function clampPan(){ const bx = mapBox(), z = effZoom(), mx = bx.w*(1-1/z)/2, my = bx.h*(1-1/z)/2; S.panX = Math.max(-mx, Math.min(mx, S.panX)); S.panY = Math.max(-my, Math.min(my, S.panY)); }
 function onMapTap(e){
   if(placing){
     const c = cellAt(e); const it = itemOf(placing.id); const [w,d] = placing.rot ? [it.d,it.w] : [it.w,it.d];
@@ -1688,7 +1691,7 @@ function openBuild(tab='craft'){
   if(tab === 'land'){
     const lv = S.land, max = LAND.length-1, next = LAND[lv+1], cost = LAND_COST[lv+1];
     box.innerHTML = `<div class="land"><div class="lsteps">${LAND.map((s,i)=>`<div class="ls ${i<=lv?'on':''} ${i===lv+1?'nx':''}"><b>${s}×${s}</b><small>${i===0?'처음':i<=lv?'완료':'🪙'+fmt(LAND_COST[i])}</small></div>`).join('<i>›</i>')}</div>
-      ${lv < max ? `<p>지금 섬: <b>${LAND[lv]}×${LAND[lv]}칸</b> → 넓히면 <b>${next}×${next}칸</b> (테두리가 한 겹씩 늘어나요)</p><button class="mbtn gold big" id="land-go" ${S.gold<cost?'disabled':''}>🏝️ 섬 넓히기 (🪙${fmt(cost)})</button>${S.gold<cost?`<p class="lack">골드가 ${fmt(cost-S.gold)} 모자라요. 자원을 팔거나 퀘스트를 깨서 모아 보세요.</p>`:''}` : '<p>🎉 섬을 가장 넓게(20×20칸) 넓혔어요!</p>'}</div>`;
+      ${lv < max ? `<p>지금 섬: <b>${LAND[lv]}×${LAND[lv]}칸</b> → 넓히면 <b>${next}×${next}칸</b> (테두리가 두 겹씩 늘어나요)</p><button class="mbtn gold big" id="land-go" ${S.gold<cost?'disabled':''}>🏝️ 섬 넓히기 (🪙${fmt(cost)})</button>${S.gold<cost?`<p class="lack">골드가 ${fmt(cost-S.gold)} 모자라요. 자원을 팔거나 퀘스트를 깨서 모아 보세요.</p>`:''}` : `<p>🎉 섬을 가장 넓게(${LAND[max]}×${LAND[max]}칸) 넓혔어요!</p>`}</div>`;
     const lgo = box.querySelector('#land-go');
     if(lgo) lgo.onclick = () => { if(S.gold < cost) return; S.gold -= cost; S.land++; sndFan(); m.close(); afterChange(); go('forest'); banner(`🏝️ 섬이 ${next}×${next}칸으로 넓어졌어요!`); };
     return;
@@ -1843,7 +1846,7 @@ function applyDemo(){
   S.stats.crafts = {constel:40, compost:60, oxygen:50, cloud:40}; S.stats.gen = {lantern:400, windmill:800};
   ['clear','snow','wind','calm'].forEach(w => S.stats.weatherSeen[w] = 1);
   S.land = LAND.length-1;
-  const add = (id, x, y, rot=0) => { x += 2; y += 2; if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
+  const add = (id, x, y, rot=0) => { x += 7; y += 7; if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
   add('worldtree',6,1); add('telescope',11,1); add('compost',13,5); add('collector',2,9); add('cloudlab',1,4);
   add('lantern',10,8); add('windmill',1,12); add('musicbox',13,7); add('cabin',13,11);
   for(let i=9;i<13;i++) for(let j=11;j<13;j++) add('greenhouse',i,j);
@@ -1854,7 +1857,7 @@ function applyDemo(){
   add('xtree',10,4); add('xtree',3,3); add('snowman',4,14); add('snowman',3,14); add('sled',14,9); add('gift',5,9); add('gift',9,4); add('balloon',7,10); add('lamp',8,8); add('lamp',5,5);
   add('flowerbed',11,6); add('flowerbed',4,5,1); add('flowerbed',9,9); add('flowerbed',12,9,1);
   S.buildings.filter(b => b.id==='telescope')[0].done = 3;
-  for(let i=1;i<15;i++) S.paths[(i+2)+','+12] = 'p_snow'; for(let j=4;j<16;j++) S.paths['10,'+(j+2)] = 'p_snow'; for(let i=9;i<13;i++) S.paths[(i+2)+','+15] = 'p_deck';
+  for(let i=1;i<15;i++) S.paths[(i+7)+','+17] = 'p_snow'; for(let j=4;j<16;j++) S.paths['15,'+(j+7)] = 'p_snow'; for(let i=9;i<13;i++) S.paths[(i+7)+','+20] = 'p_deck';
   // 업적: 대부분 받음, 3개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
   ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, [0,0,15,15,0,15][k], [10,11,6,7,12,12][k]));
