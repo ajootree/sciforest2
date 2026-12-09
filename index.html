@@ -989,8 +989,9 @@ function renderMap(){
     const k = i+','+j, pth = S.paths[k];
     let f;
     if(pth){ const pd = PATHS.find(p => p.id === pth); f = pd.col[(i+j)%2]; }
-    else { const v = ((i*7 + j*13) % 5); f = ['#dfe6f7','#e8eefb','#d3dcf2','#e3e9f8','#dbe3f5'][v]; }
-    sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke:'rgba(90,100,150,.16)', 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
+    else f = (i+j)%2 ? '#e4eaf8' : '#e0e7f6';
+    const grid = editMode || placing;
+    sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke: grid ? 'rgba(90,100,150,.18)' : f, 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
   }
   // 건물 (뒤에서 앞으로)
   const list = S.buildings.slice().sort((a,b) => { const [aw,ad] = fp(a), [bw,bd] = fp(b); return (a.x+aw+a.y+ad) - (b.x+bw+b.y+bd) || a.x - b.x; });
@@ -1854,21 +1855,30 @@ function applyDemo(){
   S.stats.crafts = {constel:40, compost:60, oxygen:50, cloud:40}; S.stats.gen = {lantern:400, windmill:800};
   ['clear','snow','wind','calm'].forEach(w => S.stats.weatherSeen[w] = 1);
   S.land = LAND.length-1;
-  const add = (id, x, y, rot=0) => { x += 7; y += 7; if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
-  add('worldtree',6,1); add('telescope',11,1); add('compost',13,5); add('collector',2,9); add('cloudlab',1,4);
-  add('lantern',10,8); add('windmill',1,12); add('musicbox',13,7); add('cabin',13,11);
-  for(let i=9;i<13;i++) for(let j=11;j<13;j++) add('greenhouse',i,j);
+  const add = (id, x, y, rot=0) => { if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
+  // 길: 세계수 광장(나무 데크) + 네 방향 눈길
+  for(let i=11;i<=17;i++) for(let j=11;j<=17;j++) if(i===11||i===17||j===11||j===17) S.paths[i+','+j] = 'p_deck';
+  for(let k=3;k<=26;k++){ if(k<11||k>17){ S.paths[k+',14'] = 'p_snow'; S.paths['14,'+k] = 'p_snow'; } }
+  // 가운데: 세계수와 등불
+  add('worldtree',13,13); add('lamp',12,12); add('lamp',16,12); add('lamp',12,16); add('lamp',16,16);
+  // 위쪽(별빛 관측): 망원경탑·별빛 등불·궁전
+  add('telescope',7,7); add('lantern',10,7); add('lux_palace',6,3); add('lux_aurora',10,3);
+  // 오른쪽(가공·발전): 퇴비함·포집기·구름 공방·풍차·오르골
+  add('compost',19,6); add('collector',22,6); add('cloudlab',19,9); add('windmill',22,9); add('musicbox',25,7);
+  // 왼쪽(농사): 온실 6칸·꽃밭·오두막
+  for(let i=5;i<8;i++) for(let j=19;j<21;j++) add('greenhouse',i,j);
   S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
-  [[0,1],[1,0],[15,2],[14,0],[15,8],[0,7],[1,15],[15,15],[0,14],[15,4]].forEach(([x,y]) => add('evergreen',x,y));
-  S.buildings.filter(b => b.id==='evergreen').forEach((b,k) => b.cones = k%3);
-  add('lux_palace',2,0); add('lux_aurora',6,6); add('lux_dtree',5,12); add('lux_dragon',11,14); add('lux_moai',4,7); add('lux_doc',8,4); add('lux_sled',7,14);
-  add('xtree',10,4); add('xtree',3,3); add('snowman',4,14); add('snowman',3,14); add('sled',14,9); add('gift',5,9); add('gift',9,4); add('balloon',7,10); add('lamp',8,8); add('lamp',5,5);
-  add('flowerbed',11,6); add('flowerbed',4,5,1); add('flowerbed',9,9); add('flowerbed',12,9,1);
+  add('flowerbed',5,22); add('flowerbed',7,22); add('cabin',9,19); add('snowman',10,23); add('sled',5,24);
+  // 아래쪽(사치품 정원)
+  add('lux_dtree',19,19); add('lux_dragon',22,19); add('lux_moai',19,23); add('lux_doc',21,23); add('lux_sled',23,23);
+  add('xtree',17,20); add('gift',18,22); add('balloon',20,17);
+  // 가장자리 상록수 숲
+  [[1,1],[2,1],[1,2],[27,1],[28,2],[27,3],[1,27],[2,28],[1,26],[27,27],[28,26],[26,28],[1,14],[28,14],[14,1],[14,28]].forEach(([x,y]) => add('evergreen',x,y));
+  S.buildings.filter(b => b.id==='evergreen').forEach((b,k) => b.cones = k%4===0 ? 2 : 0);
   S.buildings.filter(b => b.id==='telescope')[0].done = 3;
-  for(let i=1;i<15;i++) S.paths[(i+7)+','+17] = 'p_snow'; for(let j=4;j<16;j++) S.paths['15,'+(j+7)] = 'p_snow'; for(let i=9;i<13;i++) S.paths[(i+7)+','+20] = 'p_deck';
   // 업적: 대부분 받음, 3개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
-  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, [0,0,15,15,0,15][k], [10,11,6,7,12,12][k]));
+  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, 15, 19+k));
   ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
   // 생태 숲: 균형 좋음
   S.eco.slots = ['h_grass','h_grass','h_pine','h_moss','h_rabbit','h_squirrel','h_sparrow','h_fox','h_owl','h_mush','h_worm','h_bear'];
