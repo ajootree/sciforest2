@@ -340,9 +340,10 @@ function drawBody(g, b){
   // 선택 테두리
   sv('polygon', {points:pts(foot), fill:'rgba(253,230,138,.35)', stroke:'#f59e0b', 'stroke-width':3, class:'hl'}, g);
   const size = 30 + 12*Math.max(w,d);
-  if(it.img){
+  const art = it.img || ART[b.id];
+  if(art){
     const W = (w+d)*TW/2 * 1.05, H = W; const bx = P(x, y+d)[0], bottom = P(x+w, y+d)[1];
-    const im = sv('image', {href:it.img, x:bx - W*.025, y:bottom - H, width:W, height:H}, g);
+    const im = sv('image', {href:art, x:bx - W*.025, y:bottom - H, width:W, height:H}, g);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
   } else if(it.tile){
     sv('polygon', {points:pts(foot), fill:it.c[0], stroke:'#3f6a63', 'stroke-width':1.5}, g);
@@ -885,7 +886,7 @@ function renderEco(){
       else if(h.role==='w') ani = h.id==='h_bird' ? (Math.random()<.5?'🦢':'') : h.ani + '💤';
       else if(h.role==='p') ani = E.p > 0 ? (h.id==='h_moss'?'🟩':'🌱').repeat(Math.max(1, Math.min(5, Math.round(E.p/(30*Math.max(1,c.p))*5)))) : '';
       else if(h.role==='d') ani = h.ani || '';
-      d.innerHTML = `<span class="role r-${h.role}">${ROLE_NAME[h.role]}</span><span class="hab">${h.e}</span><span class="ani">${ani}</span>${h.name}`;
+      d.innerHTML = `<span class="role r-${h.role}">${ROLE_NAME[h.role]}</span><span class="hab">${ART[h.id] ? `<img src="${ART[h.id]}" style="height:64px">` : h.e}</span><span class="ani">${ani}</span>${h.name}`;
     } else d.innerHTML = '<span style="font-size:22px;opacity:.5">＋</span>빈 자리';
     d.onclick = () => s ? slotPanel(i) : toast('오른쪽 목록에서 서식지를 골라 들여요');
     sl.appendChild(d);
@@ -1159,7 +1160,17 @@ function tick(){
   if(tickN % 5 === 0) save();
 }
 
+
+// ---------- 그림 자동 불러오기 ----------
+// assets/items/<id>.png, assets/habitats/<id>.png 파일이 있으면 자동으로 상자·이모지 대신 그림을 써요.
+const ART = {};
+function loadArt(){
+  const ids = ITEMS.map(i => ['assets/items/', i.id]).concat(ACHS.map(a => ['assets/items/', 't_'+a.id]), HABITATS.map(h => ['assets/habitats/', h.id]));
+  ids.forEach(([dir, id]) => { const im = new Image(); im.onload = () => { ART[id] = dir + id + '.png'; clearTimeout(loadArt._t); loadArt._t = setTimeout(render, 200); }; im.src = dir + id + '.png'; });
+}
+
 function init(){
+  loadArt();
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
