@@ -549,7 +549,9 @@ const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 
 // =====================================================================
 //  모여봐요 과학의숲 2 — 게임 엔진
 // =====================================================================
-const SAVE_KEY = 'sciforest2_v1';
+// 주소 끝에 #all 을 붙이면 모든 단계를 끝낸 체험용 숲이 열려요 (학생 저장과 따로 저장)
+const DEMO = location.hash === '#all' || !!window.SF_DEMO;
+const SAVE_KEY = DEMO ? 'sciforest2_demo' : 'sciforest2_v1';
 const N = 16, TW = 64, TH = 32, OX = N*TW/2, OY = 170;
 const VBW = N*TW, VBH = OY + N*TH + 60;
 const IT = {}; ITEMS.forEach(i => IT[i.id] = i);
@@ -1594,6 +1596,38 @@ function endingSun(){
   e.querySelector('#eok').onclick = () => { e.remove(); stageChanged(); render(); };
 }
 
+
+// ---------- 체험용: 모든 단계 완료 상태 ----------
+function applyDemo(){
+  S = defState();
+  Object.assign(S, {name:'별빛반 숲', introSeen:true, gold:99999, questStep:QUESTS.length, treeLit:true, ending:3, light:240, night:true, weather:'clear', weatherAt:now()+120e3});
+  Object.keys(RES).forEach(k => S.res[k] = 300);
+  S.quiz = {1:40,2:40,3:40,4:40};
+  Object.assign(S.stats, {sells:30, harvest:60, bulk:10, fert:12, stars:24, starBest:8, nightStar:60, balloons:12, cones:30, chal:3, chalBest:9, arcade:2, arcBest:5, birdVisits:20, bearTaps:4, painted:40});
+  S.stats.crafts = {constel:40, compost:60, oxygen:50, cloud:40}; S.stats.gen = {lantern:400, windmill:800};
+  ['clear','snow','wind','calm'].forEach(w => S.stats.weatherSeen[w] = 1);
+  const add = (id, x, y, rot=0) => { if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
+  add('worldtree',6,1); add('telescope',11,1); add('compost',13,5); add('collector',2,9); add('cloudlab',1,4);
+  add('lantern',10,8); add('windmill',1,12); add('cabin',13,11);
+  for(let i=9;i<13;i++) for(let j=11;j<13;j++) add('greenhouse',i,j);
+  S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
+  [[0,1],[1,0],[15,2],[14,0],[15,8],[0,7],[1,15],[15,15],[0,14],[15,4]].forEach(([x,y]) => add('evergreen',x,y));
+  S.buildings.filter(b => b.id==='evergreen').forEach((b,k) => b.cones = k%3);
+  add('lux_palace',2,0); add('lux_aurora',6,6); add('lux_dtree',5,12); add('lux_dragon',11,14); add('lux_moai',4,7); add('lux_doc',8,4); add('lux_sled',7,14);
+  add('xtree',10,4); add('xtree',3,3); add('snowman',4,14); add('snowman',3,14); add('sled',14,9); add('gift',5,9); add('gift',9,4); add('balloon',7,10); add('lamp',8,8); add('lamp',5,5);
+  add('flowerbed',11,6); add('flowerbed',4,5,1); add('flowerbed',9,9); add('flowerbed',12,9,1);
+  S.buildings.filter(b => b.id==='telescope')[0].done = 3;
+  for(let i=1;i<15;i++) S.paths[i+',10'] = 'p_snow'; for(let j=4;j<16;j++) S.paths['8,'+j] = 'p_snow'; for(let i=9;i<13;i++) S.paths[i+',13'] = 'p_deck';
+  // 업적: 대부분 받음, 3개는 받기 대기
+  ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
+  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, [0,0,15,15,0,15][k], [10,11,6,7,12,12][k]));
+  ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
+  // 생태 숲: 균형 좋음
+  S.eco.slots = ['h_grass','h_grass','h_pine','h_moss','h_rabbit','h_squirrel','h_sparrow','h_fox','h_owl','h_mush','h_worm','h_bear'];
+  Object.assign(S.eco, {p:110, h:8, c:3, gifts:3, good:true, everGood:true, everBad:true, status:'good', msg:'좋음 · 생태계가 균형을 이루고 있어요'});
+  save();
+}
+
 // ---------- 시작 이야기 ----------
 // 장면 구성과 흐름은 '다섯 마을 수호대(424-climate-town)' 인트로를 참고했어요:
 // 한 장면에 짧은 한 줄 · 타자 효과 · 화면이 천천히 다가가는 연출 · 어두운 장면 뒤 암전 · 건너뛰기/다음 장면 버튼 · 쪽수 표시
@@ -1718,6 +1752,7 @@ function loadArt(){
 }
 
 function init(){
+  if(DEMO && !S.introSeen) applyDemo();
   loadArt();
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
@@ -1735,7 +1770,8 @@ function init(){
   addEventListener('resize', () => render());
   if(S.weatherAt === 0) S.weatherAt = now() + 60e3;
   go('forest');
-  if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
+  if(DEMO) banner('🧪 체험용 숲 · 모든 단계를 끝낸 상태예요 (학생 기록과 따로 저장)');
+  else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
   setInterval(tick, 1000);
   requestAnimationFrame(animShoot);
   // 개발용: 주소 끝에 #dev 를 붙이면 자원이 넉넉해져요
