@@ -529,22 +529,40 @@ function tapBuilding(b){
   if(b.id === 'snowman'){ toast('⛄ 안녕! 춥지만 즐거운 밤이야'); return; }
   toast(`${it.e} ${it.name}`);
 }
+// 재료 → 결과 카드 줄
+function chip(k, n, opts={}){
+  const isLight = k === 'light', r = isLight ? {e:'💡', n:'빛'} : RES[k];
+  const have = isLight ? null : S.res[k];
+  const lack = !isLight && opts.inp && have < n;
+  return `<div class="chip ${lack?'lack':''} ${opts.out?'out':''}"><span class="ce">${r.e}</span><span class="cn">${r.n}</span><b class="cv">${opts.inp?'':'+'}${n}</b>${have!==null && opts.inp ? `<small>가진 것 ${fmt(have)}</small>` : (opts.note ? `<small>${opts.note}</small>` : '')}</div>`;
+}
+function recipeHTML(inp, outK, outN, outNote){
+  return `<div class="rcp">${Object.entries(inp).map(([k,v]) => chip(k, v, {inp:true})).join('<span class="plus">+</span>')}<span class="arrow">➜</span>${chip(outK, outN, {out:true, note:outNote})}</div>`;
+}
+function panelHead(it, sub){ return `<div class="pnl-head"><span class="pic">${it.e}</span><div><h2>${it.name}</h2><p>${sub}</p></div></div>`; }
+function segHTML(maxN){
+  const opts = [1,5,10].filter(n => n <= Math.max(1,maxN));
+  return `<div class="seg">${opts.map((n,i)=>`<button data-n="${n}" class="${i===0?'on':''}" ${maxN<n?'disabled':''}>${n}번</button>`).join('')}<button data-n="${maxN}" ${maxN<1?'disabled':''}>최대 ${maxN}번</button></div>`;
+}
 function craftPanel(b){
-  const it = itemOf(b.id), r = it.recipe, out = RES[r.out];
-  const inpTxt = Object.entries(r.inp).map(([k,v]) => `${RES[k].e}${RES[k].n} ${v}`).join(' + ');
+  const it = itemOf(b.id), r = it.recipe;
+  if(b.done > 0 && b.q === 0){ collect(b); return; }
   const maxN = Math.min(...Object.entries(r.inp).map(([k,v]) => Math.floor(S.res[k]/v)));
-  const bonus = (b.id==='compost' && S.eco.good) ? ' <b style="color:#16a34a">(생태 숲 보너스 ×2)</b>' : '';
-  const m = modal(`<h2>${it.e} ${it.name}</h2>
-    <p style="margin-bottom:8px">${inpTxt} → ${out.e} ${out.n} ${r.n}개${bonus} · ${r.time}초</p>
-    ${r.night ? `<p style="font-size:13px;color:#4f46e5;margin-bottom:8px">🌙 별은 밤에만 보여서 밤에만 작동해요. ${S.night?'지금은 밤이라 작동 중!':'지금은 낮이라 쉬는 중이에요.'}</p>`:''}
-    <p style="font-size:13px;margin-bottom:12px">가진 재료로 ${maxN}번 가공할 수 있어요 · 대기 중 ${b.q}번 · 완료 ${b.done}개</p>
-    <div class="row"><button class="mbtn" id="c1" ${maxN<1?'disabled':''}>1번 가공</button><button class="mbtn" id="c5" ${maxN<5?'disabled':''}>5번 가공</button><button class="mbtn sub" id="cmax" ${maxN<1?'disabled':''}>모두 (${maxN}번)</button><span class="spacer"></span><button class="mbtn" id="cget" ${b.done<1?'disabled':''}>받기 ${out.e}${b.done}</button></div>`);
-  const queue = n => { for(let k=0;k<n;k++) pay(r.inp); if(b.q === 0) b.t = now() + r.time*1000; b.q += n; sndCoin(); m.close(); afterChange(); };
-  m.querySelector('#c1').onclick = () => queue(1);
-  m.querySelector('#c5').onclick = () => queue(5);
-  m.querySelector('#cmax').onclick = () => queue(maxN);
-  m.querySelector('#cget').onclick = () => { collect(b); m.close(); };
-  if(b.done > 0 && b.q === 0){ collect(b); m.close(); }
+  const bonus = b.id==='compost' && S.eco.good;
+  const paused = r.night && !S.night;
+  const left = b.q > 0 ? Math.max(0, Math.ceil((b.t - now())/1000)) : 0;
+  const pct = b.q > 0 ? Math.min(100, (1 - left/r.time)*100) : 0;
+  const m = modal(`${panelHead(it, it.desc)}
+    ${recipeHTML(r.inp, r.out, r.n*(bonus?2:1), `⏱ ${r.time}초${bonus?' · 생태 숲 ×2':''}`)}
+    ${r.night ? `<div class="note ${paused?'warn':''}">${paused?'☀️ 지금은 낮이라 별이 안 보여요. 밤이 되면 다시 작동해요.':'🌙 밤이라 별을 관측하는 중이에요.'}</div>` : ''}
+    <div class="status"><div class="sbar"><div style="width:${pct}%"></div></div><span>${b.q>0 ? (paused?'⏸ 쉬는 중':`⏳ ${left}초 남음`)+` · 대기 ${b.q}번` : '쉬는 중'}</span><span class="done">완료 ${RES[r.out].e} ${b.done}개</span></div>
+    <div class="acts"><div><div class="lbl">몇 번 가공할까요? <small>(최대 ${maxN}번)</small></div>${segHTML(maxN)}</div>
+      <div class="btns"><button class="mbtn big" id="cgo" ${maxN<1?'disabled':''}>🛠️ 가공 시작</button>${b.done>0?`<button class="mbtn gold big" id="cget">받기 ${RES[r.out].e}${b.done}</button>`:''}</div></div>
+    ${maxN<1?`<div class="note warn">재료가 모자라요. ${Object.entries(r.inp).map(([k])=>`${RES[k].e} ${RES[k].n}`).join(', ')}은(는) 탐험에서 모을 수 있어요.</div>`:''}`, 'panel');
+  let pickN = Math.min(1, maxN);
+  m.querySelectorAll('.seg button').forEach(x => x.onclick = () => { m.querySelectorAll('.seg button').forEach(y => y.classList.remove('on')); x.classList.add('on'); pickN = +x.dataset.n; });
+  m.querySelector('#cgo').onclick = () => { const n = Math.min(pickN, maxN); if(n < 1) return; for(let k=0;k<n;k++) pay(r.inp); if(b.q === 0) b.t = now() + r.time*1000; b.q += n; sndCoin(); toast(`🛠️ ${it.name}: ${n}번 가공을 시작했어요`); m.close(); afterChange(); };
+  const g = m.querySelector('#cget'); if(g) g.onclick = () => { collect(b); m.close(); };
 }
 function collect(b){
   const r = itemOf(b.id).recipe; if(b.done < 1) return;
@@ -553,17 +571,21 @@ function collect(b){
 }
 function genPanel(b){
   const it = itemOf(b.id), gdef = it.gen;
-  const mult = (b.id === 'windmill' && S.weather === 'wind') ? 1.5 : 1;
-  const amt = Math.round(gdef.light*mult);
-  const inpTxt = Object.entries(gdef.inp).map(([k,v]) => `${RES[k].e}${RES[k].n} ${v} (가진 것 ${S.res[k]})`).join('<br>');
-  const ok = canPay(gdef.inp);
-  const m = modal(`<h2>${it.e} ${it.name}</h2><p style="margin-bottom:10px">${it.desc}</p><p style="margin-bottom:12px;line-height:1.7">${inpTxt}</p>
-    <p style="margin-bottom:12px">💡 지금 빛: <b>${fmt(S.light)}</b> / 1000 ${mult>1?'<b style="color:#0ea5e9">· 🌬️ 바람 보너스 ×1.5</b>':''}</p>
-    <button class="mbtn" id="g1" ${ok?'':'disabled'}>⚡ 가동하기 (빛 +${amt})</button>`);
+  const wind = b.id === 'windmill' && S.weather === 'wind';
+  const amt = Math.round(gdef.light*(wind?1.5:1));
+  const maxN = Math.min(...Object.entries(gdef.inp).map(([k,v]) => Math.floor(S.res[k]/v)));
+  const m = modal(`${panelHead(it, it.desc)}
+    ${recipeHTML(gdef.inp, 'light', amt, wind ? '🌬️ 바람 ×1.5' : '한 번 가동할 때')}
+    <div class="status"><div class="sbar light"><div style="width:${S.treeLit?100:Math.min(100,S.light/10)}%"></div></div><span>💡 지금 빛 <b>${fmt(S.light)}</b> / 1000</span>${S.treeLit?'<span class="done">⭐ 별 점등 완료</span>':''}</div>
+    <div class="acts"><div><div class="lbl">몇 번 가동할까요? <small>(최대 ${maxN}번)</small></div>${segHTML(maxN)}</div>
+      <div class="btns"><button class="mbtn big" id="g1" ${maxN<1?'disabled':''}>⚡ 가동하기</button></div></div>
+    ${maxN<1?`<div class="note warn">재료가 모자라요.</div>`:''}`, 'panel');
+  let pickN = Math.min(1, maxN);
+  m.querySelectorAll('.seg button').forEach(x => x.onclick = () => { m.querySelectorAll('.seg button').forEach(y => y.classList.remove('on')); x.classList.add('on'); pickN = +x.dataset.n; });
   m.querySelector('#g1').onclick = () => {
-    pay(gdef.inp); S.light += amt; S.stats.gen[b.id] += amt;
-    if(b.id === 'lantern') S.stats.lanternStreak++; else S.stats.lanternStreak = 0;
-    sndOK(); toast(`💡 빛 +${amt}`); m.close(); afterChange();
+    const n = Math.min(pickN, maxN); if(n < 1) return;
+    for(let k=0;k<n;k++){ pay(gdef.inp); S.light += amt; S.stats.gen[b.id] += amt; if(b.id === 'lantern') S.stats.lanternStreak++; else S.stats.lanternStreak = 0; }
+    sndOK(); toast(`💡 빛 +${amt*n}`); m.close(); afterChange();
     if(S.light >= 1000 && !S.treeLit) banner('💡 빛이 1000이 되었어요! 세계수를 눌러 꼭대기 별을 켜요');
   };
 }
