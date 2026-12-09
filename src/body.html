@@ -1,0 +1,101 @@
+<div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
+
+<!-- 숲 화면 -->
+<div id="scr-forest" class="screen">
+  <svg id="sky"></svg>
+  <div id="mapwrap"><svg id="map"></svg></div>
+</div>
+
+<!-- 탐험 지도 -->
+<div id="scr-explore" class="screen hidden">
+  <div class="ex-title">🗺️ 탐험 지도</div>
+  <div class="ex-sub">가고 싶은 곳을 눌러 보세요</div>
+  <div id="exmap"></div>
+</div>
+
+<!-- 탐험 구역 -->
+<div id="scr-zone" class="screen hidden zone-bg">
+  <h2 id="zone-name"></h2>
+  <p id="zone-desc"></p>
+  <div class="zone-res" id="zone-res"></div>
+  <button class="btn-mine" id="zone-go">✨ 채집하기 (퀴즈)</button>
+  <p id="zone-tip" style="font-size:12.5px;color:#cbd5e1"></p>
+</div>
+
+<!-- 생태 숲 -->
+<div id="scr-eco" class="screen hidden">
+  <div id="eco-wrap">
+    <div id="eco-field">
+      <div id="eco-head"><span style="font-size:18px">🌳 생태 숲</span><span id="eco-status" class="st-none">시작 전</span><span class="spacer"></span><span id="eco-tip" style="font-size:12px;font-weight:700"></span></div>
+      <div id="eco-event" class="hidden"></div>
+      <div id="eco-slots"></div>
+      <div id="eco-gifts"></div>
+    </div>
+    <div id="eco-side">
+      <div class="glass">
+        <div style="font-weight:900;font-size:14px;margin-bottom:4px">📊 숲의 상태</div>
+        <div class="gauge"><div class="lb"><span>🌿 풀과 나무 (생산자)</span><b id="g-p"></b></div><div class="bar"><div id="gb-p" style="background:#22c55e"></div></div></div>
+        <div class="gauge"><div class="lb"><span>🐇 초식 동물</span><b id="g-h"></b></div><div class="bar"><div id="gb-h" style="background:#f59e0b"></div></div></div>
+        <div class="gauge"><div class="lb"><span>🦊 육식 동물</span><b id="g-c"></b></div><div class="bar"><div id="gb-c" style="background:#ef4444"></div></div></div>
+        <div class="gauge"><div class="lb"><span>🍄 분해자</span><b id="g-d"></b></div><div class="bar"><div id="gb-d" style="background:#a16207"></div></div></div>
+        <div id="eco-bonus" style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5"></div>
+      </div>
+      <div class="glass" id="eco-shop"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 혹한 챌린지 -->
+<div id="scr-chal" class="screen hidden zone-bg" style="background:linear-gradient(135deg,#0f1b3d,#1e3a6e,#3b82c4)">
+  <h2>❄️ 혹한 챌린지 (주관식)</h2>
+  <p>정답을 직접 써서 맞혀 보세요. 목숨 3개가 다 사라질 때까지 계속 도전!<br>맞힐 때마다 골드를 받아요.</p>
+  <div class="zone-res" id="chal-best"></div>
+  <button class="btn-mine" id="chal-go">❄️ 도전 시작</button>
+</div>
+
+<!-- 게임장 -->
+<div id="scr-arcade" class="screen hidden zone-bg" style="background:linear-gradient(135deg,#1e1b4b,#312e81,#4c1d95)">
+  <h2>🎮 게임장</h2>
+  <p>✨ 별자리 따라 잇기: 별이 반짝이는 순서를 기억했다가 똑같이 눌러 보세요.<br>한 판에 200G, 3라운드부터 상금이 나와요!</p>
+  <div class="zone-res" id="arc-best"></div>
+  <button class="btn-mine" id="arc-go">✨ 게임 시작 (-200G)</button>
+</div>
+
+<!-- 왼쪽 레일 -->
+<div id="rail">
+  <button class="rk on" data-go="forest">🏠<span>내 숲</span></button>
+  <button class="rk ex" data-go="explore">🗺️<span>탐험</span></button>
+  <div class="rsep"></div>
+  <button class="rk" data-open="build">🛠️<span>제작소</span></button>
+  <button class="rk" data-open="shop">🪙<span>상점</span></button>
+  <button class="rk" data-open="bag">🎒<span>가방</span><i class="bdg hidden" id="bdg-bag"></i></button>
+  <button class="rk" data-open="ach">🏆<span>업적</span><i class="bdg hidden" id="bdg-ach"></i></button>
+  <div style="flex:1"></div>
+  <button class="rk" id="btn-edit">✏️<span>편집</span></button>
+</div>
+
+<!-- 상단 바 -->
+<div id="topbar">
+  <div class="glass" id="who">
+    <div class="nm"><span id="t-name">내 숲</span><small>모여봐요 과학의숲 2</small></div>
+    <div class="st"><div class="l">골드</div><div class="v" style="color:var(--gold)" id="t-gold">0</div></div>
+    <div class="st"><div class="l">환경</div><div class="v" style="color:var(--env)" id="t-env">0</div></div>
+    <div class="st"><div class="l" id="t-light">💡 빛 0/1000</div><div class="lg"><div id="t-lightbar"></div></div></div>
+  </div>
+  <div class="glass" id="quest">
+    <div class="t"><span class="tt" id="q-title"></span><span class="g" id="q-goal"></span><div class="qbar"><div id="q-bar"></div></div><span class="r" id="q-reward"></span><button id="deliver" class="hidden">납품!</button></div>
+    <div class="need" id="q-need"></div>
+  </div>
+  <div class="glass" id="skybox">
+    <div class="tg"><button id="tg-night" class="on">🌙 밤</button><button id="tg-day">☀️ 낮</button></div>
+    <div class="dots"><div class="d" id="sky-dots"></div><span id="sky-name"></span></div>
+    <div id="wx"></div>
+  </div>
+</div>
+
+<div id="banner"></div>
+<div id="editbar" class="glass hidden"></div>
+<div class="corner" id="corner"><button class="round" id="btn-zoom" title="확대/축소">🔍</button></div>
+<div id="shoot" class="hidden"><div class="tail"></div><div class="core">🌠</div></div>
+<div id="toasts"></div>
+<div id="modals"></div>
