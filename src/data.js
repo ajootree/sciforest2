@@ -129,6 +129,7 @@ const ITEMS = [
   {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:31,env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
   {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:31,env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
   {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:30,env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
+  {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:2,d:2,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:31,env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 수증기 5개.'},
   // 농사·채집
   {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',w:1,d:1,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:15,env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
   {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:19,env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
@@ -181,5 +182,20 @@ const WEATHER = {
   snow:{n:'눈 오는 날',e:'❄️',tip:'수증기 2배'},
   wind:{n:'바람 부는 날',e:'🌬️',tip:'풍차 1.5배'},
   calm:{n:'고요한 날',e:'🌙',tip:'평온해요'}
+};
+// ---------- 날씨 오르골 ----------
+const ORGEL_COST = {vapor:5};
+const ORGEL_REELS = {
+  time:[{k:'night',e:'🌙',n:'밤'},{k:'day',e:'☀️',n:'낮'}],
+  weather:[{k:'clear',e:'✨',n:'맑음'},{k:'snow',e:'❄️',n:'눈'},{k:'wind',e:'🌬️',n:'바람'},{k:'calm',e:'🌙',n:'고요'}],
+  bonus:[{k:'none',e:'🎵',n:'음표',w:50},{k:'ext',e:'⏳',n:'30초 연장',w:30},{k:'star',e:'🌠',n:'별똥별',w:20}]
+};
+const ORGEL_WHY = {
+  night:'밤에는 햇빛이 없어서 하늘의 별이 잘 보여요.',
+  day:'낮에는 햇빛이 강해서 별빛이 가려 보이지 않아요.',
+  clear:'구름이 없으면 별빛이 가려지지 않아 별을 더 많이 볼 수 있어요.',
+  snow:'구름 속 얼음 알갱이가 녹지 않고 떨어지면 눈이 돼요.',
+  wind:'바람은 기압이 높은 곳에서 낮은 곳으로 공기가 움직이는 거예요.',
+  calm:'두 곳의 기압 차이가 거의 없으면 바람이 약해요.'
 };
 const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 해'];

@@ -22,7 +22,7 @@ function defState(){
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
-      arcade:0, arcBest:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0},
+      arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0},
     treeLit:false, ending:0, achs:{}, achSeen:{},
     eco:{slots:Array(12).fill(null), p:0, h:0, c:0, gifts:0, good:false, everGood:false, everBad:false, giftTick:0, storm:0, status:'none'},
     introSeen:false, uid:1, zoom:1, panX:0, panY:0
@@ -142,6 +142,7 @@ const QUESTS = [null,
  {t:'고급 납품 계약', d:'💨 산소 10개와 ☁️ 구름 10개를 납품해요.', p:()=>st(Math.min(S.res.oxygen,10)+Math.min(S.res.cloud,10),20), deliver:{oxygen:10,cloud:10}, rw:{gold:400}},
  {t:'잠든 세계수', d:'🛠️ 제작소 [발전] 탭에서 🌲 잠든 세계수를 숲에 놓아요.', p:()=>st(count('worldtree'),1), need:()=>[['gold',1000]], rw:{gold:100}},
  {t:'빛을 만드는 시설', d:'🏮 별빛 등불과 🌬️ 봄바람 풍차를 하나씩 놓아요.', p:()=>st(Math.min(count('lantern'),1)+Math.min(count('windmill'),1),2), rw:{gold:100}},
+ {t:'날씨 오르골', d:'🛠️ 제작소 [발전] 탭의 🎶 날씨 오르골을 놓고 태엽을 3번 감아 보세요. 바람이 불면 풍차가 더 힘차게 돌아요!', p:()=>st(qd('spins'),3), base:['spins'], rw:{gold:150}},
  {t:'별빛 등불 켜기', d:'🏮 등불을 눌러 빛을 300 만들어요. (공기 10 + 산소 5)', p:()=>st(S.stats.gen.lantern,300), need:()=>[['air',10],['oxygen',5]], rw:{gold:150}},
  {t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (공기 10 + 구름 5)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['air',10],['cloud',5]], rw:{gold:150}},
  {t:'꼭대기 별 점등', d:'빛 1000을 모아 🌲 세계수를 누르고 꼭대기 별을 켜요!', p:()=>st(S.treeLit?1:0,1), rw:{gold:500}},
@@ -522,6 +523,7 @@ function tapBuilding(b){
   if(it.recipe) return craftPanel(b);
   if(it.gen) return genPanel(b);
   if(b.id === 'worldtree') return treePanel(b);
+  if(b.id === 'musicbox') return orgelPanel(b);
   if(b.id === 'greenhouse') return tapGreenhouse(b);
   if(b.id === 'evergreen'){ if(b.cones > 0){ S.res.pinecone += b.cones; S.stats.cones += b.cones; toast(`🌰 솔방울 ${b.cones}개를 주웠어요`); b.cones = 0; sndCoin(); afterChange(); } else toast('🌲 아직 솔방울이 없어요'); return; }
   if(b.id === 'cabin') return bulkHarvest();
@@ -572,10 +574,10 @@ function collect(b){
 function genPanel(b){
   const it = itemOf(b.id), gdef = it.gen;
   const wind = b.id === 'windmill' && S.weather === 'wind';
-  const amt = Math.round(gdef.light*(wind?1.5:1));
+  const amt = Math.round(gdef.light*(wind?(auroraOn()?3:1.5):1));
   const maxN = Math.min(...Object.entries(gdef.inp).map(([k,v]) => Math.floor(S.res[k]/v)));
   const m = modal(`${panelHead(it, it.desc)}
-    ${recipeHTML(gdef.inp, 'light', amt, wind ? '🌬️ 바람 ×1.5' : '한 번 가동할 때')}
+    ${recipeHTML(gdef.inp, 'light', amt, wind ? (auroraOn()?'🌌 오로라 ×3':'🌬️ 바람 ×1.5') : '한 번 가동할 때')}
     <div class="status"><div class="sbar light"><div style="width:${S.treeLit?100:Math.min(100,S.light/10)}%"></div></div><span>💡 지금 빛 <b>${fmt(S.light)}</b> / 1000</span>${S.treeLit?'<span class="done">⭐ 별 점등 완료</span>':''}</div>
     <div class="acts"><div><div class="lbl">몇 번 가동할까요? <small>(최대 ${maxN}번)</small></div>${segHTML(maxN)}</div>
       <div class="btns"><button class="mbtn big" id="g1" ${maxN<1?'disabled':''}>⚡ 가동하기</button></div></div>
@@ -631,6 +633,48 @@ function bulkHarvest(){
   S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! 🥬${v} 🌰${c}`); afterChange();
 }
 
+
+// ---------- 날씨 오르골 ----------
+function pickW(list){ const tot = list.reduce((a,x)=>a+(x.w||1),0); let r = Math.random()*tot; for(const x of list){ r -= (x.w||1); if(r < 0) return x; } return list[0]; }
+const auroraOn = () => S.aurora && now() < S.aurora;
+function orgelPanel(b){
+  const it = itemOf(b.id), ok = canPay(ORGEL_COST);
+  const reel = (id, sym, name) => `<div class="reel" id="${id}"><div class="rs">${sym}</div><div class="rn">${name}</div></div>`;
+  const m = modal(`${panelHead(it, it.desc)}
+    <div class="orgel"><div class="reels">${reel('r-time','🌙','시간')}${reel('r-weather','✨','날씨')}${reel('r-bonus','🎵','보너스')}</div>
+    <div class="why" id="o-why">태엽을 감으면 음악이 흐르며 다이얼이 돌아가요 🎶</div></div>
+    <div class="note">🌟 대박 조합: <b>밤 + 맑음 + 별똥별</b> → 별똥별 소나기 · <b>밤 + 바람 + 30초 연장</b> → 오로라 밤</div>
+    <div class="acts"><div class="lbl">한 번 감는 데 ${RES.vapor.e} 수증기 5개 <small>(가진 것 ${S.res.vapor})</small></div>
+      <div class="btns"><button class="mbtn big" id="o-go" ${ok?'':'disabled'}>🎶 태엽 감기</button></div></div>`, 'panel');
+  m.querySelector('#o-go').onclick = () => spinOrgel(m);
+}
+function spinOrgel(m){
+  if(!canPay(ORGEL_COST)) return toast('수증기가 모자라요', 'warn');
+  pay(ORGEL_COST); S.stats.spins++;
+  const btn = m.querySelector('#o-go'); btn.disabled = true; m.querySelector('#o-why').textContent = '🎶 띠리링~ 다이얼이 돌아가요...';
+  const res = {time:pickW(ORGEL_REELS.time), weather:pickW(ORGEL_REELS.weather), bonus:pickW(ORGEL_REELS.bonus)};
+  const melody = [784,988,1175,988,784,659,784,988,1175,1319,1175,988];
+  melody.forEach((f,i) => beep(f,.22,'triangle',.05,i*.17));
+  ['time','weather','bonus'].forEach((key,idx) => {
+    const el = m.querySelector('#r-'+key), list = ORGEL_REELS[key]; let k = 0;
+    el.classList.add('spin');
+    const iv = setInterval(() => { const x = list[k++ % list.length]; el.querySelector('.rs').textContent = x.e; }, 90);
+    setTimeout(() => { clearInterval(iv); el.classList.remove('spin'); el.classList.add('hit'); el.querySelector('.rs').textContent = res[key].e; el.querySelector('.rn').textContent = res[key].n; beep(1319,.12,'sine',.06); if(idx === 2) finishOrgel(m, res); }, 900 + idx*600);
+  });
+}
+function finishOrgel(m, res){
+  S.night = res.time.k === 'night'; S.weather = res.weather.k; S.stats.weatherSeen[S.weather] = 1;
+  let dur = 120e3; if(res.bonus.k === 'ext') dur += 30e3; S.weatherAt = now() + dur;
+  let msg = `${res.time.e} ${res.time.n} · ${WEATHER[S.weather].e} ${WEATHER[S.weather].n}`, big = '';
+  if(res.bonus.k === 'star'){ nextShootAt = 0; msg += ' · 🌠 별똥별이 곧 떨어져요!'; }
+  if(S.night && S.weather === 'clear' && res.bonus.k === 'star'){ S.shower = now() + 30e3; S.stats.jackpots++; big = '🌠 대박! 별똥별 소나기가 30초 동안 쏟아져요!'; }
+  if(S.night && S.weather === 'wind' && res.bonus.k === 'ext'){ S.aurora = S.weatherAt; S.stats.jackpots++; big = '🌌 대박! 오로라 밤 · 모든 날씨 보너스 2배!'; }
+  m.querySelector('#o-why').innerHTML = `<b>${msg}</b><br>${ORGEL_WHY[res.time.k]} ${ORGEL_WHY[S.weather]}` + (big ? `<div class="jack">${big}</div>` : '');
+  const btn = m.querySelector('#o-go'); btn.disabled = !canPay(ORGEL_COST); btn.textContent = '🎶 한 번 더 감기';
+  if(big) sndFan();
+  afterChange();
+}
+
 // ---------- 퀴즈 ----------
 let session = null;
 function shuffledQ(q){ const idx = q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp}; }
@@ -651,6 +695,7 @@ function askZone(){
       S.quiz[zone]++; session.streak++; session.solved++;
       let amt = Math.random() < .8 ? 1 : 2;
       if((zone===1 && S.weather==='clear' && S.night) || (zone===4 && S.weather==='snow')) amt *= 2;
+      if(auroraOn()) amt *= 2;
       if(zone === 1 && S.night) S.stats.nightStar++;
       if(session.streak % 5 === 0){ amt += 2; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2`, 'gold'); if(zone === 4 && S.questStep === 3) S.z4combo = true; }
       S.res[z.res] += amt; session.got += amt;
@@ -687,7 +732,7 @@ function animShoot(){
   requestAnimationFrame(animShoot);
 }
 function catchShoot(){
-  if(!shoot) return; const wasNight = shoot.night; hideShoot();
+  if(!shoot) return; const wasNight = shoot.night, inShower = shoot.shower; hideShoot();
   const zone = 1 + Math.floor(Math.random()*4), q = nextQ(zone);
   const m = modal(`<div class="q-meta" style="--zbg:${wasNight?'linear-gradient(120deg,#1e1b4b,#4c1d95 60%,#a855f7)':'linear-gradient(120deg,#0ea5e9,#38bdf8 60%,#7dd3fc)'}"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
     <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`, 'quiz');
@@ -696,7 +741,7 @@ function catchShoot(){
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
     if(sel === q.a){
       sndFan(); S.stats.stars++; S.stats.starStreak++; S.stats.starBest = Math.max(S.stats.starBest, S.stats.starStreak);
-      const r = ZONES[zone].res; S.res[r] += 2; S.gold += 20;
+      const r = ZONES[zone].res; S.res[r] += 2; S.gold += 20; if(inShower){ S.res.starlight += 5; toast('🌠 소나기 보너스 ✨+5'); }
       toast(`${wasNight?'🌠':'✉️'} 정답! 🪙20 ${RES[r].e}+2`, 'gold'); afterChange();
       setTimeout(() => m.close(), 700);
     } else { sndNo(); S.stats.starStreak = 0; setTimeout(() => { m.remove(); explain(q, null); }, 300); }
@@ -707,23 +752,25 @@ function catchShoot(){
 function renderSky(){
   const sky = $('#sky'); const W = innerWidth, H = innerHeight; sky.setAttribute('viewBox', `0 0 ${W} ${H}`); sky.innerHTML = '';
   const stage = skyStage(), scr = $('#scr-forest');
+  const sunrise = stage === 3 && !S.night;
   scr.classList.toggle('day', !S.night && stage < 3);
   scr.classList.toggle('dawn', S.night && stage === 2);
-  scr.classList.toggle('sunrise', stage === 3);
+  scr.classList.toggle('sunrise', sunrise);
   if(!S.night && stage < 3){ // 낮: 구름 몇 개
     [[.3,.18],[.62,.12],[.85,.22]].forEach(([x,y]) => svgText(sky, W*x, H*y, 48, '☁️', {opacity:.9}));
     svgText(sky, W*.9, H*.12, 54, '☀️'); return;
   }
   let seed = 11; const r = () => (seed = (seed*9301+49297)%233280)/233280;
-  const nStars = [120, 190, 110, 40][stage];
+  const nStars = sunrise ? 40 : [120, 190, 110, 190][stage];
   for(let i=0;i<nStars;i++) sv('circle', {cx:r()*W, cy:r()*H*.8, r:r()*1.5+.3, fill:'#fff', opacity:.3+r()*.6}, sky);
-  if(stage < 3){
+  if(!sunrise){
     const ox = 140, oy = 150, dip = [[0,30],[40,22],[76,34],[104,56],[150,50],[170,88],[122,96]].map(([x,y])=>[ox+x, oy+y]);
     const lineCol = S.res.constel > 0 || S.stats.crafts.constel > 0 ? '#c4b5fd' : 'rgba(196,181,253,.25)';
     for(let i=0;i<6;i++) sv('line', {x1:dip[i][0],y1:dip[i][1],x2:dip[i+1][0],y2:dip[i+1][1],stroke:lineCol,'stroke-width':1.2}, sky);
     sv('line', {x1:dip[6][0],y1:dip[6][1],x2:dip[3][0],y2:dip[3][1],stroke:lineCol,'stroke-width':1.2}, sky);
     dip.forEach(p => sv('circle', {cx:p[0], cy:p[1], r:3, fill:'#fff'}, sky));
     sv('circle', {cx:ox+30, cy:oy-60, r:4, fill:'#fde68a'}, sky); svgText(sky, ox+68, oy-58, 11, '북극성', {fill:'#fde68a','font-weight':700});
+    if(auroraOn()){ [['#34d399',.28,0],['#a78bfa',.22,40],['#22d3ee',.2,80]].forEach(([c,o,dy]) => sv('path', {d:`M0 ${180+dy} C ${W*.25} ${90+dy}, ${W*.5} ${260+dy}, ${W*.75} ${140+dy} S ${W} ${200+dy}, ${W} ${200+dy}`, stroke:c, 'stroke-width':46, fill:'none', opacity:o, 'stroke-linecap':'round', style:'filter:blur(10px)'}, sky)); }
     sv('circle', {cx:W-120, cy:130, r:26, fill:'#fef3c7'}, sky); sv('circle', {cx:W-108, cy:122, r:24, fill: stage===2 ? '#2a2c5e' : '#141a42'}, sky);
   } else {
     sv('circle', {cx:W*.5+48, cy:H*.98, r:110, fill:'#ffd27a', opacity:.95}, sky);
@@ -757,7 +804,7 @@ function renderTop(){
   const s = skyStage();
   $('#sky-dots').innerHTML = [0,1,2,3].map(i => `<span class="dot ${i<s?'on':''} ${i===s?'cur':''}"></span>`).join('');
   $('#sky-name').textContent = SKY_STAGES[s];
-  const w = WEATHER[S.weather]; $('#wx').textContent = `${w.e} ${w.n}${S.weather!=='calm'?' · '+w.tip:''}`;
+  const w = WEATHER[S.weather]; $('#wx').textContent = auroraOn() ? '🌌 오로라 밤 · 보너스 2배' : (S.shower && now() < S.shower) ? '🌠 별똥별 소나기!' : `${w.e} ${w.n}${S.weather!=='calm'?' · '+w.tip:''}`;
   const ready = ACHS.filter(a => S.achs[a.id] === 'ready').length;
   $('#bdg-ach').textContent = ready; $('#bdg-ach').classList.toggle('hidden', !ready);
   const st = Object.values(S.stored).reduce((a,b)=>a+b,0);
@@ -1082,7 +1129,7 @@ function applyDemo(){
   ['clear','snow','wind','calm'].forEach(w => S.stats.weatherSeen[w] = 1);
   const add = (id, x, y, rot=0) => { if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
   add('worldtree',6,1); add('telescope',11,1); add('compost',13,5); add('collector',2,9); add('cloudlab',1,4);
-  add('lantern',10,8); add('windmill',1,12); add('cabin',13,11);
+  add('lantern',10,8); add('windmill',1,12); add('musicbox',13,7); add('cabin',13,11);
   for(let i=9;i<13;i++) for(let j=11;j<13;j++) add('greenhouse',i,j);
   S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
   [[0,1],[1,0],[15,2],[14,0],[15,8],[0,7],[1,15],[15,15],[0,14],[15,4]].forEach(([x,y]) => add('evergreen',x,y));
@@ -1205,8 +1252,9 @@ function tick(){
     if(b.id === 'evergreen' && b.cones < 5 && t >= (b.conesAt||0)){ b.cones++; b.conesAt = t + rnd(25e3, 45e3); mapDirty = true; }
   });
   // 날씨
-  if(t >= S.weatherAt){ const keys = Object.keys(WEATHER); S.weather = pick(keys); S.weatherAt = t + 120e3; S.stats.weatherSeen[S.weather] = 1; if(S.introSeen) toast(`${WEATHER[S.weather].e} 날씨가 바뀌었어요: ${WEATHER[S.weather].n}${S.weather!=='calm'?' · '+WEATHER[S.weather].tip:''}`); checkAchs(); }
+  if(t >= S.weatherAt){ const keys = Object.keys(WEATHER); S.weather = pick(keys); S.weatherAt = t + 120e3; S.stats.weatherSeen[S.weather] = 1; if(screen==='forest') renderSky(); if(S.introSeen) toast(`${WEATHER[S.weather].e} 날씨가 바뀌었어요: ${WEATHER[S.weather].n}${S.weather!=='calm'?' · '+WEATHER[S.weather].tip:''}`); checkAchs(); }
   // 별똥별
+  if(S.shower && t < S.shower && screen === 'forest' && S.night && !shoot && !anyModal()){ spawnShoot(); shoot.dur = 3800; shoot.shower = true; }
   if(screen === 'forest' && !anyModal() && !placing && !editMode && S.introSeen && S.questStep >= 9 && !shoot && t >= nextShootAt){ spawnShoot(); nextShootAt = t + rnd(30e3, 55e3); }
   // 생태 숲 (머무는 동안만 진행)
   if(screen === 'eco' && tickN % 2 === 0){ ecoTick(); renderEco(); checkQuest(); checkAchs(); renderTop(); }
