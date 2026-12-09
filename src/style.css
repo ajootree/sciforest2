@@ -18,7 +18,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 /* ===== 상단 바 ===== */
 #topbar{position:fixed;left:98px;right:10px;top:10px;height:60px;display:flex;gap:10px;z-index:55}
 .glass{background:var(--panel);border:2px solid var(--border);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#who{display:flex;align-items:center;gap:10px;padding:0 12px;flex-shrink:0}
+#who{cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 12px;flex-shrink:0}
 #who .nm{font-size:13px;font-weight:800;line-height:1.25;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #who .nm small{display:block;font-size:10px;color:#9BC98F;font-weight:700}
 .st{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px}
@@ -76,7 +76,8 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 #scr-explore{background:radial-gradient(ellipse at 50% 40%,#2b3566 0%,#141a42 70%)}
 .ex-title{position:absolute;left:96px;right:0;top:84px;text-align:center;font-size:26px;font-weight:900}
 .ex-sub{position:absolute;left:96px;right:0;top:122px;text-align:center;font-size:13px;color:#c7cbf2}
-#exmap{position:absolute;left:96px;right:0;top:150px;bottom:20px}
+#exmap{position:absolute;left:104px;right:12px;top:150px;bottom:12px}
+.mapnode{transition:transform .12s;transform-box:fill-box;transform-origin:center}.mapnode:active{transform:scale(.95)}
 #exmap svg{position:absolute;inset:0;width:100%;height:100%}
 .node{position:absolute;transform:translate(-50%,-50%);width:132px;min-height:104px;border-radius:20px;background:var(--panel);border:2.5px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.4);padding:8px}
 .node .ic{font-size:32px}.node small{font-size:11px;font-weight:700;color:var(--muted)}
@@ -179,3 +180,26 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 /* 화면 폭 안내 */
 #narrow{display:none;position:fixed;inset:0;z-index:999;background:#141a42;color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.7}
 @media (max-width:820px){#narrow{display:flex}}
+
+/* ===== 시작 이야기 (424 climate town 인트로 흐름 참고) ===== */
+#story{position:fixed;inset:0;z-index:500;overflow:hidden;background:#0b1030;color:#fff}
+#story .layer{position:absolute;inset:-4%;display:flex;align-items:center;justify-content:center;transform-origin:center;transition:transform 7.5s linear,filter 1.2s,opacity .8s}
+#story .layer.kb{transform:scale(1.08) translate(var(--dx,0),var(--dy,0))}
+#story .bgimg{position:absolute;inset:0;background-size:cover;background-position:center}
+#story .obj{position:relative;max-width:46vw;max-height:52vh;image-rendering:pixelated;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+#story .emo{position:relative;font-size:min(30vh,240px);line-height:1;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+#story .veil{position:absolute;inset:0;pointer-events:none;transition:background 1s}
+#story .snow{position:absolute;inset:0;pointer-events:none}
+#story .flake{position:absolute;top:-20px;color:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+#story .black{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .65s;pointer-events:none}
+#story .cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:min(970px,calc(100% - 80px));min-height:120px;padding:26px 40px 34px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 60%),#f3e2bd;color:#49321e;border:6px solid #4a3220;border-radius:20px;
+  box-shadow:0 0 0 2px #2e1f14,inset 0 0 30px rgba(140,100,50,.25),0 18px 40px rgba(0,0,0,.5);font-size:26px;font-weight:700;line-height:1.55;text-align:center;word-break:keep-all}
+#story .page{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);font-size:14px;color:#8b6f47;font-weight:800;pointer-events:none}
+#story .sbtn{position:absolute;background:linear-gradient(180deg,#9cc796,#6f9a69);color:#111;font-weight:900;border:2px solid #3f5f3a;border-radius:14px;padding:12px 20px;font-size:17px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #3f5f3a}
+#story .skip{right:22px;top:22px;background:linear-gradient(180deg,#f1e1bd,#dcc496);border-color:#a98b55;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #a98b55}
+#story .next{right:22px;bottom:180px}
+#story .sky-stars{position:absolute;inset:0}
+#story .tw{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.25}50%{opacity:1}}

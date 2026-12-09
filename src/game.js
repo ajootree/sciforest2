@@ -742,28 +742,118 @@ function renderTop(){
 // ---------- 탐험 지도 ----------
 function renderExplore(){
   const wrap = $('#exmap'); wrap.innerHTML = '';
+  const W = 1100, H = 520;
+  const svg = sv('svg', {viewBox:`0 0 ${W} ${H}`, preserveAspectRatio:'xMidYMid meet', style:'width:100%;height:100%'}, wrap);
+  const defs = sv('defs', {}, svg);
+  const lg = (id, stops, x2='0', y2='1') => { const g = sv('linearGradient', {id, x1:0, y1:0, x2, y2}, defs); stops.forEach(([o,c,a]) => sv('stop', {offset:o, 'stop-color':c, 'stop-opacity':a??1}, g)); };
+  const rg = (id, stops) => { const g = sv('radialGradient', {id}, defs); stops.forEach(([o,c,a]) => sv('stop', {offset:o, 'stop-color':c, 'stop-opacity':a??1}, g)); };
+  lg('sea', [['0%','#1b2558'],['100%','#0e1638']]);
+  lg('land', [['0%','#f4f7ff'],['100%','#d9e2f5']]);
+  lg('wood', [['0%','#7a5636'],['100%','#4a3220']]);
+  lg('pond', [['0%','#7fe0d6'],['100%','#2f9c9c']]);
+  lg('ice', [['0%','#e6f8ff'],['100%','#9fd8f0']]);
+  rg('homeglow', [['0%','#fff3b0',.8],['100%','#fff3b0',0]]);
+  rg('fog', [['0%','#eef2ff',.97],['70%','#e3e8f8',.9],['100%','#e3e8f8',0]]);
+  const blur = sv('filter', {id:'soft', x:'-30%', y:'-30%', width:'160%', height:'160%'}, defs); sv('feGaussianBlur', {stdDeviation:6}, blur);
+  const T = (x, y, s, t, ex={}) => svgText(svg, x, y, s, t, ex);
+  // 바다
+  sv('rect', {x:0, y:0, width:W, height:H, rx:22, fill:'url(#sea)'}, svg);
+  let sd = 7; const r = () => (sd = (sd*9301+49297)%233280)/233280;
+  for(let i=0;i<70;i++) sv('circle', {cx:r()*W, cy:r()*H, r:r()*1.3+.3, fill:'#fff', opacity:.15+r()*.35}, svg);
+  for(let i=0;i<14;i++){ const x = r()*W, y = r()*H; sv('path', {d:`M${x} ${y} q8 -6 16 0 t16 0`, stroke:'rgba(180,200,255,.25)', 'stroke-width':2, fill:'none'}, svg); }
+  // 섬 모양
+  const cx = 550, cy = 268, pts2 = [];
+  for(let k=0;k<64;k++){ const a = k/64*Math.PI*2; const n = 1 + .05*Math.sin(a*3+1) + .035*Math.sin(a*7) + .02*Math.sin(a*13+2); pts2.push([cx + Math.cos(a)*505*n, cy + Math.sin(a)*228*n]); }
+  const path = pts2.map((p,i) => { const q = pts2[(i+1)%pts2.length]; return (i?'':`M${(p[0]+q[0])/2},${(p[1]+q[1])/2} `) + `Q${q[0]},${q[1]} ${(q[0]+pts2[(i+2)%pts2.length][0])/2},${(q[1]+pts2[(i+2)%pts2.length][1])/2}`; }).join(' ') + 'Z';
+  sv('path', {d:path, fill:'rgba(120,160,230,.25)', transform:'translate(0,6) scale(1.025) translate(-13.7,-6.7)'}, svg); // 얕은 바다
+  sv('path', {d:path, fill:'#5b4636', transform:'translate(0,12)'}, svg); // 절벽
+  sv('path', {d:path, fill:'url(#land)', stroke:'#b8c4e6', 'stroke-width':2}, svg);
+  // ---- 지형 그림 ----
+  const tree = (x, y, s=1, col='#3f6f4e') => { sv('polygon', {points:`${x},${y-26*s} ${x-13*s},${y} ${x+13*s},${y}`, fill:col}, svg); sv('polygon', {points:`${x},${y-26*s} ${x-6*s},${y-14*s} ${x+6*s},${y-14*s}`, fill:'#f4f7ff'}, svg); sv('rect', {x:x-2*s, y, width:4*s, height:5*s, fill:'#6b4a30'}, svg); };
+  // 1 별빛 언덕
+  [[110,190,95,45,'#b6addf'],[200,175,80,52,'#a79ed6'],[160,205,120,40,'#c4bde8']].forEach(([x,y,rx,ry,c]) => sv('ellipse', {cx:x, cy:y, rx, ry, fill:c}, svg));
+  [[120,130],[175,118],[230,140],[95,160],[250,170]].forEach(([x,y],i) => T(x, y, 12+i%2*6, '✦', {fill:'#fde68a'}));
+  T(215, 150, 34, '🔭');
+  // 2 겨울잠 숲
+  for(let i=0;i<16;i++){ const x = 320 + (i%6)*30 + (Math.floor(i/6)%2)*14, y = 85 + Math.floor(i/6)*26; tree(x, y, .85 + (i%3)*.1); }
+  T(470, 110, 20, '🦔');
+  // 3 거품 온천
+  sv('ellipse', {cx:700, cy:118, rx:95, ry:40, fill:'url(#pond)', stroke:'#c9d6f0', 'stroke-width':4}, svg);
+  [[670,110],[720,124],[745,104],[690,128]].forEach(([x,y],i) => sv('circle', {cx:x, cy:y, r:4+i%2*3, fill:'none', stroke:'rgba(255,255,255,.8)', 'stroke-width':2}, svg));
+  [[660,70],[705,62],[750,72]].forEach(([x,y]) => sv('path', {d:`M${x} ${y+22} q-8 -10 0 -20 t0 -20`, stroke:'rgba(255,255,255,.75)', 'stroke-width':3, fill:'none', 'stroke-linecap':'round'}, svg));
+  // 4 눈구름 봉우리
+  [[880,200,70,100,'#8e9fc9'],[960,205,85,125,'#7d8fbd'],[1030,210,55,80,'#93a3cc']].forEach(([x,y,w,h,c]) => { sv('polygon', {points:`${x},${y-h} ${x-w},${y} ${x+w},${y}`, fill:c}, svg); sv('polygon', {points:`${x},${y-h} ${x-w*.32},${y-h*.68} ${x-w*.1},${y-h*.74} ${x+w*.1},${y-h*.62} ${x+w*.32},${y-h*.68}`, fill:'#f4f7ff'}, svg); });
+  [[910,90],[985,72]].forEach(([x,y]) => { sv('ellipse', {cx:x, cy:y, rx:34, ry:13, fill:'#fff', opacity:.9}, svg); sv('ellipse', {cx:x+18, cy:y-8, rx:20, ry:12, fill:'#fff', opacity:.9}, svg); });
+  // 생태 숲
+  for(let i=0;i<11;i++){ const x = 160 + (i%4)*42 + (Math.floor(i/4)%2)*20, y = 390 + Math.floor(i/4)*22; sv('circle', {cx:x, cy:y-14, r:15, fill:['#5c9a5a','#4c8a4c','#6aa866'][i%3]}, svg); sv('rect', {x:x-2, y:y-2, width:4, height:8, fill:'#6b4a30'}, svg); }
+  T(300, 420, 18, '🐇'); T(140, 430, 18, '🦊'); T(250, 440, 16, '🍄');
+  // 혹한 챌린지: 얼음 호수
+  sv('ellipse', {cx:550, cy:440, rx:110, ry:34, fill:'url(#ice)', stroke:'#c9e9f7', 'stroke-width':3}, svg);
+  [['M500 445 l20 6 l15 -8 l18 10'],['M565 458 l14 -10 l20 4']].forEach(([d]) => sv('path', {d, stroke:'rgba(80,140,190,.6)', 'stroke-width':2, fill:'none'}, svg));
+  T(600, 445, 16, '❄️');
+  // 게임장: 천막
+  [[850,420,1],[905,428,.75]].forEach(([x,y,s]) => {
+    sv('polygon', {points:`${x},${y-58*s} ${x-42*s},${y} ${x+42*s},${y}`, fill:'#f5f0e6'}, svg);
+    for(let k=-2;k<=1;k+=2) sv('polygon', {points:`${x},${y-58*s} ${x+k*21*s},${y} ${x+(k+1)*21*s},${y}`, fill:'#e25555'}, svg);
+    sv('line', {x1:x, y1:y-58*s, x2:x, y2:y-74*s, stroke:'#6b4a30', 'stroke-width':2}, svg);
+    sv('polygon', {points:`${x},${y-74*s} ${x+14*s},${y-69*s} ${x},${y-64*s}`, fill:'#fbbf24'}, svg);
+  });
+  T(800, 430, 18, '✨');
+  // 내 숲 마을
+  sv('circle', {cx:550, cy:270, r:110, fill:'url(#homeglow)'}, svg);
+  [[500,300],[600,300],[525,320],[580,322]].forEach(([x,y]) => { sv('rect', {x:x-14, y:y-14, width:28, height:18, fill:'#9a6b43'}, svg); sv('polygon', {points:`${x-18},${y-14} ${x},${y-30} ${x+18},${y-14}`, fill:'#f4f7ff', stroke:'#b8c4e6'}, svg); sv('rect', {x:x-4, y:y-8, width:8, height:8, fill:'#fde68a'}, svg); });
+  T(550, 250, 64, '🌲'); T(550, 208, 20, S.treeLit ? '⭐' : '☆', {fill:'#fde68a'});
+  // 나침반
+  const cpx = 1040, cpy = 455;
+  sv('circle', {cx:cpx, cy:cpy, r:34, fill:'#f3e2bd', stroke:'#4a3220', 'stroke-width':3}, svg);
+  sv('polygon', {points:`${cpx},${cpy-28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#dc2626'}, svg);
+  sv('polygon', {points:`${cpx},${cpy+28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#4a3220'}, svg);
+  T(cpx, cpy-40, 13, 'N', {fill:'#fde68a','font-weight':900});
+  // ---- 장소 ----
   const nodes = [
-    {k:'forest',x:50,y:46,ic:'🏠',t:'내 숲',s:'돌아가기',home:true},
-    ...[1,2,3,4].map((z,i) => ({k:'z'+z,x:[14,37,63,86][i],y:[24,12,12,24][i],ic:ZONES[z].e,t:`${z}구역`,s:ZONES[z].name,cnt:`${RES[ZONES[z].res].e} ${S.res[ZONES[z].res]}`})),
-    {k:'eco',x:22,y:76,ic:'🌳',t:'생태 숲',s:'미니게임·보너스',lock:S.quiz[2]<10,why:'겨울잠 숲에서 10문제를 맞히면 열려요'},
-    {k:'chal',x:50,y:82,ic:'❄️',t:'혹한 챌린지',s:'주관식 도전',lock:S.questStep<17,why:'퀘스트 17에서 열려요'},
-    {k:'arcade',x:78,y:76,ic:'🎮',t:'게임장',s:'별자리 따라 잇기',lock:!S.treeLit,why:'세계수 별을 켜면 열려요'}
+    {k:'forest',x:550,y:330,t:'🏠 내 숲',s:'돌아가기'},
+    ...[1,2,3,4].map((z,i) => ({k:'z'+z,x:[175,410,700,955][i],y:[250,175,180,250][i],t:`${z} ${ZONES[z].name}`,s:`${ZONES[z].unit} · ${RES[ZONES[z].res].e} ${S.res[ZONES[z].res]}`,col:ZONES[z].col})),
+    {k:'eco',x:220,y:478,t:'🌳 생태 숲',s:'미니게임·보너스',lock:S.quiz[2]<10,why:'겨울잠 숲 10문제 정답',col:'#5c9a5a',fx:225,fy:410},
+    {k:'chal',x:550,y:494,t:'❄️ 혹한 챌린지',s:'주관식 도전',lock:S.questStep<17,why:'퀘스트 17에서 열려요',col:'#60a5c8',fx:550,fy:440},
+    {k:'arcade',x:870,y:478,t:'🎮 게임장',s:'별자리 따라 잇기',lock:!S.treeLit,why:'세계수 별을 켜면',col:'#e25555',fx:870,fy:405}
   ];
-  const svg = sv('svg', {}, wrap);
-  nodes.slice(1).forEach(n => sv('line', {x1:'50%',y1:'50%',x2:n.x+'%',y2:n.y+'%',stroke:'rgba(196,181,253,.35)','stroke-width':3,'stroke-dasharray':'8 8'}, svg));
+  // 길
+  const paths = sv('g', {}, svg);
+  nodes.slice(1).forEach((n,i) => {
+    const tx = n.fx ?? n.x, ty = (n.fy ?? n.y) - 20, mx = (550 + tx)/2 + (i%2 ? 40 : -40), my = (270 + ty)/2 + (i%2 ? -30 : 30);
+    const d = `M550 285 Q${mx} ${my} ${tx} ${ty}`;
+    sv('path', {d, stroke:'rgba(255,255,255,.7)', 'stroke-width':9, fill:'none', 'stroke-linecap':'round', opacity:n.lock?.35:1}, paths);
+    sv('path', {d, stroke:'#8b6a45', 'stroke-width':4, fill:'none', 'stroke-dasharray':'1 11', 'stroke-linecap':'round', opacity:n.lock?.35:1}, paths);
+  });
+  svg.insertBefore(paths, svg.querySelector('circle[fill="url(#homeglow)"]'));
+  // 잠긴 곳 안개
+  nodes.filter(n => n.lock).forEach(n => {
+    const g = sv('g', {filter:'url(#soft)'}, svg);
+    [[0,0,90,55],[-55,10,55,40],[55,8,60,40],[0,-30,60,35]].forEach(([dx,dy,rx,ry]) => sv('ellipse', {cx:n.fx+dx, cy:n.fy+dy, rx, ry, fill:'#eef2ff', opacity:.92}, g));
+    T(n.fx, n.fy, 30, '🔒');
+  });
+  // 표지판
   nodes.forEach(n => {
-    const b = document.createElement('button'); b.className = 'node' + (n.home?' home':'') + (n.lock?' lock':'');
-    b.style.left = n.x+'%'; b.style.top = n.y+'%';
-    b.innerHTML = `<span class="ic">${n.lock?'🔒':n.ic}</span>${n.t}<small>${n.lock?n.why:n.s}</small>${n.cnt?`<span class="cnt">${n.cnt}</span>`:''}`;
-    b.onclick = () => {
+    const g = sv('g', {class:'mapnode', style:'cursor:pointer'}, svg);
+    const tw = Math.max(110, n.t.length*15 + 24), sw = Math.max(110, n.s.length*11 + 20);
+    const sub = n.lock ? n.why : n.s;
+    const subw = Math.max(sw, sub.length*11 + 20);
+    sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:9, fill:'url(#wood)', stroke:'#2e1f14', 'stroke-width':2.5}, g);
+    if(n.col) sv('rect', {x:n.x-tw/2+6, y:n.y-31, width:6, height:22, rx:3, fill:n.col}, g);
+    if(n.k === 'forest') sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:9, fill:'rgba(155,201,143,.35)', stroke:'#9BC98F', 'stroke-width':2}, g);
+    svgText(g, n.x, n.y-19, 15, n.t, {fill:'#fff', 'font-weight':900});
+    sv('rect', {x:n.x-subw/2, y:n.y-2, width:subw, height:20, rx:10, fill:n.lock?'rgba(71,85,105,.9)':'rgba(243,226,189,.95)', stroke:'#4a3220', 'stroke-width':1.2}, g);
+    svgText(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#3a2c20', 'font-weight':700});
+    g.addEventListener('click', () => {
       if(n.lock) return toast('🔒 ' + n.why, 'warn');
       if(n.k === 'forest') return go('forest');
       if(n.k[0] === 'z'){ curZone = +n.k[1]; return go('zone'); }
       go(n.k);
-    };
-    wrap.appendChild(b);
+    });
   });
+  T(650, 362, 13, '📍 지금 여기', {fill:'#3a2c20', 'font-weight':800});
 }
+
 function renderZone(){
   const z = ZONES[curZone];
   $('#scr-zone').style.background = z.bg;
@@ -955,6 +1045,71 @@ function endingSun(){
   e.querySelector('#eok').onclick = () => { e.remove(); stageChanged(); render(); };
 }
 
+// ---------- 시작 이야기 ----------
+// 장면 구성과 흐름은 '다섯 마을 수호대(424-climate-town)' 인트로를 참고했어요:
+// 한 장면에 짧은 한 줄 · 타자 효과 · 화면이 천천히 다가가는 연출 · 어두운 장면 뒤 암전 · 건너뛰기/다음 장면 버튼 · 쪽수 표시
+const ST = 'assets/story/';
+const STORY = [
+  {img:'s1_dome.png', bg:'bg.jpg', text:'지난 학기, 황폐한 땅 한가운데에 시든 세계수가 있었어요.', veil:'rgba(20,15,10,.35)', dx:'0', dy:'1%'},
+  {img:'s1_magnet.png', bg:'bg.jpg', text:'우리는 자석 광산에서 철을 캐어 자석을 만들고,', dx:'-1%', dy:'0'},
+  {img:'s1_freezer.png', bg:'bg.jpg', text:'얼음 호수의 물을 꽁꽁 얼리고,', dx:'1%', dy:'0'},
+  {img:'s1_lava.png', bg:'bg.jpg', text:'화산 지대의 화산재로 뜨거운 용암을 만들었어요.', dx:'-1%', dy:'1%'},
+  {img:'s1_protist.png', bg:'bg.jpg', text:'포자 숲에서는 작은 원생생물까지 길러냈지요.', dx:'1%', dy:'-1%'},
+  {img:'s1_tree.png', bg:'bg.jpg', text:'그렇게 모은 힘으로 마침내 세계수가 깨어났어요!', veil:'radial-gradient(circle,rgba(255,244,190,.35),transparent 65%)', dx:'0', dy:'-1%'},
+  {img:'s1_house.png', bg:'bg.jpg', text:'숲에는 다시 초록빛 생명이 가득해졌답니다.', dx:'-1%', dy:'0'},
+  {blackout:true, duration:1.2},
+  {night:true, snow:true, emo:'🌲', text:'그리고 계절이 바뀌었어요…', veil:'rgba(10,14,40,.2)'},
+  {night:true, snow:true, emo:'🌙', text:'숲에 1년 중 가장 긴 밤이 찾아왔어요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'🌲', zz:true, text:'추위에 지친 세계수는 다시 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, emo:'✨', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
+  {night:true, emo:'⭐', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+];
+const TYPE_SPEED = 22;
+function playStory(done){
+  const el = document.createElement('div'); el.id = 'story';
+  el.innerHTML = `<div class="layer"></div><div class="veil"></div><div class="snow"></div><div class="black"></div>
+    <div class="cap"><span class="tx"></span></div><div class="page"></div>
+    <button class="sbtn skip">🌲 숲으로 가기</button><button class="sbtn next">자막 펼치기</button>`;
+  document.body.appendChild(el);
+  const layer = el.querySelector('.layer'), veil = el.querySelector('.veil'), snow = el.querySelector('.snow'), black = el.querySelector('.black');
+  const tx = el.querySelector('.tx'), page = el.querySelector('.page'), nextBtn = el.querySelector('.next'), cap = el.querySelector('.cap');
+  for(let k=0;k<40;k++){ const f = document.createElement('span'); f.className = 'flake'; f.textContent = '❄'; f.style.left = Math.random()*100+'%'; f.style.fontSize = (8+Math.random()*14)+'px'; f.style.animationDuration = (6+Math.random()*8)+'s'; f.style.animationDelay = (-Math.random()*10)+'s'; snow.appendChild(f); }
+  let i = -1, typer = null, auto = null, shown = 0, full = '', finished = false;
+  const clear = () => { clearInterval(typer); clearTimeout(auto); };
+  const finish = () => { if(finished) return; finished = true; clear(); el.style.transition = 'opacity .6s'; el.style.opacity = 0; setTimeout(() => { el.remove(); done && done(); }, 600); };
+  const typingDone = () => shown >= full.length;
+  const next = () => { if(!typingDone()){ shown = full.length; tx.textContent = full; nextBtn.textContent = '다음 장면'; scheduleAuto(); return; } show(i+1); };
+  const scheduleAuto = () => { clearTimeout(auto); auto = setTimeout(() => show(i+1), Math.max(2500, 5500 - full.length/TYPE_SPEED*1000)); };
+  const show = n => {
+    clear(); i = n; if(i >= STORY.length) return finish();
+    const sc = STORY[i];
+    const total = STORY.filter(s => !s.blackout).length, idx = STORY.slice(0,i+1).filter(s => !s.blackout).length;
+    if(sc.blackout){ black.style.opacity = 1; cap.style.opacity = 0; page.style.opacity = 0; auto = setTimeout(() => { show(i+1); black.style.opacity = 0; }, sc.duration*1000); return; }
+    black.style.opacity = 0; cap.style.opacity = 1; page.style.opacity = 1;
+    snow.style.display = sc.snow ? '' : 'none';
+    veil.style.background = sc.veil || 'transparent';
+    let inner;
+    if(sc.night){
+      let stars = ''; for(let k=0;k<70;k++) stars += `<span class="tw" style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${-Math.random()*3}s;opacity:${.3+Math.random()*.7}"></span>`;
+      inner = `<div class="bgimg" style="background:linear-gradient(180deg,#0b1030,#18204a 50%,#3b3160)"></div><div class="sky-stars">${stars}</div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#cfd9ef,#e8eefb)"></div>
+        <span class="emo" style="${sc.dark?'filter:brightness(.7) drop-shadow(0 18px 30px rgba(0,0,0,.45))':''}">${sc.emo}${sc.zz?'<span style="position:absolute;right:-20%;top:5%;font-size:.3em">💤</span>':''}</span>`;
+    } else {
+      inner = `<div class="bgimg" style="background-image:url(${ST}${sc.bg});filter:blur(2px) brightness(.85)"></div><img class="obj" src="${ST}${sc.img}" alt="">`;
+    }
+    layer.classList.remove('kb'); layer.style.transition = 'none'; layer.innerHTML = inner;
+    layer.style.setProperty('--dx', sc.dx || '0'); layer.style.setProperty('--dy', sc.dy || '0');
+    void layer.offsetWidth; layer.style.transition = ''; layer.classList.add('kb');
+    full = sc.text.replaceAll('{name}', S.name || '우리 숲'); shown = 0; tx.textContent = '';
+    page.textContent = `${idx} / ${total}`; nextBtn.textContent = '자막 펼치기';
+    typer = setInterval(() => { shown++; tx.textContent = full.slice(0, shown); if(typingDone()){ clearInterval(typer); nextBtn.textContent = '다음 장면'; scheduleAuto(); } }, 1000/TYPE_SPEED);
+  };
+  nextBtn.onclick = next; el.querySelector('.skip').onclick = finish;
+  el.addEventListener('keydown', e => { if(['Enter',' ','ArrowRight'].includes(e.key)) next(); });
+  cap.onclick = next;
+  show(0);
+}
+
 // ---------- 시작 ----------
 function intro(){
   const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 과학의숲 2</h2>
@@ -962,7 +1117,7 @@ function intro(){
     <input class="q-input" id="nm" maxlength="10" placeholder="우리 숲 이름을 지어 주세요 (최대 10자)">
     <button class="mbtn" id="go" style="width:100%">🌙 시작하기</button>`);
   m.querySelector('.x').remove();
-  m.querySelector('#go').onclick = () => { S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; S.introSeen = true; S.gold = 100; startQuest(); m.remove(); render(); save(); banner('숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); };
+  m.querySelector('#go').onclick = () => { S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; m.remove(); playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner('숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); }); };
 }
 
 // ---------- 렌더·틱 ----------
@@ -1015,6 +1170,7 @@ function init(){
   $('#chal-go').onclick = startChallenge;
   $('#arc-go').onclick = startArcade;
   $('#quest').onclick = e => { if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) modal(`<h2>📜 Q${S.questStep}. ${q.t}</h2><p style="line-height:1.7;margin-bottom:10px">${q.d}</p><p><b>보상:</b> ${rewardText(q.rw)||'없음'}</p>`); };
+  $('#who').onclick = () => { const m = modal(`<h2>🌲 ${S.name}</h2><p style="margin-bottom:14px">모여봐요 과학의숲 2</p><button class="mbtn" id="replay">📖 시작 이야기 다시 보기</button>`); m.querySelector('#replay').onclick = () => { m.close(); playStory(); }; };
   $('#shoot').onpointerdown = e => { e.stopPropagation(); catchShoot(); };
   setupMapInput();
   addEventListener('resize', () => render());
