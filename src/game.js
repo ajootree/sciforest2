@@ -142,7 +142,7 @@ const QUESTS = [null,
  {t:'고급 납품 계약', d:'💨 산소 10개와 ☁️ 구름 10개를 납품해요.', p:()=>st(Math.min(S.res.oxygen,10)+Math.min(S.res.cloud,10),20), deliver:{oxygen:10,cloud:10}, rw:{gold:400}},
  {t:'잠든 세계수', d:'🛠️ 제작소 [발전] 탭에서 🌲 잠든 세계수를 숲에 놓아요.', p:()=>st(count('worldtree'),1), need:()=>[['gold',1000]], rw:{gold:100}},
  {t:'빛을 만드는 시설', d:'🏮 별빛 등불과 🌬️ 봄바람 풍차를 하나씩 놓아요.', p:()=>st(Math.min(count('lantern'),1)+Math.min(count('windmill'),1),2), rw:{gold:100}},
- {t:'날씨 오르골', d:'🛠️ 제작소 [발전] 탭의 🎶 날씨 오르골을 놓고 태엽을 3번 감아 보세요. 바람이 불면 풍차가 더 힘차게 돌아요!', p:()=>st(qd('spins'),3), base:['spins'], rw:{gold:150}},
+ {t:'날씨 오르골', d:'🛠️ 제작소 [발전] 탭의 🎶 날씨 오르골을 놓고 태엽을 3번 감아 보세요 (한 번에 ☁️ 구름 2개). 바람이 불면 풍차가 더 힘차게 돌아요!', need:()=>[['cloud',2]], p:()=>st(qd('spins'),3), base:['spins'], rw:{gold:150}},
  {t:'별빛 등불 켜기', d:'🏮 등불을 눌러 빛을 300 만들어요. (공기 10 + 산소 5)', p:()=>st(S.stats.gen.lantern,300), need:()=>[['air',10],['oxygen',5]], rw:{gold:150}},
  {t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (공기 10 + 구름 5)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['air',10],['cloud',5]], rw:{gold:150}},
  {t:'꼭대기 별 점등', d:'빛 1000을 모아 🌲 세계수를 누르고 꼭대기 별을 켜요!', p:()=>st(S.treeLit?1:0,1), rw:{gold:500}},
@@ -644,12 +644,12 @@ function orgelPanel(b){
     <div class="orgel"><div class="reels">${reel('r-time','🌙','시간')}${reel('r-weather','✨','날씨')}${reel('r-bonus','🎵','보너스')}</div>
     <div class="why" id="o-why">태엽을 감으면 음악이 흐르며 다이얼이 돌아가요 🎶</div></div>
     <div class="note">🌟 대박 조합: <b>밤 + 맑음 + 별똥별</b> → 별똥별 소나기 · <b>밤 + 바람 + 30초 연장</b> → 오로라 밤</div>
-    <div class="acts"><div class="lbl">한 번 감는 데 ${RES.vapor.e} 수증기 5개 <small>(가진 것 ${S.res.vapor})</small></div>
+    <div class="acts"><div class="lbl">한 번 감는 데 ${RES.cloud.e} 구름 2개 <small>(가진 것 ${S.res.cloud})</small></div>
       <div class="btns"><button class="mbtn big" id="o-go" ${ok?'':'disabled'}>🎶 태엽 감기</button></div></div>`, 'panel');
   m.querySelector('#o-go').onclick = () => spinOrgel(m);
 }
 function spinOrgel(m){
-  if(!canPay(ORGEL_COST)) return toast('수증기가 모자라요', 'warn');
+  if(!canPay(ORGEL_COST)) return toast('구름이 모자라요. 구름 공방에서 만들 수 있어요', 'warn');
   pay(ORGEL_COST); S.stats.spins++;
   const btn = m.querySelector('#o-go'); btn.disabled = true; m.querySelector('#o-why').textContent = '🎶 띠리링~ 다이얼이 돌아가요...';
   const res = {time:pickW(ORGEL_REELS.time), weather:pickW(ORGEL_REELS.weather), bonus:pickW(ORGEL_REELS.bonus)};
