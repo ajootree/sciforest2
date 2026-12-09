@@ -1039,14 +1039,44 @@ function openBag(){
     <div class="cards">${st.map(([id,n]) => { const it = itemOf(id); return `<div class="card"><div class="ic">${it.e}</div><div class="nm">${it.name} ×${n}</div><button class="mbtn" data-p="${id}">숲에 놓기</button></div>`; }).join('')}</div>`, 'wide');
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => startPlacing(b.dataset.p));
 }
+// 시즌1과 같은 업적 화면: 정사각형 칸 격자 → 누르면 상세
+// 20% 미만 ❓ / 20% 이상 이름 공개(흐린 아이콘 + 작은 !) / 50% 이상 조건·진행도 공개(빛나는 금색 !) / 달성 🎁 / 받음 ✅ + 반짝임
+const ACH_COMMENT = {owl:'밤하늘은 내가 지킨다!',polaris:'이제 길 잃을 걱정은 없어요.',chain:'먹고 먹히며 모두가 함께 살아가요.',rabbit:'토끼들아... 풀도 좀 남겨 줘.',bear:'곰: "제발 봄까지만 자게 해 줘..."',worm:'흙을 살리는 진짜 숨은 일꾼!',balloon:'공기를 데우면 둥실~ 부피가 커져요.',bright:'산소가 너무 많아서 눈이 부셔요!',stars:'소원을 몇 개나 빌었나요?',weather:'오늘의 날씨를 전해 드리겠습니다.',umbrella:'구름 부자가 되었네요. 비는 언제 올까?',birds:'철새들의 단골 쉼터가 되었어요.',wish:'열 번 연속이면 소원도 열 개!',snowmen:'숲이 눈사람 마을이 되었어요.',spring:'꽃봉오리가 피면 봄이 와요.',donate:'시즌1의 그 친구가 돌아왔다...!'};
+function achIcon(a, cls=''){ const art = ART['t_'+a.id]; return art ? `<img src="${art}" class="${cls}" alt="">` : `<span class="${cls}">${a.e}</span>`; }
 function openAch(){
-  const m = modal(`<h2>🏆 업적</h2><div id="alist"></div>`, 'wide');
-  m.querySelector('#alist').innerHTML = ACHS.map(a => {
-    const st = S.achs[a.id], p = Math.min(1, a.v()/a.max), seen = S.achSeen[a.id] || 0;
-    const nm = st || seen >= 1 ? a.title : '???', ds = st || seen >= 2 ? a.desc : '조건이 아직 비밀이에요';
-    return `<div class="ach"><span class="ic">${st || seen>=1 ? a.e : '❔'}</span><div class="bd"><b>${nm}</b><div>${ds}${st?` · 🏆 ${a.trophy} 트로피${a.gold?` + 🪙${a.gold}`:''}`:''}</div><div class="pbar"><div style="width:${p*100}%"></div></div></div>${st==='ready'?`<button class="mbtn" data-a="${a.id}">받기</button>`:st==='done'?'<span>✅</span>':`<small>${Math.floor(Math.min(a.v(),a.max))}/${a.max}</small>`}</div>`;
+  const m = modal(`<h2 style="text-align:center">🏆 달성 현황</h2><p class="ach-sub">업적을 누르면 자세한 내용이 나타나요.</p><div class="ach-grid"></div>`, 'achm');
+  m.querySelector('.ach-grid').innerHTML = ACHS.map(a => {
+    const st = S.achs[a.id], p = Math.min(1, a.v()/a.max), done = !!st, hidden = !done && p < .2;
+    let inner, badge = '';
+    if(hidden) inner = '<span class="q">❓</span>';
+    else inner = `<div class="${done?'':'dim'}">${achIcon(a,'ti')}</div>`;
+    if(!done && !hidden) badge = p >= .5 ? '<i class="mid gold">!</i>' : '<i class="mid">!</i>';
+    if(st === 'ready') badge = '<i class="corner">🎁</i>';
+    if(st === 'done') badge = '<i class="corner">✅</i>';
+    return `<button class="ach-tile ${st==='ready'?'ready':''} ${st==='done'?'claimed':''}" data-a="${a.id}">${inner}${badge}</button>`;
   }).join('');
-  m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = ACHS.find(x => x.id === b.dataset.a); S.achs[a.id] = 'done'; S.gold += a.gold; S.stored['t_'+a.id] = (S.stored['t_'+a.id]||0) + 1; sndFan(); toast(`🏆 ${a.trophy} 트로피가 가방에 들어왔어요!`, 'gold'); m.close(); afterChange(); openAch(); });
+  m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { beep(700,.05); achDetail(b.dataset.a, m); });
+}
+function achDetail(id, parent){
+  const a = ACHS.find(x => x.id === id), st = S.achs[a.id], p = Math.min(1, a.v()/a.max), done = !!st;
+  const nameHidden = !done && p < .2, descHidden = !done && p < .5;
+  const cur = Math.floor(Math.min(a.v(), a.max)), pct = Math.floor(p*100);
+  const reward = `${a.gold?`🪙${a.gold}G + `:''}${a.trophy} 트로피`;
+  let html = `<div class="ach-dt"><div class="dico ${done?'':(nameHidden?'':'dim')}">${nameHidden ? '❓' : achIcon(a,'ti')}</div>
+    <h2 style="${st==='done'?'color:#b7791f':st==='ready'?'color:#4d7c47':''}">${nameHidden ? '??? (미공개 업적)' : a.title}</h2>`;
+  if(nameHidden) html += `<p class="hint">조건을 20% 이상 달성하면 이름이 공개돼요.</p>`;
+  else if(descHidden) html += `<p class="hint">??? (50% 달성하면 조건과 진행도가 공개돼요)</p>`;
+  else html += `<p class="desc">${a.desc}</p>`;
+  if(done && ACH_COMMENT[a.id]) html += `<p class="cmt">"${ACH_COMMENT[a.id]}"</p>`;
+  if(st === 'done'){ html += `<p class="ok">✅ 보상 받기 완료</p><button class="mbtn sub" id="ad-rebuy" style="width:100%">🔁 트로피 하나 더 사기 (1,000G)</button>`; }
+  else if(st === 'ready'){ html += `<p class="rw">보상: ${reward}</p><button class="mbtn gold big" id="ad-claim" style="width:100%">🎁 보상 받기</button>`; }
+  else if(!nameHidden){ html += `<p class="rw">보상: ${reward}</p>${descHidden ? '' : `<div class="apbar"><div style="width:${pct}%"></div><span>${cur} / ${a.max}</span></div>`}`; }
+  html += '</div>';
+  const m = modal(html, 'achd');
+  const c = m.querySelector('#ad-claim');
+  if(c) c.onclick = () => { S.achs[a.id] = 'done'; S.gold += a.gold; S.stored['t_'+a.id] = (S.stored['t_'+a.id]||0) + 1; sndFan(); toast(`🏆 ${a.trophy} 트로피가 가방에 들어왔어요!`, 'gold'); m.close(); parent && parent.close(); afterChange(); openAch(); };
+  const r = m.querySelector('#ad-rebuy');
+  if(r) r.onclick = () => { if(S.gold < 1000) return toast('골드가 부족해요', 'warn'); S.gold -= 1000; S.stored['t_'+a.id] = (S.stored['t_'+a.id]||0) + 1; sndCoin(); toast(`🏆 ${a.trophy} 트로피를 하나 더 샀어요. 가방을 확인하세요`); m.close(); afterChange(false); };
 }
 
 // ---------- 혹한 챌린지 ----------
