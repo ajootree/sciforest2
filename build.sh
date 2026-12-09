@@ -2,6 +2,7 @@
 # src 폴더의 조각을 합쳐 index.html 하나로 만듭니다
 cd "$(dirname "$0")"
 OUT=${1:-index.html}
+python3 tools/pack_art.py || echo "const ART_DATA={};" > src/art.js
 {
 echo '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
 echo '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'
@@ -11,6 +12,7 @@ echo '</style></head><body class="th-wood">'
 cat src/body.html
 echo '<script>'
 cat src/data.js
+cat src/art.js
 cat src/game.js
 echo '</script></body></html>'
 } > "$OUT"

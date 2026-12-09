@@ -369,8 +369,13 @@ function drawBody(g, b){
   const art = it.img || ART[b.id];
   if(art){
     const W = (w+d)*TW/2 * 1.05, H = W; const bx = P(x, y+d)[0], bottom = P(x+w, y+d)[1];
+    const tree = b.id === 'worldtree';
+    if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
     const im = sv('image', {href:art, x:bx - W*.025, y:bottom - H, width:W, height:H}, g);
+    if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
+    if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
+    if(tree && S.ending >= 3) svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸');
   } else if(it.tile){
     sv('polygon', {points:pts(foot), fill:it.c[0], stroke:'#3f6a63', 'stroke-width':1.5}, g);
     sv('polygon', {points:pts(foot.map(p=>[p[0],p[1]])), fill:'rgba(255,255,255,.12)'}, g);
@@ -564,7 +569,8 @@ function chip(k, n, opts={}){
 function recipeHTML(inp, outK, outN, outNote){
   return `<div class="rcp">${Object.entries(inp).map(([k,v]) => chip(k, v, {inp:true})).join('<span class="plus">+</span>')}<span class="arrow">➜</span>${chip(outK, outN, {out:true, note:outNote})}</div>`;
 }
-function panelHead(it, sub){ return `<div class="pnl-head"><span class="pic">${it.e}</span><div><h2>${it.name}</h2><p>${sub}</p></div></div>`; }
+function pic(id, e, px){ return ART[id] ? `<img src="${ART[id]}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">` : e; }
+function panelHead(it, sub){ return `<div class="pnl-head"><span class="pic">${pic(it.id, it.e, 54)}</span><div><h2>${it.name}</h2><p>${sub}</p></div></div>`; }
 function segHTML(maxN){
   const opts = [1,5,10].filter(n => n <= Math.max(1,maxN));
   return `<div class="seg">${opts.map((n,i)=>`<button data-n="${n}" class="${i===0?'on':''}" ${maxN<n?'disabled':''}>${n}번</button>`).join('')}<button data-n="${maxN}" ${maxN<1?'disabled':''}>최대 ${maxN}번</button></div>`;
@@ -980,7 +986,7 @@ function renderEco(){
       else if(h.role==='w') ani = h.id==='h_bird' ? (Math.random()<.5?'🦢':'') : h.ani + '💤';
       else if(h.role==='p') ani = E.p > 0 ? (h.id==='h_moss'?'🟩':'🌱').repeat(Math.max(1, Math.min(5, Math.round(E.p/(30*Math.max(1,c.p))*5)))) : '';
       else if(h.role==='d') ani = h.ani || '';
-      d.innerHTML = `<span class="role r-${h.role}">${ROLE_NAME[h.role]}</span><span class="hab">${ART[h.id] ? `<img src="${ART[h.id]}" style="height:64px">` : h.e}</span><span class="ani">${ani}</span>${h.name}`;
+      d.innerHTML = `<span class="role r-${h.role}">${ROLE_NAME[h.role]}</span><span class="hab">${pic(h.id, h.e, 96)}</span><span class="ani">${ani}</span>${h.name}`;
     } else d.innerHTML = '<span style="font-size:22px;opacity:.5">＋</span>빈 자리';
     d.onclick = () => s ? slotPanel(i) : toast('오른쪽 목록에서 서식지를 골라 들여요');
     sl.appendChild(d);
@@ -996,7 +1002,7 @@ function renderEco(){
   // 상점
   const shop = $('#eco-shop');
   shop.innerHTML = `<div style="font-weight:900;font-size:14px;margin-bottom:8px">🏕️ 서식지 들이기 <small style="color:var(--muted);font-weight:600">(빈 자리 ${E.slots.filter(x=>!x).length})</small></div>` +
-    HABITATS.map(h => `<div class="hb"><span class="ic">${h.e}${h.ani||''}</span><span class="nm">${h.name} <small>${ROLE_NAME[h.role]} · ${h.desc}</small></span><button data-h="${h.id}" ${S.gold<h.cost||!E.slots.includes(null)?'disabled':''}>🪙${h.cost}</button></div>`).join('');
+    HABITATS.map(h => `<div class="hb"><span class="ic">${ART[h.id] ? pic(h.id, h.e, 44) : h.e + (h.ani||'')}</span><span class="nm">${h.name} <small>${ROLE_NAME[h.role]} · ${h.desc}</small></span><button data-h="${h.id}" ${S.gold<h.cost||!E.slots.includes(null)?'disabled':''}>🪙${h.cost}</button></div>`).join('');
   shop.querySelectorAll('[data-h]').forEach(b => b.onclick = () => buyHabitat(b.dataset.h));
 }
 function buyHabitat(id){
@@ -1010,7 +1016,7 @@ function buyHabitat(id){
 function slotPanel(i){
   const h = HB[S.eco.slots[i]];
   if(h.id === 'h_bear'){ S.stats.bearTaps++; toast('🐻💤 쿨쿨... 겨울잠 자는 중이니 깨우지 말아 주세요!'); afterChange(); return; }
-  const m = modal(`<h2>${h.e} ${h.name}</h2><p style="margin-bottom:6px">${ROLE_NAME[h.role]} · ${h.desc}</p><p style="font-size:13px;margin-bottom:14px;color:#6b5940">치우면 들인 골드의 절반(🪙${Math.floor(h.cost/2)})을 돌려받아요.</p><button class="mbtn sub" id="rm">🧹 치우기</button>`);
+  const m = modal(`<div style="text-align:center">${pic(h.id, '', 140)}</div><h2>${h.e} ${h.name}</h2><p style="margin-bottom:6px">${ROLE_NAME[h.role]} · ${h.desc}</p><p style="font-size:13px;margin-bottom:14px;color:#6b5940">치우면 들인 골드의 절반(🪙${Math.floor(h.cost/2)})을 돌려받아요.</p><button class="mbtn sub" id="rm">🧹 치우기</button>`);
   m.querySelector('#rm').onclick = () => { S.eco.slots[i] = null; S.gold += Math.floor(h.cost/2); m.close(); afterChange(); };
 }
 function openGift(){
@@ -1044,7 +1050,7 @@ function openBuild(tab='craft'){
   box.innerHTML = `<div class="cards">${list.map(it => {
     const lock = it.unlockQ && !reached(it.unlockQ) && !(tab==='lux');
     const ok = canPay(it.cost);
-    return `<div class="card ${lock?'lock':''}"><div class="ic">${lock?'🔒':it.e}</div><div class="nm">${it.name} <small style="font-weight:600;color:#8b7355">${it.w}×${it.d}칸</small></div><div class="ds">${lock?`퀘스트 ${qAt(it.unlockQ)}에서 열려요`:it.desc}</div><div class="cs">${costText(it.cost)}${it.env?` · 환경 +${it.env}`:''}</div><button class="mbtn" data-b="${it.id}" ${lock||!ok?'disabled':''}>${ok||lock?'사서 놓기':'재료 부족'}</button></div>`;
+    return `<div class="card ${lock?'lock':''}"><div class="ic">${lock?'🔒':pic(it.id, it.e, 72)}</div><div class="nm">${it.name} <small style="font-weight:600;color:#8b7355">${it.w}×${it.d}칸</small></div><div class="ds">${lock?`퀘스트 ${qAt(it.unlockQ)}에서 열려요`:it.desc}</div><div class="cs">${costText(it.cost)}${it.env?` · 환경 +${it.env}`:''}</div><button class="mbtn" data-b="${it.id}" ${lock||!ok?'disabled':''}>${ok||lock?'사서 놓기':'재료 부족'}</button></div>`;
   }).join('')}</div>`;
   box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
     const it = IT[b.dataset.b]; if(!canPay(it.cost)) return;
@@ -1067,7 +1073,7 @@ function openBag(){
   const st = Object.entries(S.stored).filter(([,n]) => n > 0);
   const m = modal(`<h2>🎒 내 가방</h2><div class="inv">${Object.keys(RES).map(k => `<div class="it">${RES[k].e} ${RES[k].n}<b>${S.res[k]}</b></div>`).join('')}</div>
     <p style="font-weight:800;margin:14px 0 8px">📦 보관 중인 건물·장식 ${st.length?'':'(없음)'}</p>
-    <div class="cards">${st.map(([id,n]) => { const it = itemOf(id); return `<div class="card"><div class="ic">${it.e}</div><div class="nm">${it.name} ×${n}</div><button class="mbtn" data-p="${id}">숲에 놓기</button></div>`; }).join('')}</div>`, 'wide');
+    <div class="cards">${st.map(([id,n]) => { const it = itemOf(id); return `<div class="card"><div class="ic">${pic(it.id, it.e, 72)}</div><div class="nm">${it.name} ×${n}</div><button class="mbtn" data-p="${id}">숲에 놓기</button></div>`; }).join('')}</div>`, 'wide');
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => startPlacing(b.dataset.p));
 }
 // 시즌1과 같은 업적 화면: 정사각형 칸 격자 → 누르면 상세
@@ -1332,7 +1338,7 @@ function tick(){
 const ART = {};
 function loadArt(){
   const ids = ITEMS.map(i => ['assets/items/', i.id]).concat(ACHS.map(a => ['assets/items/', 't_'+a.id]), HABITATS.map(h => ['assets/habitats/', h.id]));
-  ids.forEach(([dir, id]) => { const im = new Image(); im.onload = () => { ART[id] = dir + id + '.png'; clearTimeout(loadArt._t); loadArt._t = setTimeout(render, 200); }; im.src = dir + id + '.png'; });
+  ids.forEach(([dir, id]) => { if(typeof ART_DATA !== 'undefined' && ART_DATA[id]){ ART[id] = ART_DATA[id]; return; } const im = new Image(); im.onload = () => { ART[id] = dir + id + '.png'; clearTimeout(loadArt._t); loadArt._t = setTimeout(render, 200); }; im.src = dir + id + '.png'; });
 }
 
 function init(){

@@ -1,2 +1,4 @@
 .DS_Store
 Thumbs.db
+assets/web/
+src/art.js
