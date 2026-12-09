@@ -182,7 +182,59 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 /* 화면 폭 안내 */
 #narrow{display:none;position:fixed;inset:0;z-index:999;background:#141a42;color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.7}
 @media (max-width:820px){#narrow{display:flex}}
-</style></head><body>
+/* ===== 퀴즈 창 공통: 구역 색 머리띠 ===== */
+.modal.quiz{padding-top:0;overflow:hidden auto}
+.modal.quiz .q-meta{margin:0 -24px 16px;padding:16px 56px 16px 22px;background:var(--zbg,#3a2c20);color:#fff;font-size:13.5px;text-shadow:0 1px 4px rgba(0,0,0,.4);position:relative}
+.modal.quiz .x{color:#fff;z-index:2;top:10px}
+.q-opt{display:flex;align-items:center;gap:12px}
+.q-opt .ol{font-style:normal;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+
+/* =====================================================================
+   테마 A · 눈 쌓인 나무 오두막
+   ===================================================================== */
+body.th-wood{--wood1:#6b4a30;--wood2:#4a3220;--wood3:#2e1f14;--snow:#f4f7ff}
+.th-wood #rail,.th-wood .glass,.th-wood .round,.th-wood .btn-back,.th-wood .node:not(.home){
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),
+    linear-gradient(180deg,var(--wood1),var(--wood2));
+  border:3px solid var(--wood3);
+  box-shadow:inset 0 2px 0 rgba(255,220,170,.22),inset 0 -3px 0 rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.45)}
+.th-wood #topbar>.glass,.th-wood #eco-side .glass{position:relative}
+.th-wood #rail::before,.th-wood #topbar>.glass::before,.th-wood #eco-side .glass::before{
+  content:'';position:absolute;left:-3px;right:-3px;top:-7px;height:13px;border-radius:12px 12px 6px 6px;
+  background:
+    radial-gradient(circle at 12% 100%,var(--snow) 7px,transparent 8px),
+    radial-gradient(circle at 30% 100%,var(--snow) 9px,transparent 10px),
+    radial-gradient(circle at 52% 100%,var(--snow) 6px,transparent 7px),
+    radial-gradient(circle at 71% 100%,var(--snow) 10px,transparent 11px),
+    radial-gradient(circle at 90% 100%,var(--snow) 7px,transparent 8px),
+    linear-gradient(var(--snow),var(--snow)) 0 0/100% 6px no-repeat;
+  filter:drop-shadow(0 2px 1px rgba(80,90,140,.35));pointer-events:none;z-index:1}
+.th-wood #skybox{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3b3566,#24204a);border-color:#16132e}
+.th-wood .rk{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.12));border:1.5px solid rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.th-wood .rk.on{background:linear-gradient(180deg,#9cc796,#6f9a69);border-color:#3f5f3a;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 0 14px rgba(155,201,143,.45)}
+.th-wood .rk.ex{background:linear-gradient(180deg,#f3c34f,#c98f1b);border-color:#7a5510;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.th-wood #who .nm{font-size:14px}
+.th-wood .st .v{text-shadow:0 1px 0 rgba(0,0,0,.5)}
+/* 모달: 양피지 + 나무 액자 */
+.th-wood .modal{
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(ellipse at 100% 100%,rgba(190,150,90,.25),transparent 55%),
+    #f3e2bd;
+  border:6px solid var(--wood2);
+  box-shadow:0 0 0 2px #2e1f14,inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 30px rgba(140,100,50,.25),0 24px 60px rgba(0,0,0,.55)}
+.th-wood .q-opt{background:linear-gradient(180deg,#fffdf6,#f8eed6);border:2px solid #d4b98a;box-shadow:0 3px 0 #c9a96f}
+.th-wood .q-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a96f}
+.th-wood .q-opt .ol{background:var(--wood2);color:#f3e2bd}
+.th-wood .q-opt.correct{background:linear-gradient(180deg,#dcfce7,#bbf7d0);border-color:#16a34a;box-shadow:0 3px 0 #15803d}
+.th-wood .q-opt.wrong{background:linear-gradient(180deg,#fee2e2,#fecaca);border-color:#dc2626;box-shadow:0 3px 0 #b91c1c}
+.th-wood .mbtn{background:linear-gradient(180deg,#9cc796,#6f9a69);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #3f5f3a;border:1.5px solid #3f5f3a}
+.th-wood .mbtn.sub{background:linear-gradient(180deg,#f1e1bd,#dcc496);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #a98b55;border-color:#a98b55}
+.th-wood .card,.th-wood .ach,.th-wood .it{background:linear-gradient(180deg,#fffaf0,#f7ecd2);box-shadow:0 2px 0 #d4b98a}
+.th-wood .toast{background:linear-gradient(180deg,#5a3f29,#3d2a1b);border-color:#9BC98F;box-shadow:inset 0 1px 0 rgba(255,220,170,.2),0 8px 22px rgba(0,0,0,.45)}
+body:has(.modal-bg) #toasts{bottom:12px}
+</style></head><body class="th-wood">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
 <!-- 숲 화면 -->
@@ -1086,9 +1138,9 @@ function nextQ(zone){ if(!bags[zone] || !bags[zone].length) bags[zone] = QUIZZES
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0}; askZone(); }
 function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone);
-  const m = modal(`<div class="q-meta"><span>${z.e} ${z.name} · ${z.unit}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}">${['①','②','③','④'][i]} ${o}</button>`).join('')}</div>
-    <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, '', () => { session = null; render(); });
+  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name} · ${z.unit}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got}</span></div>
+    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
   m.querySelector('#qexit').onclick = () => m.close();
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
@@ -1136,8 +1188,8 @@ function animShoot(){
 function catchShoot(){
   if(!shoot) return; const wasNight = shoot.night; hideShoot();
   const zone = 1 + Math.floor(Math.random()*4), q = nextQ(zone);
-  const m = modal(`<div class="q-meta"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}">${['①','②','③','④'][i]} ${o}</button>`).join('')}</div>`);
+  const m = modal(`<div class="q-meta" style="--zbg:${wasNight?'linear-gradient(120deg,#1e1b4b,#4c1d95 60%,#a855f7)':'linear-gradient(120deg,#0ea5e9,#38bdf8 60%,#7dd3fc)'}"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
+    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`, 'quiz');
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
@@ -1367,7 +1419,7 @@ function startChallenge(){
   const ask = () => {
     if(qi >= pool.length){ qi = 0; pool.sort(() => Math.random()-.5); }
     const q = pool[qi++];
-    const m = modal(`<div class="q-meta"><span>❄️ 혹한 챌린지</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div><div class="q-text">${q.q}</div><input class="q-input" id="ci" placeholder="정답을 써 보세요" autocomplete="off"><div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, '', () => finish());
+    const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div><div class="q-text">${q.q}</div><input class="q-input" id="ci" placeholder="정답을 써 보세요" autocomplete="off"><div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, 'quiz', () => finish());
     const inp = m.querySelector('#ci'); setTimeout(() => inp.focus(), 50);
     const submit = () => {
       const v = inp.value.replace(/\s/g,''); if(!v) return;

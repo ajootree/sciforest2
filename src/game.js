@@ -614,9 +614,9 @@ function nextQ(zone){ if(!bags[zone] || !bags[zone].length) bags[zone] = QUIZZES
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0}; askZone(); }
 function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone);
-  const m = modal(`<div class="q-meta"><span>${z.e} ${z.name} · ${z.unit}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}">${['①','②','③','④'][i]} ${o}</button>`).join('')}</div>
-    <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, '', () => { session = null; render(); });
+  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name} · ${z.unit}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got}</span></div>
+    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
   m.querySelector('#qexit').onclick = () => m.close();
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
@@ -664,8 +664,8 @@ function animShoot(){
 function catchShoot(){
   if(!shoot) return; const wasNight = shoot.night; hideShoot();
   const zone = 1 + Math.floor(Math.random()*4), q = nextQ(zone);
-  const m = modal(`<div class="q-meta"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}">${['①','②','③','④'][i]} ${o}</button>`).join('')}</div>`);
+  const m = modal(`<div class="q-meta" style="--zbg:${wasNight?'linear-gradient(120deg,#1e1b4b,#4c1d95 60%,#a855f7)':'linear-gradient(120deg,#0ea5e9,#38bdf8 60%,#7dd3fc)'}"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
+    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`, 'quiz');
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
@@ -895,7 +895,7 @@ function startChallenge(){
   const ask = () => {
     if(qi >= pool.length){ qi = 0; pool.sort(() => Math.random()-.5); }
     const q = pool[qi++];
-    const m = modal(`<div class="q-meta"><span>❄️ 혹한 챌린지</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div><div class="q-text">${q.q}</div><input class="q-input" id="ci" placeholder="정답을 써 보세요" autocomplete="off"><div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, '', () => finish());
+    const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div><div class="q-text">${q.q}</div><input class="q-input" id="ci" placeholder="정답을 써 보세요" autocomplete="off"><div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, 'quiz', () => finish());
     const inp = m.querySelector('#ci'); setTimeout(() => inp.focus(), 50);
     const submit = () => {
       const v = inp.value.replace(/\s/g,''); if(!v) return;
