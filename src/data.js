@@ -121,35 +121,35 @@ const CHALLENGE = [
 // img: 나중에 AI로 만든 그림 파일 경로를 넣으면 상자 대신 그림이 나와요 (예: 'assets/telescope.png')
 const ITEMS = [
   // 가공소
-  {id:'telescope',cat:'craft',name:'망원경탑',e:'🔭',w:2,d:2,h:46,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,air:30},unlockQ:'q_tel',env:20,desc:'밤에만 작동! 별빛 3개를 ⭐별자리 조각 1개로 가공해요.',recipe:{inp:{starlight:3},out:'constel',n:1,time:8,night:true}},
-  {id:'compost',cat:'craft',name:'분해자 퇴비함',e:'🪱',w:2,d:2,h:26,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,starlight:30},unlockQ:'q_compost',env:20,desc:'분해자가 낙엽 3개를 🟤거름 1개로 바꿔요. 생태 숲 균형이 좋으면 2개!',recipe:{inp:{leaf:3},out:'compost',n:1,time:8}},
-  {id:'collector',cat:'craft',name:'기체 포집기',e:'🫙',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,leaf:30},unlockQ:'q_collector',env:20,desc:'공기 3개에서 💨산소 1개를 모아요.',recipe:{inp:{air:3},out:'oxygen',n:1,time:8}},
-  {id:'cloudlab',cat:'craft',name:'구름 공방',e:'☁️',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,vapor:20,constel:3,compost:3,oxygen:3},unlockQ:'q_cloudlab',env:20,desc:'수증기 3개를 응결시켜 ☁️구름 1개를 만들어요.',recipe:{inp:{vapor:3},out:'cloud',n:1,time:8}},
+  {id:'telescope',cat:'craft',name:'망원경탑',e:'🔭',w:3,d:3,h:46,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,air:30},unlockQ:'q_tel',env:20,desc:'밤에만 작동! 별빛 3개를 ⭐별자리 조각 1개로 가공해요.',recipe:{inp:{starlight:3},out:'constel',n:1,time:8,night:true}},
+  {id:'compost',cat:'craft',name:'분해자 퇴비함',e:'🪱',w:3,d:3,h:26,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,starlight:30},unlockQ:'q_compost',env:20,desc:'분해자가 낙엽 3개를 🟤거름 1개로 바꿔요. 생태 숲 균형이 좋으면 2개!',recipe:{inp:{leaf:3},out:'compost',n:1,time:8}},
+  {id:'collector',cat:'craft',name:'기체 포집기',e:'🫙',w:3,d:3,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,leaf:30},unlockQ:'q_collector',env:20,desc:'공기 3개에서 💨산소 1개를 모아요.',recipe:{inp:{air:3},out:'oxygen',n:1,time:8}},
+  {id:'cloudlab',cat:'craft',name:'구름 공방',e:'☁️',w:3,d:3,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,vapor:20,constel:3,compost:3,oxygen:3},unlockQ:'q_cloudlab',env:20,desc:'수증기 3개를 응결시켜 ☁️구름 1개를 만들어요.',recipe:{inp:{vapor:3},out:'cloud',n:1,time:8}},
   // 발전기
-  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
-  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
-  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
-  {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:2,d:2,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:'q_power',env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 구름 2개.'},
+  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:3,d:3,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
+  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:3,d:3,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
+  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:4,d:4,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
+  {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:3,d:3,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:'q_power',env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 구름 2개.'},
   // 농사·채집
-  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',w:1,d:1,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
-  {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
-  {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
-  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
+  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
+  {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:2,d:2,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
+  {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:3,d:4,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
+  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',w:3,d:2,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
   // 크리스마스·겨울 장식
-  {id:'xtree',cat:'deco',name:'크리스마스트리',e:'🎄',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'반짝이는 트리. 밤에 더 예뻐요.'},
-  {id:'snowman',cat:'deco',name:'눈사람',e:'⛄',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:20,desc:'숲을 지키는 눈사람.'},
-  {id:'sled',cat:'deco',name:'썰매',e:'🛷',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_green',env:20,desc:'눈밭에 어울리는 썰매.'},
-  {id:'gift',cat:'deco',name:'선물 상자',e:'🎁',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'무엇이 들었을까?'},
-  {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'공기를 데우면 부피가 커져 둥실 떠올라요.'},
-  {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
+  {id:'xtree',cat:'deco',name:'크리스마스트리',e:'🎄',w:2,d:2,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'반짝이는 트리. 밤에 더 예뻐요.'},
+  {id:'snowman',cat:'deco',name:'눈사람',e:'⛄',w:2,d:2,h:0,cost:{gold:150},unlockQ:'q_green',env:20,desc:'숲을 지키는 눈사람.'},
+  {id:'sled',cat:'deco',name:'썰매',e:'🛷',w:2,d:2,h:0,cost:{gold:200},unlockQ:'q_green',env:20,desc:'눈밭에 어울리는 썰매.'},
+  {id:'gift',cat:'deco',name:'선물 상자',e:'🎁',w:2,d:2,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'무엇이 들었을까?'},
+  {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:2,d:2,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'공기를 데우면 부피가 커져 둥실 떠올라요.'},
+  {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:2,d:2,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
   // 사치품 (별 점등 후)
-  {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:2,d:2,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
-  {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:1,d:1,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
-  {id:'lux_palace',cat:'lux',name:'얼음 궁전',e:'🏰',w:3,d:3,h:20,c:['#e0f2fe','#bae6fd','#93c5fd'],cost:{gold:20000},env:300,desc:'투명한 얼음 궁전. 실용성은 0!'},
-  {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:2,d:1,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
-  {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:2,d:2,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
-  {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:2,d:2,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
-  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:1,d:1,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
+  {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:3,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
+  {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
+  {id:'lux_palace',cat:'lux',name:'얼음 궁전',e:'🏰',w:4,d:4,h:20,c:['#e0f2fe','#bae6fd','#93c5fd'],cost:{gold:20000},env:300,desc:'투명한 얼음 궁전. 실용성은 0!'},
+  {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:3,d:2,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
+  {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:3,d:3,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
+  {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:3,d:3,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
+  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},
