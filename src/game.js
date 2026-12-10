@@ -37,7 +37,8 @@ function load(){
     if(raw){
       const d = JSON.parse(raw), base = defState();
       const s = Object.assign(base, d);
-      s.res = Object.assign(base.res, d.res||{});
+      s.res = Object.assign(defState().res, d.res||{});
+      if(s.res.veg > 0){ s.res.v_cabbage += s.res.veg; s.res.veg = 0; }
       s.stats = Object.assign(defState().stats, d.stats||{});
       s.stats.crafts = Object.assign(defState().stats.crafts, (d.stats||{}).crafts||{});
       s.stats.gen = Object.assign(defState().stats.gen, (d.stats||{}).gen||{});
@@ -89,9 +90,13 @@ function modal(html, cls='', onClose){
 function closeModals(){ $('#modals').innerHTML = ''; }
 const anyModal = () => $('#modals').children.length > 0;
 const resLabel = (k, n) => `${RES[k].e} ${RES[k].n}${n!==undefined?' '+n:''}`;
+const VEGS = () => CROPS.map(c => c.out);
+const vegTotal = () => VEGS().reduce((a,k) => a + (S.res[k]||0), 0);
+function payVeg(n){ VEGS().slice().sort((a,b) => S.res[b]-S.res[a]).forEach(k => { const t = Math.min(S.res[k], n); S.res[k] -= t; n -= t; }); return n; }
+const amt = k => k === 'gold' ? S.gold : k === 'veg' ? vegTotal() : S.res[k];
 function costText(cost){ return Object.entries(cost).map(([k,v]) => k==='gold' ? `🪙${fmt(v)}` : `${RES[k].e}${v}`).join(' + '); }
-function canPay(cost){ return Object.entries(cost).every(([k,v]) => (k==='gold' ? S.gold : S.res[k]) >= v); }
-function pay(cost){ Object.entries(cost).forEach(([k,v]) => { if(k==='gold') S.gold -= v; else S.res[k] -= v; }); }
+function canPay(cost){ return Object.entries(cost).every(([k,v]) => amt(k) >= v); }
+function pay(cost){ Object.entries(cost).forEach(([k,v]) => { if(k==='gold') S.gold -= v; else if(k==='veg') payVeg(v); else S.res[k] -= v; }); }
 function give(rw){ if(!rw) return; Object.entries(rw).forEach(([k,v]) => { if(k==='gold') S.gold += v; else S.res[k] = (S.res[k]||0) + v; }); }
 function rewardText(rw){ return rw ? Object.entries(rw).map(([k,v]) => k==='gold' ? `🪙${v}G` : `${RES[k].e}${v}`).join(' ') : ''; }
 
@@ -99,7 +104,7 @@ function rewardText(rw){ return rw ? Object.entries(rw).map(([k,v]) => k==='gold
 const count = id => S.buildings.filter(b => b.id === id).length;
 const has = id => count(id) > 0;
 const rawTotal = () => RAW.reduce((a,k) => a + S.res[k], 0);
-const food = () => S.res.veg + S.res.pinecone;
+const food = () => vegTotal() + S.res.pinecone;
 function envScore(){
   let e = 0; S.buildings.forEach(b => { const it = itemOf(b.id); if(it) e += it.env||0; });
   if(S.eco.good) e += 100;
@@ -141,7 +146,7 @@ const QUESTS = [null,
  {id:'q_flower', t:'겨울꽃 화단', d:'🌺 겨울꽃 화단을 3개 놓아요. 화단끼리 붙여 놓으면 하나로 이어져요.', p:()=>st(count('flowerbed'),3), rw:{gold:80}},
  {id:'q_ever', t:'숲의 허파', d:'🌲 상록수를 3그루 심어요.', p:()=>st(count('evergreen'),3), rw:{gold:80}},
  {id:'q_green6', t:'온실 넓히기', d:'🏡 온실 타일을 6개까지 늘려요.', p:()=>st(count('greenhouse'),6), rw:{gold:100}},
- {id:'q_cabin', t:'통나무 오두막', d:'🛖 통나무 오두막을 지어요. (겨울 채소 20개 필요)', p:()=>st(count('cabin'),1), need:()=>[['veg',20],['gold',400]], rw:{gold:100}},
+ {id:'q_cabin', t:'통나무 오두막', d:'🛖 통나무 오두막을 지어요. (채소 아무거나 20개 필요)', p:()=>st(count('cabin'),1), need:()=>[['veg',20],['gold',400]], rw:{gold:100}},
  {id:'q_bulk', t:'한 번에 수확', d:'🛖 오두막을 눌러 한 번에 수확하기를 3번 해요.', p:()=>st(qd('bulk'),3), base:['bulk'], rw:{gold:80}},
  {id:'q_cone', t:'솔방울 줍기', d:'🌲 상록수에 열린 🌰 솔방울을 5개 주워요.', p:()=>st(qd('cones'),5), base:['cones'], rw:{gold:80}},
  {id:'q_fert', t:'거름의 힘', d:'자라는 채소를 누르고 🟤 거름을 주어 바로 키우기를 5번 해요.', p:()=>st(qd('fert'),5), base:['fert'], rw:{gold:100}},
@@ -280,7 +285,7 @@ const P = (i,j) => [OX + (i-j)*TW/2, OY + (i+j)*TH/2];
 const NS = 'http://www.w3.org/2000/svg';
 function sv(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
 const pts = arr => arr.map(p => p.join(',')).join(' ');
-function svgText(parent, x, y, size, txt, extra={}){ const t = sv('text', Object.assign({x, y, 'font-size':size, 'text-anchor':'middle', 'dominant-baseline':'central'}, extra), parent); t.textContent = txt; return t; }
+function svgText(parent, x, y, size, txt, extra={}){ txt = untoken(txt); const t = sv('text', Object.assign({x, y, 'font-size':size, 'text-anchor':'middle', 'dominant-baseline':'central'}, extra), parent); t.textContent = txt; return t; }
 
 let placing = null;  // {id, rot, moveB}
 let painting = null; // path id or 'erase'
@@ -412,7 +417,7 @@ function tapGreenhouse(b){
     const t = Math.round(20 / cp.speed);
     return `<div class="card crop ${lock?'lock':''}"><div class="ic">${cropIcon(cp)}</div><div class="nm">${cp.name}</div>
       <div class="ds">${lock ? `퀘스트 ${qAt(cp.unlockQ)}에서 열려요` : cp.desc}</div>
-      <div class="cs">⏱ 낮 약 ${Math.round(t*2/(cp.day||2))}초${cp.nightOK?' (밤에도 같아요)':''} · 🥬 ${cp.veg}개 · ${RES[cp.seed].n} ${have}개</div>
+      <div class="cs">⏱ 낮 약 ${Math.round(t*2/(cp.day||2))}초${cp.nightOK?' (밤에도 같아요)':''} · 수확 ${RES[cp.out].e}${cp.n}개(${RES[cp.out].sell}G) · ${RES[cp.seed].n} ${have}개</div>
       <div class="row"><button class="mbtn" data-c="${cp.id}" ${lock||have<1?'disabled':''}>심기</button><button class="mbtn sub" data-all="${cp.id}" ${lock||have<1||empty<2?'disabled':''}>빈 온실 모두</button></div></div>`; };
   const m = modal(`<h2>🌱 무엇을 심을까요?</h2><p style="margin-bottom:12px;font-size:13px">씨앗은 🪙 상점에서 사요. 빈 온실 ${empty}칸</p><div class="cards" style="grid-template-columns:repeat(3,1fr)">${CROPS.map(card).join('')}</div>`, 'wide');
   const plant = (x, cp) => { S.res[cp.seed]--; x.crop = {prog:0, type:cp.id}; };
@@ -818,20 +823,20 @@ function treePanel(b){
       <p style="line-height:1.8;margin-bottom:12px">🥬 채소 + 🌰 솔방울: <b>${food()}</b> / 50<br>🟤 거름: <b>${S.res.compost}</b> / 10</p>
       <button class="mbtn" id="sun" ${ok?'':'disabled'}>☀️ 새해 첫 해 부르기</button>`);
     m.querySelector('#sun').onclick = () => {
-      m.close(); let need = 50; const v = Math.min(S.res.veg, need); S.res.veg -= v; need -= v; S.res.pinecone -= need; S.res.compost -= 10;
+      m.close(); let need = 50; const v = Math.min(vegTotal(), need); payVeg(v); need -= v; S.res.pinecone -= need; S.res.compost -= 10;
       S.ending = 3; afterChange(); endingSun();
     };
     return;
   }
   modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>긴 밤이 끝나고 새해가 밝았어요. 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
 }
-function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res.veg += cp.veg; S.stats.harvest++; sndCoin(); toast(`🥬 ${cp.name} 수확! 겨울 채소 +${cp.veg}`); }
+function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
 function bulkHarvest(){
-  let v = 0, c = 0;
-  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const n = cropOf(b.crop.type).veg; b.crop = null; S.res.veg += n; S.stats.harvest++; v += n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
+  let v = 0, c = 0; const got = {};
+  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
   S.res.pinecone += c; S.stats.cones += c;
   if(v + c === 0) return toast('🛖 지금은 거둘 것이 없어요');
-  S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! 🥬${v} 🌰${c}`); afterChange();
+  S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! ${Object.entries(got).map(([k,n]) => RES[k].e + n).join(' ')} 🌰${c}`); afterChange();
 }
 
 
@@ -1064,7 +1069,7 @@ function renderTop(){
     $('#q-reward').textContent = q.rw && Object.keys(q.rw).length ? '보상 ' + rewardText(q.rw) : '';
     $('#deliver').classList.toggle('hidden', !q.deliver);
     let needs = q.deliver ? Object.entries(q.deliver) : (q.need ? q.need() : []);
-    if(needs.length) $('#q-need').innerHTML = '필요 ' + needs.map(([k,v]) => { const have = k==='gold' ? S.gold : S.res[k]; const lab = k==='gold' ? '🪙 골드' : `${RES[k].e} ${RES[k].n}`; return `<span class="n ${have>=v?'ok':''}">${lab} ${fmt(have)}/${fmt(v)}</span>`; }).join('') + `<span style="margin-left:4px;overflow:hidden;text-overflow:ellipsis">${q.d}</span>`;
+    if(needs.length) $('#q-need').innerHTML = '필요 ' + needs.map(([k,v]) => { const have = amt(k); const lab = k==='gold' ? '🪙 골드' : `${RES[k].e} ${RES[k].n}`; return `<span class="n ${have>=v?'ok':''}">${lab} ${fmt(have)}/${fmt(v)}</span>`; }).join('') + `<span style="margin-left:4px;overflow:hidden;text-overflow:ellipsis">${q.d}</span>`;
     else $('#q-need').textContent = q.d;
   } else {
     $('#q-title').textContent = '🌸 자유 플레이'; $('#q-goal').textContent = ''; $('#q-bar').style.width = '100%'; $('#q-reward').textContent = '';
@@ -1324,7 +1329,7 @@ function openShop(){
 }
 function openBag(){
   const st = Object.entries(S.stored).filter(([,n]) => n > 0);
-  const m = modal(`<h2>🎒 내 가방</h2><div class="inv">${Object.keys(RES).map(k => `<div class="it">${RES[k].e} ${RES[k].n}<b>${S.res[k]}</b></div>`).join('')}</div>
+  const m = modal(`<h2>🎒 내 가방</h2><div class="inv">${Object.keys(RES).filter(k => !RES[k].virtual).map(k => `<div class="it">${RES[k].e} ${RES[k].n}<b>${S.res[k]}</b></div>`).join('')}</div>
     <p style="font-weight:800;margin:14px 0 8px">📦 보관 중인 건물·장식 ${st.length?'':'(없음)'}</p>
     <div class="cards">${st.map(([id,n]) => { const it = itemOf(id); return `<div class="card"><div class="ic">${pic(it.id, it.e, 72)}</div><div class="nm">${it.name} ×${n}</div><button class="mbtn" data-p="${id}">숲에 놓기</button></div>`; }).join('')}</div>`, 'wide');
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => startPlacing(b.dataset.p));
@@ -1611,7 +1616,14 @@ const EMO_ICON = {'✨':'res_starlight','⭐':'res_constel','🍂':'res_leaf','�
   '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🥗':'res_seed_spinach','🥕':'res_seed_carrot','🫛':'res_seed_radish','🍓':'res_seed_berry','🧄':'res_seed_garlic','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
   '🌙':'time_night','☀':'time_day','❄':'wx_snow','🌬':'wx_wind','🎵':'ob_note','⏳':'ob_ext','🌠':'ob_star',
   '🏠':'ui_forest','🐇':'ani_rabbit','🐿':'ani_squirrel','🐦':'ani_sparrow','🦊':'ani_fox','🦉':'ani_owl','🪱':'ani_worm','🐻':'ani_bear','🐸':'ani_frog','🦢':'ani_swan','🎁':'fx_gift','💤':'fx_zz','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
-let EMO_RE = null;
+let EMO_RE = null; const TOKEN_EMO = {};
+function setupResTokens(){
+  if(typeof ART_DATA === 'undefined') return;
+  let n = 0xE100;
+  Object.keys(RES).forEach(k => { const key = k.startsWith('v_') ? 'crop_' + k.slice(2) : 'res_' + k; if(!ART_DATA[key]) return;
+    const t = String.fromCharCode(n++); TOKEN_EMO[t] = RES[k].e; EMO_ICON[t] = key; RES[k].e = t; });
+}
+const untoken = txt => typeof txt === 'string' ? txt.replace(/[\uE100-\uE1FF]/g, c => TOKEN_EMO[c] || '') : txt;
 function iconize(root){
   if(typeof ART_DATA === 'undefined') return;
   if(!EMO_RE){ const keys = Object.keys(EMO_ICON).filter(k => ART_DATA[EMO_ICON[k]]); if(!keys.length) return; EMO_RE = new RegExp('(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')️?', 'gu'); }
@@ -1658,7 +1670,7 @@ function fixSizes(){
 function init(){
   if(DEMO && !S.introSeen) applyDemo();
   fixSizes();
-  loadArt(); startIconize();
+  setupResTokens(); loadArt(); startIconize();
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
