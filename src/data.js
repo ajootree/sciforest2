@@ -131,10 +131,10 @@ const ITEMS = [
   {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
   {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:2,d:2,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:'q_power',env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 구름 2개.'},
   // 농사·채집
-  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',w:1,d:1,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
+  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
   {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
   {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
-  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
+  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',w:2,d:2,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
   // 크리스마스·겨울 장식
   {id:'xtree',cat:'deco',name:'크리스마스트리',e:'🎄',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'반짝이는 트리. 밤에 더 예뻐요.'},
   {id:'snowman',cat:'deco',name:'눈사람',e:'⛄',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:20,desc:'숲을 지키는 눈사람.'},

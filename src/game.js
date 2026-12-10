@@ -20,7 +20,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:3, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:4, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -1255,9 +1255,9 @@ function applyDemo(){
   // 오른쪽(가공·발전): 퇴비함·포집기·구름 공방·풍차·오르골
   add('compost',19,6); add('collector',22,6); add('cloudlab',19,9); add('windmill',22,9); add('musicbox',25,7);
   // 왼쪽(농사): 온실 6칸·꽃밭·오두막
-  for(let i=5;i<8;i++) for(let j=19;j<21;j++) add('greenhouse',i,j);
+  for(let i=0;i<3;i++) for(let j=0;j<2;j++) add('greenhouse',3+i*2,18+j*2);
   S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
-  add('flowerbed',5,22); add('flowerbed',7,22); add('cabin',9,19); add('snowman',10,23); add('sled',5,24);
+  add('flowerbed',4,22); add('flowerbed',6,22); add('cabin',9,19); add('snowman',10,23); add('sled',5,24);
   // 아래쪽(사치품 정원)
   add('lux_dtree',19,19); add('lux_dragon',22,19); add('lux_moai',19,23); add('lux_doc',21,23); add('lux_sled',23,23);
   add('xtree',17,20); add('gift',18,22); add('balloon',20,17);
@@ -1400,8 +1400,23 @@ function loadArt(){
 }
 
 // 예전 저장(작은 칸 크기)의 건물을 새 크기로 다시 놓기: 자리가 없으면 근처 빈자리, 그래도 없으면 가방으로
-// 칸 크기를 키웠다가(sizeVer 2) 원래대로 되돌림(sizeVer 3). 칸이 작아지기만 하므로 건물은 그대로 둬도 겹치지 않아요.
-function fixSizes(){ if(S.sizeVer !== 3){ S.sizeVer = 3; save(); } }
+// 칸 크기 바뀐 예전 저장 정리 (sizeVer 4: 온실·화단 2×2). 겹치면 근처 빈자리로, 자리가 없으면 가방으로
+function fixSizes(){
+  if(S.sizeVer === 4) return;
+  const old = S.buildings; S.buildings = []; let moved = 0;
+  old.forEach(b => {
+    let spot = null;
+    for(let r=0; r<6 && !spot; r++) for(let dx=-r; dx<=r && !spot; dx++) for(let dy=-r; dy<=r && !spot; dy++){
+      if(Math.max(Math.abs(dx),Math.abs(dy)) !== r) continue;
+      if(canPlace(b.id, b.x+dx, b.y+dy, b.rot, null)) spot = [b.x+dx, b.y+dy];
+    }
+    if(spot){ b.x = spot[0]; b.y = spot[1]; S.buildings.push(b); }
+    else if(b.id !== 'worldtree'){ S.stored[b.id] = (S.stored[b.id]||0) + 1; moved++; }
+    else S.buildings.push(b);
+  });
+  S.sizeVer = 4; save();
+  if(moved) setTimeout(() => toast(`🎒 온실·화단이 넓어져서 자리가 모자란 ${moved}개는 가방에 넣어 두었어요`), 1500);
+}
 function init(){
   if(DEMO && !S.introSeen) applyDemo();
   fixSizes();
