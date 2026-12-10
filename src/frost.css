@@ -136,3 +136,14 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .reel .rs img.emo{height:58px}
 .tg img.emo{height:18px}
 #shoot .core img.emo{height:44px;transform:scaleX(-1)}
+
+/* 그림 연결: 엔딩·별똥별 */
+#ending .endimg{width:min(46vh,420px);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4));transition:opacity 1.6s}
+#ending .endstack{position:relative;width:min(46vh,420px);height:min(46vh,420px)}
+#ending .endstack .endimg{position:absolute;inset:0}
+#shoot .core img.fxs{height:54px;width:auto}
+#shoot .core img.fxs.n{transform:scaleX(-1)}
+#shoot:has(img.fxs.n) .tail{display:none}
+.slot .ani img.emo{height:22px}
+.th-frost .ex-title{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.th-frost .ex-sub{color:#dbe7ff}

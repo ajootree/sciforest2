@@ -266,6 +266,7 @@ let screen = 'forest', curZone = 1;
 function go(s){
   screen = s;
   ['forest','explore','zone','eco','chal','arcade'].forEach(n => $('#scr-'+n).classList.toggle('hidden', n !== s));
+  if(typeof ART_DATA !== 'undefined') [['chal','bg_chal'],['arcade','bg_arcade'],['eco','bg_eco']].forEach(([n,k]) => { if(n === s && ART_DATA[k]) $('#scr-'+n).style.background = `linear-gradient(180deg,rgba(8,14,40,.5),rgba(8,14,40,.2) 45%,rgba(8,14,40,.5)),url(${ART_DATA[k]}) center/cover`; });
   document.querySelectorAll('#rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === s || (b.dataset.go==='explore' && s!=='forest')));
   $('#corner').classList.toggle('hidden', s !== 'forest');
   if(s !== 'forest') setEdit(false);
@@ -326,11 +327,21 @@ function renderMap(){
   sv('polygon', {points:pts([[B[0],B[1]+14],[R[0],R[1]+14],[R[0],R[1]+40],[B[0],B[1]+40]]), fill:'#46352a'}, svg);
   // 바닥 타일
   const ground = sv('g', {}, svg);
+  // 바닥·길 타일 그림: 마름모 격자에 맞춘 무늬(pattern)로 칠해요
+  const tilePat = {};
+  if(USE_TILES && typeof ART_DATA !== 'undefined' && ART_DATA.tile_snow){
+    const defs = sv('defs', {}, svg);
+    const mk = (id, key) => { if(!ART_DATA[key]) return; const pt = sv('pattern', {id, patternUnits:'userSpaceOnUse', x:OX-TW/2, y:OY, width:TW, height:TH}, defs);
+      [[0,0],[-TW/2,-TH/2],[TW/2,-TH/2],[-TW/2,TH/2],[TW/2,TH/2]].forEach(([dx,dy]) => sv('image', {href:ART_DATA[key], x:dx, y:dy, width:TW, height:TH, preserveAspectRatio:'none'}, pt)); tilePat[key] = `url(#${id})`; };
+    mk('pt-snow','tile_snow'); mk('pt-snow2','tile_snow2'); mk('pt-psnow','path_snow'); mk('pt-pice','path_ice'); mk('pt-pdeck','path_deck');
+  }
+  const TILE_OF = {p_snow:'path_snow', p_ice:'path_ice', p_deck:'path_deck'};
   const day = !S.night;
   for(let i=lo;i<lo+ls;i++) for(let j=lo;j<lo+ls;j++){
     const k = i+','+j, pth = S.paths[k];
     let f;
-    if(pth){ const pd = PATHS.find(p => p.id === pth); f = pd.col[(i+j)%2]; }
+    if(pth){ const pd = PATHS.find(p => p.id === pth); f = tilePat[TILE_OF[pth]] || pd.col[(i+j)%2]; }
+    else if(tilePat.tile_snow) f = ((i*7 + j*13) % 5 === 0 && tilePat.tile_snow2) ? tilePat.tile_snow2 : tilePat.tile_snow;
     else f = (i+j)%2 ? '#e4eaf8' : '#e0e7f6';
     const grid = editMode || placing;
     sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke: grid ? 'rgba(90,100,150,.18)' : f, 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
@@ -523,7 +534,7 @@ function drawBody(g, b){
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
     if(working) workFx(g, b.id, base[0], bottom, W, H);
     if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
-    if(tree && S.ending >= 3) svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸');
+    if(tree && S.ending >= 3){ if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_bud) sv('image', {href:ART_DATA.fx_bud, x:base[0]+W*.12, y:bottom-H*.74, width:W*.2, height:W*.2}, g); else svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸'); }
   } else if(it.tile){
     sv('polygon', {points:pts(foot), fill:it.c[0], stroke:'#3f6a63', 'stroke-width':1.5}, g);
     sv('polygon', {points:pts(foot.map(p=>[p[0],p[1]])), fill:'rgba(255,255,255,.12)'}, g);
@@ -589,6 +600,7 @@ function cellAt(e){ const p = svgPoint(e); const a = (p.x - OX)/(TW/2), bb = (p.
 // 입력
 let drag = null, dragB = null;
 let BED = {}, FXL = null;
+const USE_TILES = false; // 바닥 타일 그림: 칸마다 테두리가 보여 지도가 복잡해져서 끔 (true로 켤 수 있어요)
 function setupMapInput(){
   const svg = $('#map');
   svg.addEventListener('pointerdown', e => {
@@ -903,7 +915,8 @@ function explain(q, next){
 let shoot = null, nextShootAt = now() + rnd(50e3, 80e3);
 function spawnShoot(){
   const el = $('#shoot'), night = S.night;
-  el.querySelector('.core').textContent = night ? '🌠' : '🐦';
+  const fxk = night ? 'fx_shootstar' : 'fx_birdnote';
+  if(typeof ART_DATA !== 'undefined' && ART_DATA[fxk]) el.querySelector('.core').innerHTML = `<img class="fxs ${night?'n':'d'}" src="${ART_DATA[fxk]}" alt="">`; else el.querySelector('.core').textContent = night ? '🌠' : '🐦';
   el.querySelector('.tail').style.display = night ? '' : 'none';
   const W = innerWidth, H = innerHeight;
   shoot = {t0:now(), dur:night?5200:6500, x0:W*rnd(.25,.45), y0:H*.14, x1:W*rnd(.7,.92), y1:H*rnd(.22,.34), night};
@@ -1083,59 +1096,71 @@ function renderExplore(){
   rg('fog', [['0%','#eef2ff',.97],['70%','#e3e8f8',.9],['100%','#e3e8f8',0]]);
   const blur = sv('filter', {id:'soft', x:'-30%', y:'-30%', width:'160%', height:'160%'}, defs); sv('feGaussianBlur', {stdDeviation:6}, blur);
   const T = (x, y, s, t, ex={}) => svgText(svg, x, y, s, t, ex);
+  const MAPART = typeof ART_DATA !== 'undefined' && ART_DATA.map_bg;
+  if(MAPART){
+    // 그림 지도: 배경 한 장 + 장소 그림
+    sv('image', {href:ART_DATA.map_bg, x:0, y:0, width:W, height:H, preserveAspectRatio:'xMidYMid slice'}, svg);
+    sv('circle', {cx:550, cy:270, r:120, fill:'url(#homeglow)', opacity:.7}, svg);
+    const lm = (key, x, y, size) => { if(!ART_DATA[key]) return; const d = ART_DIM[key] || [1,1], k = size / Math.max(d[0], d[1]);
+      sv('image', {href:ART_DATA[key], x:x - d[0]*k/2, y:y - d[1]*k, width:d[0]*k, height:d[1]*k, class:'lm'}, svg); };
+    lm('map_home', 550, 300, 175);
+    [[1,175,215],[2,410,140],[3,700,145],[4,955,215]].forEach(([z,x,y]) => lm('map_z'+z, x, y, 150));
+    lm('map_eco', 225, 440, 150); lm('map_chal', 550, 462, 140); lm('map_arcade', 870, 440, 140); lm('map_compass', 1040, 488, 80);
+  } else {
   // 바다
-  sv('rect', {x:0, y:0, width:W, height:H, rx:22, fill:'url(#sea)'}, svg);
-  let sd = 7; const r = () => (sd = (sd*9301+49297)%233280)/233280;
-  for(let i=0;i<70;i++) sv('circle', {cx:r()*W, cy:r()*H, r:r()*1.3+.3, fill:'#fff', opacity:.15+r()*.35}, svg);
-  for(let i=0;i<14;i++){ const x = r()*W, y = r()*H; sv('path', {d:`M${x} ${y} q8 -6 16 0 t16 0`, stroke:'rgba(180,200,255,.25)', 'stroke-width':2, fill:'none'}, svg); }
-  // 섬 모양
-  const cx = 550, cy = 268, pts2 = [];
-  for(let k=0;k<64;k++){ const a = k/64*Math.PI*2; const n = 1 + .05*Math.sin(a*3+1) + .035*Math.sin(a*7) + .02*Math.sin(a*13+2); pts2.push([cx + Math.cos(a)*505*n, cy + Math.sin(a)*228*n]); }
-  const path = pts2.map((p,i) => { const q = pts2[(i+1)%pts2.length]; return (i?'':`M${(p[0]+q[0])/2},${(p[1]+q[1])/2} `) + `Q${q[0]},${q[1]} ${(q[0]+pts2[(i+2)%pts2.length][0])/2},${(q[1]+pts2[(i+2)%pts2.length][1])/2}`; }).join(' ') + 'Z';
-  sv('path', {d:path, fill:'rgba(120,160,230,.25)', transform:'translate(0,6) scale(1.025) translate(-13.7,-6.7)'}, svg); // 얕은 바다
-  sv('path', {d:path, fill:'#5b4636', transform:'translate(0,12)'}, svg); // 절벽
-  sv('path', {d:path, fill:'url(#land)', stroke:'#b8c4e6', 'stroke-width':2}, svg);
-  // ---- 지형 그림 ----
-  const tree = (x, y, s=1, col='#3f6f4e') => { sv('polygon', {points:`${x},${y-26*s} ${x-13*s},${y} ${x+13*s},${y}`, fill:col}, svg); sv('polygon', {points:`${x},${y-26*s} ${x-6*s},${y-14*s} ${x+6*s},${y-14*s}`, fill:'#f4f7ff'}, svg); sv('rect', {x:x-2*s, y, width:4*s, height:5*s, fill:'#6b4a30'}, svg); };
-  // 1 별빛 언덕
-  [[110,190,95,45,'#b6addf'],[200,175,80,52,'#a79ed6'],[160,205,120,40,'#c4bde8']].forEach(([x,y,rx,ry,c]) => sv('ellipse', {cx:x, cy:y, rx, ry, fill:c}, svg));
-  [[120,130],[175,118],[230,140],[95,160],[250,170]].forEach(([x,y],i) => T(x, y, 12+i%2*6, '✦', {fill:'#fde68a'}));
-  T(215, 150, 34, '🔭');
-  // 2 겨울잠 숲
-  for(let i=0;i<16;i++){ const x = 320 + (i%6)*30 + (Math.floor(i/6)%2)*14, y = 85 + Math.floor(i/6)*26; tree(x, y, .85 + (i%3)*.1); }
-  T(470, 110, 20, '🦔');
-  // 3 거품 온천
-  sv('ellipse', {cx:700, cy:118, rx:95, ry:40, fill:'url(#pond)', stroke:'#c9d6f0', 'stroke-width':4}, svg);
-  [[670,110],[720,124],[745,104],[690,128]].forEach(([x,y],i) => sv('circle', {cx:x, cy:y, r:4+i%2*3, fill:'none', stroke:'rgba(255,255,255,.8)', 'stroke-width':2}, svg));
-  [[660,70],[705,62],[750,72]].forEach(([x,y]) => sv('path', {d:`M${x} ${y+22} q-8 -10 0 -20 t0 -20`, stroke:'rgba(255,255,255,.75)', 'stroke-width':3, fill:'none', 'stroke-linecap':'round'}, svg));
-  // 4 눈구름 봉우리
-  [[880,200,70,100,'#8e9fc9'],[960,205,85,125,'#7d8fbd'],[1030,210,55,80,'#93a3cc']].forEach(([x,y,w,h,c]) => { sv('polygon', {points:`${x},${y-h} ${x-w},${y} ${x+w},${y}`, fill:c}, svg); sv('polygon', {points:`${x},${y-h} ${x-w*.32},${y-h*.68} ${x-w*.1},${y-h*.74} ${x+w*.1},${y-h*.62} ${x+w*.32},${y-h*.68}`, fill:'#f4f7ff'}, svg); });
-  [[910,90],[985,72]].forEach(([x,y]) => { sv('ellipse', {cx:x, cy:y, rx:34, ry:13, fill:'#fff', opacity:.9}, svg); sv('ellipse', {cx:x+18, cy:y-8, rx:20, ry:12, fill:'#fff', opacity:.9}, svg); });
-  // 생태 숲
-  for(let i=0;i<11;i++){ const x = 160 + (i%4)*42 + (Math.floor(i/4)%2)*20, y = 390 + Math.floor(i/4)*22; sv('circle', {cx:x, cy:y-14, r:15, fill:['#5c9a5a','#4c8a4c','#6aa866'][i%3]}, svg); sv('rect', {x:x-2, y:y-2, width:4, height:8, fill:'#6b4a30'}, svg); }
-  T(300, 420, 18, '🐇'); T(140, 430, 18, '🦊'); T(250, 440, 16, '🍄');
-  // 혹한 챌린지: 얼음 호수
-  sv('ellipse', {cx:550, cy:440, rx:110, ry:34, fill:'url(#ice)', stroke:'#c9e9f7', 'stroke-width':3}, svg);
-  [['M500 445 l20 6 l15 -8 l18 10'],['M565 458 l14 -10 l20 4']].forEach(([d]) => sv('path', {d, stroke:'rgba(80,140,190,.6)', 'stroke-width':2, fill:'none'}, svg));
-  T(600, 445, 16, '❄️');
-  // 게임장: 천막
-  [[850,420,1],[905,428,.75]].forEach(([x,y,s]) => {
-    sv('polygon', {points:`${x},${y-58*s} ${x-42*s},${y} ${x+42*s},${y}`, fill:'#f5f0e6'}, svg);
-    for(let k=-2;k<=1;k+=2) sv('polygon', {points:`${x},${y-58*s} ${x+k*21*s},${y} ${x+(k+1)*21*s},${y}`, fill:'#e25555'}, svg);
-    sv('line', {x1:x, y1:y-58*s, x2:x, y2:y-74*s, stroke:'#6b4a30', 'stroke-width':2}, svg);
-    sv('polygon', {points:`${x},${y-74*s} ${x+14*s},${y-69*s} ${x},${y-64*s}`, fill:'#fbbf24'}, svg);
-  });
-  T(800, 430, 18, '✨');
-  // 내 숲 마을
-  sv('circle', {cx:550, cy:270, r:110, fill:'url(#homeglow)'}, svg);
-  [[500,300],[600,300],[525,320],[580,322]].forEach(([x,y]) => { sv('rect', {x:x-14, y:y-14, width:28, height:18, fill:'#9a6b43'}, svg); sv('polygon', {points:`${x-18},${y-14} ${x},${y-30} ${x+18},${y-14}`, fill:'#f4f7ff', stroke:'#b8c4e6'}, svg); sv('rect', {x:x-4, y:y-8, width:8, height:8, fill:'#fde68a'}, svg); });
-  T(550, 250, 64, '🌲'); T(550, 208, 20, S.treeLit ? '⭐' : '☆', {fill:'#fde68a'});
-  // 나침반
-  const cpx = 1040, cpy = 455;
-  sv('circle', {cx:cpx, cy:cpy, r:34, fill:'#f3e2bd', stroke:'#4a3220', 'stroke-width':3}, svg);
-  sv('polygon', {points:`${cpx},${cpy-28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#dc2626'}, svg);
-  sv('polygon', {points:`${cpx},${cpy+28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#4a3220'}, svg);
-  T(cpx, cpy-40, 13, 'N', {fill:'#fde68a','font-weight':900});
+    sv('rect', {x:0, y:0, width:W, height:H, rx:22, fill:'url(#sea)'}, svg);
+    let sd = 7; const r = () => (sd = (sd*9301+49297)%233280)/233280;
+    for(let i=0;i<70;i++) sv('circle', {cx:r()*W, cy:r()*H, r:r()*1.3+.3, fill:'#fff', opacity:.15+r()*.35}, svg);
+    for(let i=0;i<14;i++){ const x = r()*W, y = r()*H; sv('path', {d:`M${x} ${y} q8 -6 16 0 t16 0`, stroke:'rgba(180,200,255,.25)', 'stroke-width':2, fill:'none'}, svg); }
+    // 섬 모양
+    const cx = 550, cy = 268, pts2 = [];
+    for(let k=0;k<64;k++){ const a = k/64*Math.PI*2; const n = 1 + .05*Math.sin(a*3+1) + .035*Math.sin(a*7) + .02*Math.sin(a*13+2); pts2.push([cx + Math.cos(a)*505*n, cy + Math.sin(a)*228*n]); }
+    const path = pts2.map((p,i) => { const q = pts2[(i+1)%pts2.length]; return (i?'':`M${(p[0]+q[0])/2},${(p[1]+q[1])/2} `) + `Q${q[0]},${q[1]} ${(q[0]+pts2[(i+2)%pts2.length][0])/2},${(q[1]+pts2[(i+2)%pts2.length][1])/2}`; }).join(' ') + 'Z';
+    sv('path', {d:path, fill:'rgba(120,160,230,.25)', transform:'translate(0,6) scale(1.025) translate(-13.7,-6.7)'}, svg); // 얕은 바다
+    sv('path', {d:path, fill:'#5b4636', transform:'translate(0,12)'}, svg); // 절벽
+    sv('path', {d:path, fill:'url(#land)', stroke:'#b8c4e6', 'stroke-width':2}, svg);
+    // ---- 지형 그림 ----
+    const tree = (x, y, s=1, col='#3f6f4e') => { sv('polygon', {points:`${x},${y-26*s} ${x-13*s},${y} ${x+13*s},${y}`, fill:col}, svg); sv('polygon', {points:`${x},${y-26*s} ${x-6*s},${y-14*s} ${x+6*s},${y-14*s}`, fill:'#f4f7ff'}, svg); sv('rect', {x:x-2*s, y, width:4*s, height:5*s, fill:'#6b4a30'}, svg); };
+    // 1 별빛 언덕
+    [[110,190,95,45,'#b6addf'],[200,175,80,52,'#a79ed6'],[160,205,120,40,'#c4bde8']].forEach(([x,y,rx,ry,c]) => sv('ellipse', {cx:x, cy:y, rx, ry, fill:c}, svg));
+    [[120,130],[175,118],[230,140],[95,160],[250,170]].forEach(([x,y],i) => T(x, y, 12+i%2*6, '✦', {fill:'#fde68a'}));
+    T(215, 150, 34, '🔭');
+    // 2 겨울잠 숲
+    for(let i=0;i<16;i++){ const x = 320 + (i%6)*30 + (Math.floor(i/6)%2)*14, y = 85 + Math.floor(i/6)*26; tree(x, y, .85 + (i%3)*.1); }
+    T(470, 110, 20, '🦔');
+    // 3 거품 온천
+    sv('ellipse', {cx:700, cy:118, rx:95, ry:40, fill:'url(#pond)', stroke:'#c9d6f0', 'stroke-width':4}, svg);
+    [[670,110],[720,124],[745,104],[690,128]].forEach(([x,y],i) => sv('circle', {cx:x, cy:y, r:4+i%2*3, fill:'none', stroke:'rgba(255,255,255,.8)', 'stroke-width':2}, svg));
+    [[660,70],[705,62],[750,72]].forEach(([x,y]) => sv('path', {d:`M${x} ${y+22} q-8 -10 0 -20 t0 -20`, stroke:'rgba(255,255,255,.75)', 'stroke-width':3, fill:'none', 'stroke-linecap':'round'}, svg));
+    // 4 눈구름 봉우리
+    [[880,200,70,100,'#8e9fc9'],[960,205,85,125,'#7d8fbd'],[1030,210,55,80,'#93a3cc']].forEach(([x,y,w,h,c]) => { sv('polygon', {points:`${x},${y-h} ${x-w},${y} ${x+w},${y}`, fill:c}, svg); sv('polygon', {points:`${x},${y-h} ${x-w*.32},${y-h*.68} ${x-w*.1},${y-h*.74} ${x+w*.1},${y-h*.62} ${x+w*.32},${y-h*.68}`, fill:'#f4f7ff'}, svg); });
+    [[910,90],[985,72]].forEach(([x,y]) => { sv('ellipse', {cx:x, cy:y, rx:34, ry:13, fill:'#fff', opacity:.9}, svg); sv('ellipse', {cx:x+18, cy:y-8, rx:20, ry:12, fill:'#fff', opacity:.9}, svg); });
+    // 생태 숲
+    for(let i=0;i<11;i++){ const x = 160 + (i%4)*42 + (Math.floor(i/4)%2)*20, y = 390 + Math.floor(i/4)*22; sv('circle', {cx:x, cy:y-14, r:15, fill:['#5c9a5a','#4c8a4c','#6aa866'][i%3]}, svg); sv('rect', {x:x-2, y:y-2, width:4, height:8, fill:'#6b4a30'}, svg); }
+    T(300, 420, 18, '🐇'); T(140, 430, 18, '🦊'); T(250, 440, 16, '🍄');
+    // 혹한 챌린지: 얼음 호수
+    sv('ellipse', {cx:550, cy:440, rx:110, ry:34, fill:'url(#ice)', stroke:'#c9e9f7', 'stroke-width':3}, svg);
+    [['M500 445 l20 6 l15 -8 l18 10'],['M565 458 l14 -10 l20 4']].forEach(([d]) => sv('path', {d, stroke:'rgba(80,140,190,.6)', 'stroke-width':2, fill:'none'}, svg));
+    T(600, 445, 16, '❄️');
+    // 게임장: 천막
+    [[850,420,1],[905,428,.75]].forEach(([x,y,s]) => {
+      sv('polygon', {points:`${x},${y-58*s} ${x-42*s},${y} ${x+42*s},${y}`, fill:'#f5f0e6'}, svg);
+      for(let k=-2;k<=1;k+=2) sv('polygon', {points:`${x},${y-58*s} ${x+k*21*s},${y} ${x+(k+1)*21*s},${y}`, fill:'#e25555'}, svg);
+      sv('line', {x1:x, y1:y-58*s, x2:x, y2:y-74*s, stroke:'#6b4a30', 'stroke-width':2}, svg);
+      sv('polygon', {points:`${x},${y-74*s} ${x+14*s},${y-69*s} ${x},${y-64*s}`, fill:'#fbbf24'}, svg);
+    });
+    T(800, 430, 18, '✨');
+    // 내 숲 마을
+    sv('circle', {cx:550, cy:270, r:110, fill:'url(#homeglow)'}, svg);
+    [[500,300],[600,300],[525,320],[580,322]].forEach(([x,y]) => { sv('rect', {x:x-14, y:y-14, width:28, height:18, fill:'#9a6b43'}, svg); sv('polygon', {points:`${x-18},${y-14} ${x},${y-30} ${x+18},${y-14}`, fill:'#f4f7ff', stroke:'#b8c4e6'}, svg); sv('rect', {x:x-4, y:y-8, width:8, height:8, fill:'#fde68a'}, svg); });
+    T(550, 250, 64, '🌲'); T(550, 208, 20, S.treeLit ? '⭐' : '☆', {fill:'#fde68a'});
+    // 나침반
+    const cpx = 1040, cpy = 455;
+    sv('circle', {cx:cpx, cy:cpy, r:34, fill:'#f3e2bd', stroke:'#4a3220', 'stroke-width':3}, svg);
+    sv('polygon', {points:`${cpx},${cpy-28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#dc2626'}, svg);
+    sv('polygon', {points:`${cpx},${cpy+28} ${cpx-7},${cpy} ${cpx+7},${cpy}`, fill:'#4a3220'}, svg);
+    T(cpx, cpy-40, 13, 'N', {fill:'#fde68a','font-weight':900});
+  }
   // ---- 장소 ----
   const nodes = [
     {k:'forest',x:550,y:330,t:'🏠 내 숲',s:'돌아가기'},
@@ -1152,9 +1177,10 @@ function renderExplore(){
     sv('path', {d, stroke:'rgba(255,255,255,.7)', 'stroke-width':9, fill:'none', 'stroke-linecap':'round', opacity:n.lock?.35:1}, paths);
     sv('path', {d, stroke:'#8b6a45', 'stroke-width':4, fill:'none', 'stroke-dasharray':'1 11', 'stroke-linecap':'round', opacity:n.lock?.35:1}, paths);
   });
-  svg.insertBefore(paths, svg.querySelector('circle[fill="url(#homeglow)"]'));
+  svg.insertBefore(paths, MAPART ? svg.querySelector('.lm') : svg.querySelector('circle[fill="url(#homeglow)"]'));
   // 잠긴 곳 안개
   nodes.filter(n => n.lock).forEach(n => {
+    if(MAPART && ART_DATA.map_fog){ const d = ART_DIM.map_fog, k = 220/d[0]; sv('image', {href:ART_DATA.map_fog, x:n.fx-d[0]*k/2, y:n.fy-d[1]*k/2-10, width:d[0]*k, height:d[1]*k, opacity:.96}, svg); T(n.fx, n.fy, 26, '🔒'); return; }
     const g = sv('g', {filter:'url(#soft)'}, svg);
     [[0,0,90,55],[-55,10,55,40],[55,8,60,40],[0,-30,60,35]].forEach(([dx,dy,rx,ry]) => sv('ellipse', {cx:n.fx+dx, cy:n.fy+dy, rx, ry, fill:'#eef2ff', opacity:.92}, g));
     T(n.fx, n.fy, 30, '🔒');
@@ -1165,12 +1191,12 @@ function renderExplore(){
     const tw = Math.max(110, n.t.length*15 + 24), sw = Math.max(110, n.s.length*11 + 20);
     const sub = n.lock ? n.why : n.s;
     const subw = Math.max(sw, sub.length*11 + 20);
-    sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:9, fill:'url(#wood)', stroke:'#2e1f14', 'stroke-width':2.5}, g);
-    if(n.col) sv('rect', {x:n.x-tw/2+6, y:n.y-31, width:6, height:22, rx:3, fill:n.col}, g);
-    if(n.k === 'forest') sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:9, fill:'rgba(155,201,143,.35)', stroke:'#9BC98F', 'stroke-width':2}, g);
-    svgText(g, n.x, n.y-19, 15, n.t, {fill:'#fff', 'font-weight':900});
-    sv('rect', {x:n.x-subw/2, y:n.y-2, width:subw, height:20, rx:10, fill:n.lock?'rgba(71,85,105,.9)':'rgba(243,226,189,.95)', stroke:'#4a3220', 'stroke-width':1.2}, g);
-    svgText(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#3a2c20', 'font-weight':700});
+    sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:16, fill:'rgba(255,255,255,.9)', stroke:'#a9c4e6', 'stroke-width':2}, g);
+    if(n.col) sv('circle', {cx:n.x-tw/2+14, cy:n.y-20, r:5, fill:n.col}, g);
+    if(n.k === 'forest') sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:16, fill:'#5aa9e6', stroke:'#fff', 'stroke-width':2}, g);
+    svgText(g, n.x, n.y-19, 15, n.t, {fill: n.k === 'forest' ? '#fff' : '#1f3d6b', 'font-weight':900});
+    sv('rect', {x:n.x-subw/2, y:n.y-2, width:subw, height:20, rx:10, fill:n.lock?'rgba(71,85,105,.9)':'rgba(230,240,252,.95)', stroke:n.lock?'none':'#a9c4e6', 'stroke-width':1.2}, g);
+    svgText(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#2f5f9e', 'font-weight':700});
     g.addEventListener('click', () => {
       if(n.lock) return toast('🔒 ' + n.why, 'warn');
       if(n.k === 'forest') return go('forest');
@@ -1183,7 +1209,7 @@ function renderExplore(){
 
 function renderZone(){
   const z = ZONES[curZone];
-  $('#scr-zone').style.background = z.bg;
+  $('#scr-zone').style.background = (typeof ART_DATA !== 'undefined' && ART_DATA['bg_z'+curZone]) ? `linear-gradient(180deg,rgba(8,14,40,.55),rgba(8,14,40,.25) 45%,rgba(8,14,40,.55)),url(${ART_DATA['bg_z'+curZone]}) center/cover` : z.bg;
   $('#zone-name').textContent = `${z.e} ${curZone}구역 · ${z.name}`;
   $('#zone-desc').textContent = `${z.desc} (${z.unit} 단원)`;
   $('#zone-res').textContent = `가진 ${RES[z.res].e} ${RES[z.res].n}: ${S.res[z.res]}개 · 맞힌 문제 ${S.quiz[curZone]}개`;
@@ -1392,17 +1418,20 @@ function startArcade(){
 function endingStar(){
   sndFan();
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'rgba(11,16,48,.92)';
-  e.innerHTML = `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div><div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 긴 밤을 끝내 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
+  const hasE = typeof ART_DATA !== 'undefined' && ART_DATA['story/end_star.png'];
+  e.innerHTML = `${hasE ? `<img class="endimg" src="${ART_DATA['story/end_star.png']}" alt="">` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div>`}<div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 긴 밤을 끝내 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
   document.body.appendChild(e); e.querySelector('#eok').onclick = () => { e.remove(); render(); };
 }
 function endingSun(){
   sndFan(); setTimeout(sndFan, 900);
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'linear-gradient(180deg,#0b1030,#2c2a58)';
-  e.innerHTML = `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px">⭐</span><span id="bud" style="position:absolute;right:-10px;top:40px;font-size:34px;opacity:0;transition:opacity 2s">🌸</span></div>
-    <div class="big" id="et">가장 긴 밤이 끝나고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">🌰</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
+  const AE = k => typeof ART_DATA !== 'undefined' && ART_DATA['story/'+k];
+  e.innerHTML = `${AE('end_sun.png') ? `<div class="endstack"><img class="endimg" id="e1" src="${AE('end_star.png')}" alt=""><img class="endimg" id="e2" src="${AE('end_sun.png')}" alt="" style="opacity:0"><img class="endimg" id="bud" src="${AE('end_seed.png')}" alt="" style="opacity:0"></div>` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px">⭐</span><span id="bud" style="position:absolute;right:-10px;top:40px;font-size:34px;opacity:0;transition:opacity 2s">🌸</span></div>`}
+    <div class="big" id="et">가장 긴 밤이 끝나고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">${AE('end_seed.png') ? '' : '🌰'}</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
   document.body.appendChild(e);
   setTimeout(() => { e.style.background = 'linear-gradient(180deg,#3d5ea8 0%,#8aa6d8 40%,#f6c38b 80%,#ffd79a 100%)'; }, 600);
-  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 새해 첫 해가 떠올랐어요!'; e.querySelector('#bud').style.opacity = 1; }, 3200);
+  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 새해 첫 해가 떠올랐어요!'; const e1 = e.querySelector('#e1'), e2 = e.querySelector('#e2'); if(e2){ e2.style.opacity = 1; e1.style.opacity = 0; } }, 2200);
+  setTimeout(() => { e.querySelector('#bud').style.opacity = 1; const e2 = e.querySelector('#e2'); if(e2) e2.style.opacity = 0; }, 4400);
   setTimeout(() => { const s = e.querySelector('#seed'); s.style.opacity = 1; setTimeout(() => { s.style.left = '110%'; s.style.top = '10%'; }, 100);
     e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>그리고 작은 씨앗 하나가 바람을 타고 숲 밖으로 날아갔어요.<br>씨앗은 어디에 내려앉을까요? 봄은 곧 올 거예요.';
     e.querySelector('#eok').classList.remove('hidden'); }, 5200);
@@ -1456,6 +1485,7 @@ function applyDemo(){
 // 장면 구성과 흐름은 '다섯 마을 수호대(424-climate-town)' 인트로를 참고했어요:
 // 한 장면에 짧은 한 줄 · 타자 효과 · 화면이 천천히 다가가는 연출 · 어두운 장면 뒤 암전 · 건너뛰기/다음 장면 버튼 · 쪽수 표시
 const ST = 'assets/story/';
+const stImg = n => (typeof ART_DATA !== 'undefined' && ART_DATA['story/'+n]) || ST + n;
 const STORY = [
   {img:'s1_dome.png', bg:'bg.jpg', text:'지난 학기, 황폐한 땅 한가운데에 시든 세계수가 있었어요.', veil:'rgba(20,15,10,.35)', dx:'0', dy:'1%'},
   {img:'s1_magnet.png', bg:'bg.jpg', text:'우리는 자석 광산에서 철을 캐어 자석을 만들고,', dx:'-1%', dy:'0'},
@@ -1465,11 +1495,11 @@ const STORY = [
   {img:'s1_tree.png', bg:'bg.jpg', text:'그렇게 모은 힘으로 마침내 세계수가 깨어났어요!', veil:'radial-gradient(circle,rgba(255,244,190,.35),transparent 65%)', dx:'0', dy:'-1%'},
   {img:'s1_house.png', bg:'bg.jpg', text:'숲에는 다시 초록빛 생명이 가득해졌답니다.', dx:'-1%', dy:'0'},
   {blackout:true, duration:1.2},
-  {night:true, snow:true, emo:'🌲', text:'그리고 계절이 바뀌었어요…', veil:'rgba(10,14,40,.2)'},
-  {night:true, snow:true, emo:'🌙', text:'숲에 1년 중 가장 긴 밤이 찾아왔어요.', veil:'rgba(5,8,25,.45)', dark:true},
-  {night:true, emo:'🌲', zz:true, text:'추위에 지친 세계수는 다시 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
-  {night:true, emo:'✨', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
-  {night:true, emo:'⭐', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+  {night:true, snow:true, emo:'🌲', img2:'s2_season.png', text:'그리고 계절이 바뀌었어요…', veil:'rgba(10,14,40,.2)'},
+  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'숲에 1년 중 가장 긴 밤이 찾아왔어요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'추위에 지친 세계수는 다시 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
 const TYPE_SPEED = 22;
 function playStory(done){
@@ -1496,13 +1526,16 @@ function playStory(done){
     snow.style.display = sc.snow ? '' : 'none';
     veil.style.background = sc.veil || 'transparent';
     let inner;
-    if(sc.night){
+    if(sc.night && sc.img2 && typeof ART_DATA !== 'undefined' && ART_DATA['story/'+sc.img2]){
+      let stars = ''; for(let k=0;k<50;k++) stars += `<span class="tw" style="left:${Math.random()*100}%;top:${Math.random()*60}%;animation-delay:${-Math.random()*3}s;opacity:${.3+Math.random()*.7}"></span>`;
+      inner = `<div class="bgimg" style="background-image:url(${stImg('bg_winter.jpg')});filter:brightness(.8)"></div><div class="sky-stars">${stars}</div><img class="obj" src="${stImg(sc.img2)}" alt="" style="${sc.dark?'filter:brightness(.72) drop-shadow(0 18px 30px rgba(0,0,0,.45))':''}">`;
+    } else if(sc.night){
       let stars = ''; for(let k=0;k<70;k++) stars += `<span class="tw" style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${-Math.random()*3}s;opacity:${.3+Math.random()*.7}"></span>`;
       inner = `<div class="bgimg" style="background:linear-gradient(180deg,#0b1030,#18204a 50%,#3b3160)"></div><div class="sky-stars">${stars}</div>
         <div style="position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#cfd9ef,#e8eefb)"></div>
         <span class="emo" style="${sc.dark?'filter:brightness(.7) drop-shadow(0 18px 30px rgba(0,0,0,.45))':''}">${sc.emo}${sc.zz?'<span style="position:absolute;right:-20%;top:5%;font-size:.3em">💤</span>':''}</span>`;
     } else {
-      inner = `<div class="bgimg" style="background-image:url(${ST}${sc.bg});filter:blur(2px) brightness(.85)"></div><img class="obj" src="${ST}${sc.img}" alt="">`;
+      inner = `<div class="bgimg" style="background-image:url(${stImg(sc.bg)});filter:blur(2px) brightness(.85)"></div><img class="obj" src="${stImg(sc.img)}" alt="" style="${sc.dark?'filter:brightness(.75) drop-shadow(0 18px 30px rgba(0,0,0,.45))':''}">`;
     }
     layer.classList.remove('kb'); layer.style.transition = 'none'; layer.innerHTML = inner;
     layer.style.setProperty('--dx', sc.dx || '0'); layer.style.setProperty('--dy', sc.dy || '0');
@@ -1575,7 +1608,7 @@ const ART = {};
 const EMO_ICON = {'✨':'res_starlight','⭐':'res_constel','🍂':'res_leaf','🟤':'res_compost','🫧':'res_air','💨':'res_oxygen',
   '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
   '🌙':'time_night','☀':'time_day','❄':'wx_snow','🌬':'wx_wind','🎵':'ob_note','⏳':'ob_ext','🌠':'ob_star',
-  '🏠':'ui_forest','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
+  '🏠':'ui_forest','🐇':'ani_rabbit','🐿':'ani_squirrel','🐦':'ani_sparrow','🦊':'ani_fox','🦉':'ani_owl','🪱':'ani_worm','🐻':'ani_bear','🐸':'ani_frog','🦢':'ani_swan','🎁':'fx_gift','💤':'fx_zz','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
 let EMO_RE = null;
 function iconize(root){
   if(typeof ART_DATA === 'undefined') return;
