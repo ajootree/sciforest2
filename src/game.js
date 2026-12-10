@@ -138,7 +138,7 @@ const QUESTS = [null,
  {id:'q_green', t:'온실 짓기', d:'이제 숲을 꾸밀 차례! 🏡 온실 타일 2개를 놓고 씨앗을 심어요. 크리스마스 장식도 열렸어요.', p:()=>st(count('greenhouse'),2), rw:{gold:50}},
  {id:'q_path', t:'눈길 내기', d:'🛠️ 제작소 [길] 탭에서 길을 골라 숲에 10칸 칠해요.', p:()=>st(qd('painted'),10), base:['painted'], rw:{gold:50}},
  {id:'q_chal', t:'혹한 챌린지 입장', d:'🗺️ 탐험 지도에 ❄️ 혹한 챌린지가 열렸어요. 한 번 도전해요!', p:()=>st(qd('chal'),1), base:['chal'], rw:{gold:50}},
- {id:'q_flower', t:'겨울꽃 화단', d:'🌺 겨울꽃 화단을 3개 놓아요. 편집에서 방향도 돌려 봐요.', p:()=>st(count('flowerbed'),3), rw:{gold:80}},
+ {id:'q_flower', t:'겨울꽃 화단', d:'🌺 겨울꽃 화단을 3개 놓아요. 화단끼리 붙여 놓으면 하나로 이어져요.', p:()=>st(count('flowerbed'),3), rw:{gold:80}},
  {id:'q_ever', t:'숲의 허파', d:'🌲 상록수를 3그루 심어요.', p:()=>st(count('evergreen'),3), rw:{gold:80}},
  {id:'q_green6', t:'온실 넓히기', d:'🏡 온실 타일을 6개까지 늘려요.', p:()=>st(count('greenhouse'),6), rw:{gold:100}},
  {id:'q_cabin', t:'통나무 오두막', d:'🛖 통나무 오두막을 지어요. (겨울 채소 20개 필요)', p:()=>st(count('cabin'),1), need:()=>[['veg',20],['gold',400]], rw:{gold:100}},
@@ -335,6 +335,8 @@ function renderMap(){
     const grid = editMode || placing;
     sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke: grid ? 'rgba(90,100,150,.18)' : f, 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
   }
+  // 온실·화단 칸 모음 (붙어 있으면 하나로 이어 그리기)
+  BED = {}; S.buildings.forEach(b => { const it = itemOf(b.id); if(!it.bed) return; if(placing && placing.moveB === b) return; const [w,d] = fp(b); BED[b.id] = BED[b.id] || new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) BED[b.id].add((b.x+i)+','+(b.y+j)); });
   // 건물 (뒤에서 앞으로)
   const list = S.buildings.slice().sort((a,b) => { const [aw,ad] = fp(a), [bw,bd] = fp(b); return (a.x+aw+a.y+ad) - (b.x+bw+b.y+bd) || a.x - b.x; });
   list.forEach(b => drawBuilding(svg, b));
@@ -355,6 +357,54 @@ function box(g, i, j, w, d, h, c){
   sv('polygon', {points:pts([up(a),up(b),up(cc),up(dd)]), fill:c[0]}, g);
   return [(a[0]+cc[0])/2, (a[1]+cc[1])/2 - h];
 }
+// 온실·화단: 칸 단위로 그려서 붙어 있으면 테두리 없이 하나로 이어져요
+function drawBed(g, b, w, d){
+  const gh = b.id === 'greenhouse';
+  const own = new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) own.add((b.x+i)+','+(b.y+j));
+  const set = b.uid < 0 ? own : (BED[b.id] || own);
+  const has = (i,j) => set.has(i+','+j);
+  const Hh = gh ? 8 : 6, up = p => [p[0], p[1]-Hh];
+  const cells = [...own].map(k => k.split(',').map(Number));
+  // 흙
+  cells.forEach(([i,j]) => {
+    sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill: gh ? ((i+j)%2 ? '#7d5c40' : '#76563b') : '#6f5a45'}, g);
+    if(gh){ const a = P(i+.5,j+.15), c = P(i+.5,j+.85); sv('line', {x1:P(i+.15,j+.5)[0], y1:P(i+.15,j+.5)[1], x2:P(i+.85,j+.5)[0], y2:P(i+.85,j+.5)[1], stroke:'rgba(255,255,255,.12)', 'stroke-width':2}, g); }
+  });
+  // 작물·꽃
+  cells.forEach(([i,j]) => {
+    const c = P(i+.5, j+.5);
+    if(gh){
+      if(!b.crop) return;
+      const ready = b.crop.prog >= 100;
+      if(ready){ sv('ellipse', {cx:c[0], cy:c[1]-5, rx:9, ry:7, fill:'#7fc46a'}, g); sv('ellipse', {cx:c[0], cy:c[1]-7, rx:6, ry:5, fill:'#bfe8a5'}, g); }
+      else { sv('ellipse', {cx:c[0]-3, cy:c[1]-5, rx:4, ry:2.2, fill:'#7fc46a', transform:`rotate(-30 ${c[0]-3} ${c[1]-5})`}, g); sv('ellipse', {cx:c[0]+3, cy:c[1]-5, rx:4, ry:2.2, fill:'#9bd47f', transform:`rotate(30 ${c[0]+3} ${c[1]-5})`}, g); }
+    } else {
+      sv('ellipse', {cx:c[0], cy:c[1]-3, rx:12, ry:6, fill:'#4f7a4a'}, g);
+      [[-6,-6,'#e05a5a'],[0,-9,'#f7d046'],[6,-5,'#f6f2ea'],[-1,-3,'#e05a5a']].forEach(([dx,dy,col]) => { sv('circle', {cx:c[0]+dx, cy:c[1]+dy, r:2.8, fill:col}, g); });
+    }
+  });
+  // 유리 지붕(온실만): 칸 경계에 옅은 창틀 선
+  if(gh) cells.forEach(([i,j]) => {
+    sv('polygon', {points:pts([up(P(i,j)),up(P(i+1,j)),up(P(i+1,j+1)),up(P(i,j+1))]), fill:'rgba(200,232,255,.28)'}, g);
+    if(has(i+1,j)) sv('line', {x1:up(P(i+1,j))[0], y1:up(P(i+1,j))[1], x2:up(P(i+1,j+1))[0], y2:up(P(i+1,j+1))[1], stroke:'rgba(255,255,255,.55)', 'stroke-width':1.2}, g);
+    if(has(i,j+1)) sv('line', {x1:up(P(i,j+1))[0], y1:up(P(i,j+1))[1], x2:up(P(i+1,j+1))[0], y2:up(P(i+1,j+1))[1], stroke:'rgba(255,255,255,.55)', 'stroke-width':1.2}, g);
+  });
+  // 바깥 테두리: 앞쪽은 나무 벽, 위에는 눈 덮인 틀
+  const wood = gh ? ['#a9825c','#8d6a48'] : ['#9a7552','#7f5f40'];
+  cells.forEach(([i,j]) => {
+    const T = P(i,j), Rr = P(i+1,j), B = P(i+1,j+1), L = P(i,j+1);
+    if(!has(i+1,j)) sv('polygon', {points:pts([Rr,B,up(B),up(Rr)]), fill:wood[1]}, g);
+    if(!has(i,j+1)) sv('polygon', {points:pts([B,L,up(L),up(B)]), fill:wood[0]}, g);
+  });
+  cells.forEach(([i,j]) => {
+    const T = up(P(i,j)), Rr = up(P(i+1,j)), B = up(P(i+1,j+1)), L = up(P(i,j+1));
+    [[T,Rr,has(i,j-1)],[Rr,B,has(i+1,j)],[B,L,has(i,j+1)],[L,T,has(i-1,j)]].forEach(([a,c,n]) => {
+      if(n) return;
+      sv('line', {x1:a[0], y1:a[1], x2:c[0], y2:c[1], stroke:wood[0], 'stroke-width':4, 'stroke-linecap':'round'}, g);
+      sv('line', {x1:a[0], y1:a[1]-1.5, x2:c[0], y2:c[1]-1.5, stroke:'#f8fbff', 'stroke-width':2, 'stroke-linecap':'round'}, g);
+    });
+  });
+}
 function drawBuilding(svg, b){
   const g = sv('g', {class:'bld' + (b.uid === selUid ? ' sel' : ''), 'data-uid':b.uid}, svg);
   if(placing && placing.moveB && placing.moveB.uid === b.uid) g.setAttribute('opacity', .25);
@@ -369,7 +419,8 @@ function drawBody(g, b){
   sv('polygon', {points:pts(foot), fill:'rgba(253,230,138,.35)', stroke:'#f59e0b', 'stroke-width':3, class:'hl'}, g);
   const size = 30 + 12*Math.max(w,d);
   const art = it.img || ART[b.id];
-  if(art){
+  if(it.bed){ drawBed(g, b, w, d); }
+  else if(art){
     const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
     const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[b.id]) || [1,1];
     const boxed = b.id.startsWith('lux_');   // 사치품은 받침 있는 정사각형 그림
@@ -429,9 +480,6 @@ function drawBody(g, b){
   }
   // 상태 표시
   if(b.uid < 0) return;
-  if(b.id === 'greenhouse'){
-    if(b.crop){ const ready = b.crop.prog >= 100; const t = svgText(g, base[0], base[1]-12, ready?30:22, ready?'🥬':'🌱'); if(ready) t.setAttribute('class','bob'); }
-  }
   if(b.id === 'evergreen' && b.cones > 0){ svgText(g, base[0]+16, base[1]-10, 16, '🌰'); if(b.cones>1) badgeNum(g, base[0]+26, base[1]-26, b.cones); }
   const it2 = it;
   if(it2.recipe){
@@ -455,11 +503,26 @@ function svgPoint(e){ const svg = $('#map'), p = svg.createSVGPoint(); p.x = e.c
 function cellAt(e){ const p = svgPoint(e); const a = (p.x - OX)/(TW/2), bb = (p.y - OY)/(TH/2); return [Math.floor((a+bb)/2), Math.floor((bb-a)/2)]; }
 
 // 입력
-let drag = null;
+let drag = null, dragB = null;
+let BED = {};
 function setupMapInput(){
   const svg = $('#map');
-  svg.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, moved:false, px:S.panX, py:S.panY}; if(painting){ paintAt(cellAt(e)); } });
+  svg.addEventListener('pointerdown', e => {
+    // 편집 모드: 건물을 누르고 그대로 끌면 바로 옮겨요
+    if(editMode && !placing && !painting){
+      const el = e.target.closest && e.target.closest('[data-uid]');
+      const b = el ? S.buildings.find(x => x.uid == el.dataset.uid) : null;
+      if(b){ dragB = {b, c0:cellAt(e), moved:false}; selUid = b.uid; try{ svg.setPointerCapture(e.pointerId); }catch(_){} updateEditBar(); return; }
+    }
+    drag = {x:e.clientX, y:e.clientY, moved:false, px:S.panX, py:S.panY}; if(painting){ paintAt(cellAt(e)); }
+  });
   svg.addEventListener('pointermove', e => {
+    if(dragB){
+      const c = cellAt(e), nx = dragB.b.x + c[0] - dragB.c0[0], ny = dragB.b.y + c[1] - dragB.c0[1];
+      if(!dragB.moved && (nx !== dragB.b.x || ny !== dragB.b.y)){ dragB.moved = true; placing = {id:dragB.b.id, rot:dragB.b.rot, moveB:dragB.b, drag:true}; }
+      if(dragB.moved && (!ghostAt || ghostAt[0] !== nx || ghostAt[1] !== ny)){ ghostAt = [nx, ny]; renderMap(); }
+      return;
+    }
     if(placing){ const c = cellAt(e); const it = itemOf(placing.id); const [w,d] = placing.rot ? [it.d,it.w] : [it.w,it.d]; const g = [c[0]-Math.floor((w-1)/2), c[1]-Math.floor((d-1)/2)]; if(!ghostAt || g[0]!==ghostAt[0] || g[1]!==ghostAt[1]){ ghostAt = g; renderMap(); } }
     if(!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -468,6 +531,14 @@ function setupMapInput(){
     if(drag.moved && effZoom() > 1 && !placing){ const k = mapBox().w/effZoom() / svg.clientWidth; S.panX = drag.px - dx*k; S.panY = drag.py - dy*k; clampPan(); renderMap(); }
   });
   svg.addEventListener('pointerup', e => {
+    if(dragB){
+      const {b, moved} = dragB; dragB = null;
+      if(moved && ghostAt){
+        if(canPlace(b.id, ghostAt[0], ghostAt[1], b.rot, b.uid)){ b.x = ghostAt[0]; b.y = ghostAt[1]; beep(520,.06); save(); }
+        else { sndNo(); toast('여기에는 놓을 수 없어요', 'warn'); }
+      }
+      placing = null; ghostAt = null; renderMap(); updateEditBar(); return;
+    }
     const d = drag; drag = null;
     if(!d || (d.moved && !placing)) return;
     if(painting) return;
@@ -536,7 +607,7 @@ function updateEditBar(){
       $('#eb-move').onclick = () => { placing = {id:b.id, rot:b.rot||0, moveB:b}; selUid = null; renderMap(); updateEditBar(); };
       $('#eb-store').onclick = () => storeBuilding(b);
     } else {
-      bar.innerHTML = `<span class="msg">✏️ 편집 모드 · 건물을 눌러 회전·옮기기·보관</span><button class="eb" id="eb-paint">🛤️ 길 칠하기</button><button class="eb go" id="eb-done">✓ 편집 끝</button>`;
+      bar.innerHTML = `<span class="msg">✏️ 편집 모드 · 건물을 끌어서 옮기고, 눌러서 회전·보관</span><button class="eb" id="eb-paint">🛤️ 길 칠하기</button><button class="eb go" id="eb-done">✓ 편집 끝</button>`;
       $('#eb-paint').onclick = () => { if(!reached('q_path')) return toast('길은 퀘스트를 조금 더 진행하면 열려요', 'warn'); painting = 'p_snow'; updateEditBar(); };
       $('#eb-done').onclick = () => setEdit(false);
     }
