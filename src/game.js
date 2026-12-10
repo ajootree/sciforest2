@@ -1517,6 +1517,32 @@ function tick(){
 // ---------- 그림 자동 불러오기 ----------
 // assets/items/<id>.png, assets/habitats/<id>.png 파일이 있으면 자동으로 상자·이모지 대신 그림을 써요.
 const ART = {};
+// ---------- 이모지 → 그림 아이콘 (기기마다 모양이 달라지거나 깨지지 않게) ----------
+const EMO_ICON = {'✨':'res_starlight','⭐':'res_constel','🍂':'res_leaf','🟤':'res_compost','🫧':'res_air','💨':'res_oxygen',
+  '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
+  '🌙':'time_night','☀':'time_day','❄':'wx_snow','🌬':'wx_wind','🎵':'ob_note','⏳':'ob_ext','🌠':'ob_star',
+  '🏠':'ui_forest','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
+let EMO_RE = null;
+function iconize(root){
+  if(typeof ART_DATA === 'undefined') return;
+  if(!EMO_RE){ const keys = Object.keys(EMO_ICON).filter(k => ART_DATA[EMO_ICON[k]]); if(!keys.length) return; EMO_RE = new RegExp('(' + keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')️?', 'gu'); }
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+    const p = n.parentNode; if(!p || p.closest && (p.closest('svg') || p.closest('textarea,input,script,style'))) return NodeFilter.FILTER_REJECT;
+    EMO_RE.lastIndex = 0; return EMO_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }});
+  const list = []; while(walk.nextNode()) list.push(walk.currentNode);
+  list.forEach(n => {
+    const frag = document.createDocumentFragment(); let last = 0; const t = n.nodeValue; EMO_RE.lastIndex = 0; let m;
+    while((m = EMO_RE.exec(t))){ if(m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+      const im = document.createElement('img'); im.className = 'emo'; im.alt = m[1]; im.src = ART_DATA[EMO_ICON[m[1]]]; frag.appendChild(im); last = m.index + m[0].length; }
+    if(last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+function startIconize(){
+  iconize(document.body);
+  new MutationObserver(ms => { ms.forEach(m => { if(m.type === 'characterData'){ if(m.target.parentNode) iconize(m.target.parentNode); } else m.addedNodes.forEach(n => { if(n.nodeType === 1) iconize(n); else if(n.nodeType === 3 && n.parentNode) iconize(n.parentNode); }); }); })
+    .observe(document.body, {childList:true, subtree:true, characterData:true});
+}
 function loadArt(){
   const ids = ITEMS.map(i => ['assets/items/', i.id]).concat(ACHS.map(a => ['assets/items/', 't_'+a.id]), HABITATS.map(h => ['assets/habitats/', h.id]));
   ids.forEach(([dir, id]) => { if(typeof ART_DATA !== 'undefined' && ART_DATA[id]){ ART[id] = ART_DATA[id]; return; } const im = new Image(); im.onload = () => { ART[id] = dir + id + '.png'; clearTimeout(loadArt._t); loadArt._t = setTimeout(render, 200); }; im.src = dir + id + '.png'; });
@@ -1543,7 +1569,7 @@ function fixSizes(){
 function init(){
   if(DEMO && !S.introSeen) applyDemo();
   fixSizes();
-  loadArt();
+  loadArt(); startIconize();
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };

@@ -3,7 +3,7 @@
 import base64, glob, io, os, json
 from PIL import Image
 root = os.path.join(os.path.dirname(__file__), '..')
-SIZE = {'items': 512, 'habitats': 384}
+SIZE = {'items': 512, 'habitats': 384, 'icons': 160, 'animals': 192, 'fx': 256}
 cache = os.path.join(root, 'assets', 'web')
 os.makedirs(cache, exist_ok=True)
 data = {}
