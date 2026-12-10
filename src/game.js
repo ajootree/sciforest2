@@ -998,7 +998,7 @@ function renderEco(){
   $('#g-h').textContent = `${hn}/${3*c.c1}`; $('#gb-h').style.width = (c.c1 ? E.h/(3*c.c1)*100 : 0)+'%';
   $('#g-c').textContent = `${cn}/${2*c.c2}`; $('#gb-c').style.width = (c.c2 ? E.c/(2*c.c2)*100 : 0)+'%';
   $('#g-d').textContent = `${c.d}곳`; $('#gb-d').style.width = Math.min(100, c.d*34)+'%';
-  $('#eco-bonus').innerHTML = E.good ? '✅ <b style="color:#86efac">보너스 적용 중</b>: 퇴비함 거름 2배, 환경 점수 +100' : '균형이 "좋음"이면 내 숲에 보너스가 생겨요: 퇴비함 거름 2배, 환경 점수 +100';
+  $('#eco-bonus').innerHTML = E.good ? '✅ <b class="okg">보너스 적용 중</b>: 퇴비함 거름 2배, 환경 점수 +100' : '균형이 "좋음"이면 내 숲에 보너스가 생겨요: 퇴비함 거름 2배, 환경 점수 +100';
   $('#eco-gifts').innerHTML = Array.from({length:E.gifts}).map((_,k)=>`<span class="gift" data-k="${k}">🎁</span>`).join('');
   $('#eco-gifts').querySelectorAll('.gift').forEach(g => g.onclick = openGift);
   // 상점

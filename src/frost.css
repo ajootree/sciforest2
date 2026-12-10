@@ -1,0 +1,120 @@
+/* =====================================================================
+   테마 B · 서리 유리 (겨울 쿨톤)
+   사이드바·상단바: 흰 반투명 유리 / 팝업: 살짝 푸른 빛
+   ===================================================================== */
+body.th-frost{
+  --primary:#4f9ee8;--text:#22324f;--muted:#6a7b9c;--border:rgba(255,255,255,.85);
+  --panel:rgba(255,255,255,.70);--modal:#f3f8ff;--modal-text:#22324f;
+  --gold:#c98a00;--env:#14946a;--ice1:#eef5fe;--ice2:#dfeafa;--line:#c7d9f0;--line2:#a9c4e6;--deep:#2f5f9e;--blue:#4f9ee8;--blue2:#3b82d6}
+
+/* 유리 패널 */
+.th-frost #rail,.th-frost .glass,.th-frost .round,.th-frost .btn-back,.th-frost .node:not(.home),.th-frost #editbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(236,244,255,.64));
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  border:1.5px solid rgba(255,255,255,.9);color:var(--text);
+  box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(20,40,100,.28)}
+.th-frost #skybox{background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(230,240,255,.64))}
+.th-frost .rk{color:var(--text);border-radius:14px;border:1.5px solid transparent}
+.th-frost .rk:hover{background:rgba(79,158,232,.10)}
+.th-frost .rk.on{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px rgba(59,130,214,.35)}
+.th-frost .rk.ex{background:linear-gradient(180deg,#fff5cf,#fde38a);color:#5a4300;border-color:#f2c94c}
+.th-frost .rsep{background:rgba(120,150,200,.25)}
+.th-frost .st .v{text-shadow:none}
+.th-frost .st .l,.th-frost #quest .need,.th-frost .node small{color:var(--muted)}
+.th-frost .lg,.th-frost .qbar{background:rgba(40,70,130,.12)}
+.th-frost .n{background:rgba(255,255,255,.7);border-color:var(--line);color:var(--text)}
+.th-frost .n.ok{border-color:#5cbf8a;background:#e6f8ef}
+.th-frost #deliver,.th-frost #editbar .eb.go{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6}
+.th-frost #quest .r{color:#b7791f}
+.th-frost .tg{border-color:var(--line)!important;background:rgba(255,255,255,.5)}
+.th-frost .tg button{color:#5b6b8f}.th-frost .tg .on{background:linear-gradient(180deg,#5b86c9,#3d68ad);color:#fff}
+.th-frost .dot{background:rgba(40,70,130,.18)}.th-frost .dot.on{background:#93c5fd}.th-frost .dot.cur{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+.th-frost #wx{color:#7a5a00;background:#fff6d6;border-color:#f5d76e}
+.th-frost #editbar .eb{background:rgba(255,255,255,.75);border-color:var(--line);color:var(--text)}
+.th-frost #editbar .msg{color:var(--deep)}
+.th-frost .node.home{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#fff}.th-frost .node.home small{color:#eaf4ff}
+.th-frost .node .cnt{color:#b7791f}
+.th-frost #banner{background:rgba(255,255,255,.78);color:var(--deep);box-shadow:0 4px 14px rgba(20,40,100,.2)}
+
+/* 팝업: 푸른 빛 얼음 유리 */
+.th-frost .modal-bg{background:rgba(10,25,60,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.th-frost .modal{
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(255,255,255,.95),transparent 55%),
+    radial-gradient(ellipse at 100% 100%,rgba(160,200,245,.35),transparent 60%),
+    linear-gradient(180deg,#f6faff,#e5effc);
+  color:var(--modal-text);border:1.5px solid #fff;border-radius:24px;
+  box-shadow:0 0 0 4px rgba(170,205,245,.55),inset 0 1px 0 #fff,0 26px 60px rgba(10,30,80,.45)}
+.th-frost .modal h2{color:#1f3d6b}
+.th-frost .modal .x{color:#6a7b9c}
+.th-frost .modal.quiz .x{color:#fff}
+.th-frost .q-opt{background:linear-gradient(180deg,#fff,#f1f6fd);border:2px solid var(--line);box-shadow:0 3px 0 var(--line2);color:var(--text)}
+.th-frost .q-opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
+.th-frost .q-opt .ol{background:var(--deep);color:#fff}
+.th-frost .q-opt.correct{background:linear-gradient(180deg,#e6f8ef,#c8f0dc);border-color:#2fa56b;box-shadow:0 3px 0 #23885a}
+.th-frost .q-opt.wrong{background:linear-gradient(180deg,#fff0f0,#fdd9d9);border-color:#e05555;box-shadow:0 3px 0 #c24141}
+.th-frost .mbtn{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border:1.5px solid #3b82d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #2f6db8;text-shadow:0 1px 1px rgba(0,40,90,.25)}
+.th-frost .mbtn.sub{background:linear-gradient(180deg,#fff,#e8f1fc);color:var(--deep);border-color:var(--line2);box-shadow:inset 0 1px 0 #fff,0 3px 0 var(--line2);text-shadow:none}
+.th-frost .mbtn.gold{background:linear-gradient(180deg,#fde68a,#f5c242);color:#4a3300;border-color:#d9a11c;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #c38a10;text-shadow:none}
+.th-frost .mbtn:disabled{filter:grayscale(.5);opacity:.5;box-shadow:none}
+.th-frost .card,.th-frost .ach,.th-frost .it{background:linear-gradient(180deg,#fff,#eef4fc);border:1.5px solid #d6e4f5;box-shadow:0 2px 0 var(--line)}
+.th-frost .tabs button,.th-frost .tab{color:var(--deep)}
+.th-frost .toast{background:rgba(255,255,255,.92);color:var(--text);border-color:#9cc8f0;box-shadow:0 8px 22px rgba(20,40,100,.3)}
+
+/* 건물 패널 */
+.th-frost .pnl-head .pic{background:linear-gradient(180deg,#f2f8ff,#d6e6f8);box-shadow:inset 0 1px 0 #fff,0 3px 0 var(--line2)}
+.th-frost .pnl-head p,.th-frost .status,.th-frost .acts .lbl{color:var(--muted)}
+.th-frost .acts .lbl small{color:#93a3c0}
+.th-frost .rcp{background:rgba(255,255,255,.55);border-color:var(--line2)}
+.th-frost .chip{background:linear-gradient(180deg,#fff,#f1f6fd);border-color:var(--line);box-shadow:0 3px 0 var(--line2)}
+.th-frost .chip .cn,.th-frost .chip small{color:var(--muted)}.th-frost .chip .cv{color:#1f3d6b}
+.th-frost .chip.out{background:linear-gradient(180deg,#f0fbf5,#d5f2e2);border-color:#5cbf8a;box-shadow:0 3px 0 #3fa06f}.th-frost .chip.out .cv{color:#1f7a4c}
+.th-frost .rcp .plus{color:var(--line2)}.th-frost .rcp .arrow{color:#3fa06f}
+.th-frost .status .sbar,.th-frost .apbar{background:#d8e5f5}
+.th-frost .status .sbar div,.th-frost .apbar div{background:linear-gradient(90deg,#86d0f7,#4a96e0)}
+.th-frost .status .sbar.light div{background:linear-gradient(90deg,#fde68a,#f5b52e)}
+.th-frost .status .done{background:#fff;border-color:var(--line);color:var(--text)}
+.th-frost .seg{border-color:var(--line2);background:#eef5fe}
+.th-frost .seg button{color:#3b5683;border-right-color:var(--line)}
+.th-frost .seg button.on{background:linear-gradient(180deg,#5b86c9,#3d68ad);color:#fff}
+
+/* 오르골: 밤하늘 보랏빛을 차가운 남색으로 */
+.th-frost .orgel{background:linear-gradient(180deg,#4a5fa8,#2d3d7a);border-color:#22306a;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 4px 0 #1b2558}
+.th-frost .reel{background:linear-gradient(180deg,#fff,#e6f0fc);border-color:var(--line2);box-shadow:inset 0 6px 10px rgba(30,60,120,.12),0 3px 0 #8fb0dc}
+.th-frost .reel .rn{color:#2f4a78}
+
+/* 업적 */
+.th-frost .ach-sub,.th-frost .ach-dt .hint,.th-frost .ach-dt .ok{color:var(--muted)}
+.th-frost .ach-tile,.th-frost .ach-dt .dico{background:linear-gradient(180deg,#fff,#e8f1fc);border-color:var(--line);box-shadow:0 3px 0 var(--line2)}
+.th-frost .ach-tile .mid{background:rgba(47,95,158,.35)}
+@keyframes achglowf{0%,100%{box-shadow:0 0 8px 2px rgba(251,191,36,.5),0 3px 0 #a9c4e6}50%{box-shadow:0 0 22px 6px rgba(251,191,36,.95),0 3px 0 #a9c4e6}}
+.th-frost .ach-tile.ready{animation-name:achglowf}
+
+/* 땅 넓히기 */
+.th-frost .ls{background:#eef5fe;border-color:var(--line)}.th-frost .ls small{color:var(--muted)}
+.th-frost .lsteps i{color:var(--line2)}
+.th-frost .ls.on{background:linear-gradient(180deg,#e6f8ef,#c8f0dc);border-color:#5cbf8a}
+
+/* 생태 숲 옆 목록 */
+.th-frost .hb{background:rgba(255,255,255,.6);border-color:#d6e4f5}
+.th-frost .hb button{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff}
+.th-frost #eco-field{border-color:rgba(255,255,255,.85)}
+
+/* 상단바 글씨 대비 */
+.th-frost #who .nm small{color:#3c8fd6}
+.th-frost .dots{color:var(--muted)}
+.th-frost .st .v{font-weight:900}
+.okg{color:#86efac}.th-frost .okg{color:#14946a}
+.th-frost #eco-bonus{color:var(--muted)}
+
+/* 어두운 배경 화면(구역·챌린지·게임장)의 글씨 */
+.th-frost .zone-bg{color:#fff}
+.th-frost .zone-bg h2{color:#fff}
+.th-frost .zone-res{color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+.th-frost .btn-mine{background:linear-gradient(180deg,#fff,#dcebfc);color:#1f3d6b;border:1.5px solid #fff;box-shadow:0 0 0 4px rgba(170,205,245,.45),0 10px 24px rgba(0,0,0,.35)}
+
+/* 시작 이야기 */
+.th-frost #story .cap{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(228,239,252,.88));color:#1f3d6b;border:1.5px solid #fff;box-shadow:0 0 0 4px rgba(170,205,245,.5),0 18px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.th-frost #story .page{color:#6a7b9c}
+.th-frost #story .sbtn{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border:1.5px solid #3b82d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #2f6db8}
+.th-frost #story .skip{background:linear-gradient(180deg,#fff,#e8f1fc);color:#2f5f9e;border-color:#a9c4e6;box-shadow:inset 0 1px 0 #fff,0 4px 0 #a9c4e6}
