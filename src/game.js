@@ -339,7 +339,9 @@ function renderMap(){
   BED = {}; S.buildings.forEach(b => { const it = itemOf(b.id); if(!it.bed) return; if(placing && placing.moveB === b) return; const [w,d] = fp(b); BED[b.id] = BED[b.id] || new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) BED[b.id].add((b.x+i)+','+(b.y+j)); });
   // 건물 (뒤에서 앞으로)
   const list = S.buildings.slice().sort((a,b) => { const [aw,ad] = fp(a), [bw,bd] = fp(b); return (a.x+aw+a.y+ad) - (b.x+bw+b.y+bd) || a.x - b.x; });
+  FXL = sv('g', {'pointer-events':'none'}, svg);
   list.forEach(b => drawBuilding(svg, b));
+  svg.appendChild(FXL);
   // 놓기 미리보기
   if(placing && ghostAt){
     const ok = canPlace(placing.id, ghostAt[0], ghostAt[1], placing.rot, placing.moveB ? placing.moveB.uid : null);
@@ -425,6 +427,23 @@ function tapFlowerbed(b){
   m.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { pickF = el.dataset.f; b.flower = pickF; beep(700,.04); m.close(); toast(`🌺 ${FLOWERS.find(f=>f.id===pickF).name}`); afterChange(); });
   m.querySelector('#fall').onclick = () => { S.buildings.filter(x => x.id === 'flowerbed').forEach(x => x.flower = pickF); m.close(); toast('🌺 화단을 모두 바꿨어요'); afterChange(); };
 }
+// 가공소가 돌아갈 때: 건물이 살짝 들썩이고, 위로 작은 입자가 피어올라요
+// (지도는 1초마다 다시 그려지므로 now()로 애니메이션 위치를 이어 붙여 끊기지 않게)
+const FX = {telescope:{c:['#ffd54a','#fff1a8','#a5b4fc'], s:'star'}, compost:{c:['#e07b2e','#c9622a','#9a5a2c'], s:'leaf'},
+  collector:{c:['#38bdf8','#0ea5e9','#7dd3fc'], s:'bubble'}, cloudlab:{c:['#ffffff','#f1f6ff','#e3edff'], s:'puff'}};
+function workFx(g, id, cx, bottom, W, H){
+  const f = FX[id]; if(!f) return;
+  const top = bottom - H*.7;
+  for(let k=0;k<6;k++){
+    const x = cx + (k-2.5)*W*.12, dur = 2200, col = f.c[k % f.c.length];
+    const o = sv('g', {transform:`translate(${x} ${top})`, 'pointer-events':'none'}, FXL || g);
+    const p = sv('g', {class:'fxp', style:`animation-delay:-${(now() + k*440) % dur}ms`}, o);
+    if(f.s === 'star'){ sv('circle', {r:9, fill:'url(#glow)'}, p); sv('path', {d:'M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z', fill:col}, p); }
+    else if(f.s === 'leaf') sv('ellipse', {rx:6, ry:3.2, fill:col, stroke:'#fff', 'stroke-width':.8, transform:`rotate(${k*50})`}, p);
+    else if(f.s === 'bubble'){ sv('circle', {r:5 + (k%2)*1.5, fill:'rgba(186,230,253,.35)', stroke:col, 'stroke-width':2}, p); sv('circle', {cx:-1.6, cy:-1.6, r:1.2, fill:'#fff'}, p); }
+    else sv('circle', {r:8 + (k%3)*3, fill:col, stroke:'#8fb0e3', 'stroke-width':2}, p);
+  }
+}
 function drawBed(g, b, w, d){
   const gh = b.id === 'greenhouse';
   const own = new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) own.add((b.x+i)+','+(b.y+j));
@@ -497,9 +516,12 @@ function drawBody(g, b){
     const bx = base[0] - W/2;
     const tree = b.id === 'worldtree';
     if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
-    const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, g);
+    const working = it.recipe && b.q > 0 && b.uid >= 0 && !(it.recipe.night && !S.night);
+    const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : g;
+    const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, holder);
     if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
+    if(working) workFx(g, b.id, base[0], bottom, W, H);
     if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
     if(tree && S.ending >= 3) svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸');
   } else if(it.tile){
@@ -549,7 +571,7 @@ function drawBody(g, b){
     if(b.done > 0) readyBadge(g, base[0], topY-10, `완료! ${RES[it2.recipe.out].e}${b.done}`);
     else if(b.q > 0){
       if(it2.recipe.night && !S.night) readyBadge(g, base[0], topY-10, '🌙 밤에 작동', '#475569');
-      else { const left = Math.max(0, Math.ceil((b.t - now())/1000)); readyBadge(g, base[0], topY-10, `⏳ ${left}초 · 대기 ${b.q}`, '#6b5940'); }
+      else { const left = Math.max(0, Math.ceil((b.t - now())/1000)); readyBadge(g, base[0], topY-10, `⏳ ${left}초 · 대기 ${b.q}`, '#4a6fa5'); }
     }
   }
 }
@@ -566,7 +588,7 @@ function cellAt(e){ const p = svgPoint(e); const a = (p.x - OX)/(TW/2), bb = (p.
 
 // 입력
 let drag = null, dragB = null;
-let BED = {};
+let BED = {}, FXL = null;
 function setupMapInput(){
   const svg = $('#map');
   svg.addEventListener('pointerdown', e => {

@@ -211,6 +211,11 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 @keyframes twk2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 #mapwrap{position:absolute}
 #nighttint{position:absolute;inset:0;pointer-events:none;background:#6f7fc4;mix-blend-mode:multiply;opacity:0;transition:opacity 1s linear}
+/* 가공소 작동 효과 */
+#map .wk{transform-box:fill-box;transform-origin:50% 100%;animation:wkbob 1.4s ease-in-out infinite}
+@keyframes wkbob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.975)}}
+#map .fxp{transform-box:fill-box;transform-origin:center;animation:fxup 2.2s linear infinite;opacity:0}
+@keyframes fxup{0%{transform:translate(0,4px) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(8px,-70px) scale(1.5);opacity:0}}
 /* ===== 퀴즈 창 공통: 구역 색 머리띠 ===== */
 .modal.quiz{padding-top:0;overflow:hidden auto}
 .modal.quiz .q-meta{margin:0 -24px 16px;padding:16px 56px 16px 22px;background:var(--zbg,#3a2c20);color:#fff;font-size:13.5px;text-shadow:0 1px 4px rgba(0,0,0,.4);position:relative}
@@ -737,10 +742,10 @@ const CHALLENGE = [
 // img: 나중에 AI로 만든 그림 파일 경로를 넣으면 상자 대신 그림이 나와요 (예: 'assets/telescope.png')
 const ITEMS = [
   // 가공소
-  {id:'telescope',cat:'craft',name:'망원경탑',e:'🔭',w:2,d:2,h:46,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,air:30},unlockQ:'q_tel',env:20,desc:'밤에만 작동! 별빛 3개를 ⭐별자리 조각 1개로 가공해요.',recipe:{inp:{starlight:3},out:'constel',n:1,time:8,night:true}},
-  {id:'compost',cat:'craft',name:'분해자 퇴비함',e:'🪱',w:2,d:2,h:26,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,starlight:30},unlockQ:'q_compost',env:20,desc:'분해자가 낙엽 3개를 🟤거름 1개로 바꿔요. 생태 숲 균형이 좋으면 2개!',recipe:{inp:{leaf:3},out:'compost',n:1,time:8}},
-  {id:'collector',cat:'craft',name:'기체 포집기',e:'🫙',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,leaf:30},unlockQ:'q_collector',env:20,desc:'공기 3개에서 💨산소 1개를 모아요.',recipe:{inp:{air:3},out:'oxygen',n:1,time:8}},
-  {id:'cloudlab',cat:'craft',name:'구름 공방',e:'☁️',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,vapor:20,constel:3,compost:3,oxygen:3},unlockQ:'q_cloudlab',env:20,desc:'수증기 3개를 응결시켜 ☁️구름 1개를 만들어요.',recipe:{inp:{vapor:3},out:'cloud',n:1,time:8}},
+  {id:'telescope',cat:'craft',name:'망원경탑',e:'🔭',w:2,d:2,h:46,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,air:30},unlockQ:'q_tel',env:20,desc:'밤에만 작동! 별빛 3개를 ⭐별자리 조각 1개로 가공해요.',recipe:{inp:{starlight:3},out:'constel',n:1,time:15,night:true}},
+  {id:'compost',cat:'craft',name:'분해자 퇴비함',e:'🪱',w:2,d:2,h:26,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,starlight:30},unlockQ:'q_compost',env:20,desc:'분해자가 낙엽 3개를 🟤거름 1개로 바꿔요. 생태 숲 균형이 좋으면 2개!',recipe:{inp:{leaf:3},out:'compost',n:1,time:12}},
+  {id:'collector',cat:'craft',name:'기체 포집기',e:'🫙',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,leaf:30},unlockQ:'q_collector',env:20,desc:'공기 3개에서 💨산소 1개를 모아요.',recipe:{inp:{air:3},out:'oxygen',n:1,time:15}},
+  {id:'cloudlab',cat:'craft',name:'구름 공방',e:'☁️',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,vapor:20,constel:3,compost:3,oxygen:3},unlockQ:'q_cloudlab',env:20,desc:'수증기 3개를 응결시켜 ☁️구름 1개를 만들어요.',recipe:{inp:{vapor:3},out:'cloud',n:1,time:18}},
   // 발전기
   {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
   {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
@@ -1163,7 +1168,9 @@ function renderMap(){
   BED = {}; S.buildings.forEach(b => { const it = itemOf(b.id); if(!it.bed) return; if(placing && placing.moveB === b) return; const [w,d] = fp(b); BED[b.id] = BED[b.id] || new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) BED[b.id].add((b.x+i)+','+(b.y+j)); });
   // 건물 (뒤에서 앞으로)
   const list = S.buildings.slice().sort((a,b) => { const [aw,ad] = fp(a), [bw,bd] = fp(b); return (a.x+aw+a.y+ad) - (b.x+bw+b.y+bd) || a.x - b.x; });
+  FXL = sv('g', {'pointer-events':'none'}, svg);
   list.forEach(b => drawBuilding(svg, b));
+  svg.appendChild(FXL);
   // 놓기 미리보기
   if(placing && ghostAt){
     const ok = canPlace(placing.id, ghostAt[0], ghostAt[1], placing.rot, placing.moveB ? placing.moveB.uid : null);
@@ -1249,6 +1256,23 @@ function tapFlowerbed(b){
   m.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { pickF = el.dataset.f; b.flower = pickF; beep(700,.04); m.close(); toast(`🌺 ${FLOWERS.find(f=>f.id===pickF).name}`); afterChange(); });
   m.querySelector('#fall').onclick = () => { S.buildings.filter(x => x.id === 'flowerbed').forEach(x => x.flower = pickF); m.close(); toast('🌺 화단을 모두 바꿨어요'); afterChange(); };
 }
+// 가공소가 돌아갈 때: 건물이 살짝 들썩이고, 위로 작은 입자가 피어올라요
+// (지도는 1초마다 다시 그려지므로 now()로 애니메이션 위치를 이어 붙여 끊기지 않게)
+const FX = {telescope:{c:['#ffd54a','#fff1a8','#a5b4fc'], s:'star'}, compost:{c:['#e07b2e','#c9622a','#9a5a2c'], s:'leaf'},
+  collector:{c:['#38bdf8','#0ea5e9','#7dd3fc'], s:'bubble'}, cloudlab:{c:['#ffffff','#f1f6ff','#e3edff'], s:'puff'}};
+function workFx(g, id, cx, bottom, W, H){
+  const f = FX[id]; if(!f) return;
+  const top = bottom - H*.7;
+  for(let k=0;k<6;k++){
+    const x = cx + (k-2.5)*W*.12, dur = 2200, col = f.c[k % f.c.length];
+    const o = sv('g', {transform:`translate(${x} ${top})`, 'pointer-events':'none'}, FXL || g);
+    const p = sv('g', {class:'fxp', style:`animation-delay:-${(now() + k*440) % dur}ms`}, o);
+    if(f.s === 'star'){ sv('circle', {r:9, fill:'url(#glow)'}, p); sv('path', {d:'M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z', fill:col}, p); }
+    else if(f.s === 'leaf') sv('ellipse', {rx:6, ry:3.2, fill:col, stroke:'#fff', 'stroke-width':.8, transform:`rotate(${k*50})`}, p);
+    else if(f.s === 'bubble'){ sv('circle', {r:5 + (k%2)*1.5, fill:'rgba(186,230,253,.35)', stroke:col, 'stroke-width':2}, p); sv('circle', {cx:-1.6, cy:-1.6, r:1.2, fill:'#fff'}, p); }
+    else sv('circle', {r:8 + (k%3)*3, fill:col, stroke:'#8fb0e3', 'stroke-width':2}, p);
+  }
+}
 function drawBed(g, b, w, d){
   const gh = b.id === 'greenhouse';
   const own = new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) own.add((b.x+i)+','+(b.y+j));
@@ -1321,9 +1345,12 @@ function drawBody(g, b){
     const bx = base[0] - W/2;
     const tree = b.id === 'worldtree';
     if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
-    const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, g);
+    const working = it.recipe && b.q > 0 && b.uid >= 0 && !(it.recipe.night && !S.night);
+    const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : g;
+    const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, holder);
     if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
+    if(working) workFx(g, b.id, base[0], bottom, W, H);
     if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
     if(tree && S.ending >= 3) svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸');
   } else if(it.tile){
@@ -1373,7 +1400,7 @@ function drawBody(g, b){
     if(b.done > 0) readyBadge(g, base[0], topY-10, `완료! ${RES[it2.recipe.out].e}${b.done}`);
     else if(b.q > 0){
       if(it2.recipe.night && !S.night) readyBadge(g, base[0], topY-10, '🌙 밤에 작동', '#475569');
-      else { const left = Math.max(0, Math.ceil((b.t - now())/1000)); readyBadge(g, base[0], topY-10, `⏳ ${left}초 · 대기 ${b.q}`, '#6b5940'); }
+      else { const left = Math.max(0, Math.ceil((b.t - now())/1000)); readyBadge(g, base[0], topY-10, `⏳ ${left}초 · 대기 ${b.q}`, '#4a6fa5'); }
     }
   }
 }
@@ -1390,7 +1417,7 @@ function cellAt(e){ const p = svgPoint(e); const a = (p.x - OX)/(TW/2), bb = (p.
 
 // 입력
 let drag = null, dragB = null;
-let BED = {};
+let BED = {}, FXL = null;
 function setupMapInput(){
   const svg = $('#map');
   svg.addEventListener('pointerdown', e => {

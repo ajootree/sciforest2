@@ -208,3 +208,8 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 @keyframes twk2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 #mapwrap{position:absolute}
 #nighttint{position:absolute;inset:0;pointer-events:none;background:#6f7fc4;mix-blend-mode:multiply;opacity:0;transition:opacity 1s linear}
+/* 가공소 작동 효과 */
+#map .wk{transform-box:fill-box;transform-origin:50% 100%;animation:wkbob 1.4s ease-in-out infinite}
+@keyframes wkbob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.975)}}
+#map .fxp{transform-box:fill-box;transform-origin:center;animation:fxup 2.2s linear infinite;opacity:0}
+@keyframes fxup{0%{transform:translate(0,4px) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(8px,-70px) scale(1.5);opacity:0}}
