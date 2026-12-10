@@ -421,18 +421,19 @@ function tapGreenhouse(b){
     beep(600,.05); m.close(); toast(`🌱 ${jo(cp.name,'을','를')} ${n}칸에 심었어요`); afterChange(); });
 }
 function cropIcon(cp){
-  if(ART['crop_'+cp.id]) return `<img src="${ART['crop_'+cp.id]}" style="width:56px;height:56px;object-fit:contain">`;
+  if(typeof ART_DATA !== 'undefined' && ART_DATA['crop_'+cp.id]) return `<img src="${ART_DATA['crop_'+cp.id]}" style="width:60px;height:60px;object-fit:contain">`;
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg'); svgEl.setAttribute('viewBox','-14 -20 28 28'); svgEl.setAttribute('width','56'); svgEl.setAttribute('height','56');
   drawCrop(svgEl, [0,0], {prog:100, type:cp.id}); return svgEl.outerHTML;
 }
 function flowerIcon(f){
+  if(typeof ART_DATA !== 'undefined' && ART_DATA['flower_'+f.id]) return `<img src="${ART_DATA['flower_'+f.id]}" style="width:60px;height:52px;object-fit:contain">`;
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg'); svgEl.setAttribute('viewBox','-15 -16 30 22'); svgEl.setAttribute('width','60'); svgEl.setAttribute('height','44');
   drawFlower(svgEl, [0,0], f.id, 0); return svgEl.outerHTML;
 }
 function tapFlowerbed(b){
   const cur = b.flower || 'camellia';
   const m = modal(`<h2>🌺 어떤 꽃을 심을까요?</h2><p style="margin-bottom:12px;font-size:13px">꾸미기용이에요. 언제든 바꿀 수 있어요. 붙어 있는 화단은 하나로 이어져요.</p>
-    <div class="flw">${FLOWERS.map(f => `<button class="fl ${f.id===cur?'on':''}" data-f="${f.id}">${f.id==='mix' ? `<span style="display:flex;gap:0;height:44px;align-items:center">${FLOWERS.slice(0,3).map(flowerIcon).join('').replace(/width="60" height="44"/g,'width="30" height="22"')}</span>` : flowerIcon(f)}<span>${f.name}</span></button>`).join('')}</div>
+    <div class="flw">${FLOWERS.map(f => `<button class="fl ${f.id===cur?'on':''}" data-f="${f.id}">${f.id==='mix' && !(typeof ART_DATA !== 'undefined' && ART_DATA.flower_mix) ? `<span style="display:flex;gap:0;height:44px;align-items:center">${FLOWERS.slice(0,3).map(flowerIcon).join('').replace(/width="60" height="44"/g,'width="30" height="22"')}</span>` : flowerIcon(f)}<span>${f.name}</span></button>`).join('')}</div>
     <button class="mbtn sub" id="fall" style="margin-top:12px">이 꽃으로 화단 모두 바꾸기</button>`);
   let pickF = cur;
   m.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { pickF = el.dataset.f; b.flower = pickF; beep(700,.04); m.close(); toast(`🌺 ${FLOWERS.find(f=>f.id===pickF).name}`); afterChange(); });
@@ -1606,7 +1607,7 @@ function tick(){
 const ART = {};
 // ---------- 이모지 → 그림 아이콘 (기기마다 모양이 달라지거나 깨지지 않게) ----------
 const EMO_ICON = {'✨':'res_starlight','⭐':'res_constel','🍂':'res_leaf','🟤':'res_compost','🫧':'res_air','💨':'res_oxygen',
-  '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
+  '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🥗':'res_seed_spinach','🥕':'res_seed_carrot','🫛':'res_seed_radish','🍓':'res_seed_berry','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
   '🌙':'time_night','☀':'time_day','❄':'wx_snow','🌬':'wx_wind','🎵':'ob_note','⏳':'ob_ext','🌠':'ob_star',
   '🏠':'ui_forest','🐇':'ani_rabbit','🐿':'ani_squirrel','🐦':'ani_sparrow','🦊':'ani_fox','🦉':'ani_owl','🪱':'ani_worm','🐻':'ani_bear','🐸':'ani_frog','🦢':'ani_swan','🎁':'fx_gift','💤':'fx_zz','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
 let EMO_RE = null;

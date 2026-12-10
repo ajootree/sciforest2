@@ -11,8 +11,8 @@ const RES = {
   air:{n:'공기',e:'🫧',sell:3},        oxygen:{n:'산소',e:'💨',sell:15},
   vapor:{n:'수증기',e:'🌫️',sell:3},    cloud:{n:'구름',e:'☁️',sell:20},
   seed:{n:'배추 씨앗',e:'🌱',sell:0,buy:10}, veg:{n:'겨울 채소',e:'🥬',sell:20},
-  seed_spinach:{n:'시금치 씨앗',e:'🌱',sell:0,buy:6}, seed_carrot:{n:'당근 씨앗',e:'🌱',sell:0,buy:12},
-  seed_radish:{n:'무 씨앗',e:'🌱',sell:0,buy:25}, seed_berry:{n:'딸기 모종',e:'🌱',sell:0,buy:40},
+  seed_spinach:{n:'시금치 씨앗',e:'🥗',sell:0,buy:6}, seed_carrot:{n:'당근 씨앗',e:'🥕',sell:0,buy:12},
+  seed_radish:{n:'무 씨앗',e:'🫛',sell:0,buy:25}, seed_berry:{n:'딸기 모종',e:'🍓',sell:0,buy:40},
   pinecone:{n:'솔방울',e:'🌰',sell:5}
 };
 const RAW = ['starlight','leaf','air','vapor'];
