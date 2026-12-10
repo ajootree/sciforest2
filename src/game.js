@@ -370,10 +370,21 @@ function drawBody(g, b){
   const size = 30 + 12*Math.max(w,d);
   const art = it.img || ART[b.id];
   if(art){
-    const W = (w+d)*TW/2 * 1.05, H = W; const bx = P(x, y+d)[0], bottom = P(x+w, y+d)[1];
+    const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
+    const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[b.id]) || [1,1];
+    const boxed = b.id.startsWith('lux_');   // 사치품은 받침 있는 정사각형 그림
+    let W, H, bottom;
+    if(boxed){ W = W0*1.05; H = W; bottom = bottomV; }
+    else {
+      const maxW = W0*(b.id.startsWith('t_') ? .66 : .82), maxH = W0*1.15;
+      const k = Math.min(maxW/dim[0], maxH/dim[1]); W = dim[0]*k; H = dim[1]*k;
+      bottom = base[1] + (bottomV - base[1])*.5;
+      sv('ellipse', {cx:base[0], cy:bottom-2, rx:Math.min(W*.5, W0*.38), ry:Math.min(W*.5, W0*.38)*.42, fill:'rgba(40,55,100,.18)'}, g);
+    }
+    const bx = base[0] - W/2;
     const tree = b.id === 'worldtree';
     if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
-    const im = sv('image', {href:art, x:bx - W*.025, y:bottom - H, width:W, height:H}, g);
+    const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, g);
     if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
     if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
@@ -787,25 +798,61 @@ function renderSky(){
   scr.classList.toggle('day', !S.night && stage < 3);
   scr.classList.toggle('dawn', S.night && stage === 2);
   scr.classList.toggle('sunrise', sunrise);
-  if(!S.night && stage < 3){ // 낮: 구름 몇 개
-    [[.3,.18],[.62,.12],[.85,.22]].forEach(([x,y]) => svgText(sky, W*x, H*y, 48, '☁️', {opacity:.9}));
-    svgText(sky, W*.9, H*.12, 54, '☀️'); return;
+  const defs = sv('defs', {}, sky);
+  const rg = (id, stops) => { const g = sv('radialGradient', {id}, defs); stops.forEach(([o,c,a]) => sv('stop', {offset:o, 'stop-color':c, 'stop-opacity':a}, g)); };
+  rg('sk-glow', [['0%','#fff',.9],['35%','#dbeafe',.35],['100%','#dbeafe',0]]);
+  rg('sk-gold', [['0%','#fff7d6',1],['40%','#fde68a',.45],['100%','#fde68a',0]]);
+  rg('sk-moon', [['0%','#fffdf2',.55],['55%','#e0e7ff',.12],['100%','#e0e7ff',0]]);
+  rg('sk-band', [['0%','#c7d2fe',.22],['60%','#a5b4fc',.07],['100%','#a5b4fc',0]]);
+  rg('sk-sun', [['0%','#fff3c4',1],['45%','#ffd27a',.75],['100%','#ffb36b',0]]);
+  rg('sk-cloud', [['0%','#fff',.95],['70%','#f1f6ff',.85],['100%','#e6efff',0]]);
+  // 반짝이는 별(네 갈래 빛) 하나 그리기
+  const spark = (x, y, size, col='#fff', glow='url(#sk-glow)', tw=true, delay=0) => {
+    const o = sv('g', {transform:`translate(${x} ${y})`}, sky);
+    const g = sv('g', {class: tw ? 'twk' : '', style:`animation-delay:${delay}s`}, o);
+    sv('circle', {r:size*2.6, fill:glow}, g);
+    const l = size*2.2, t = size*.32;
+    sv('path', {d:`M0 ${-l} L${t} ${-t} L${l} 0 L${t} ${t} L0 ${l} L${-t} ${t} L${-l} 0 L${-t} ${-t} Z`, fill:col}, g);
+    sv('circle', {r:size*.45, fill:'#fff'}, g);
+    return g;
+  };
+  if(!S.night && stage < 3){ // 낮: 해와 흰 구름
+    sv('circle', {cx:W*.88, cy:H*.13, r:90, fill:'url(#sk-sun)', opacity:.8}, sky);
+    sv('circle', {cx:W*.88, cy:H*.13, r:30, fill:'#fff6da'}, sky);
+    [[.28,.16,1],[.58,.10,.8],[.78,.24,.7]].forEach(([x,y,k]) => { const g = sv('g', {transform:`translate(${W*x} ${H*y}) scale(${k})`, opacity:.9}, sky);
+      [[-46,8,40,20],[0,0,56,30],[44,8,40,20],[-14,-14,34,24],[20,-12,30,20]].forEach(([cx,cy,rx,ry]) => sv('ellipse', {cx, cy, rx, ry, fill:'url(#sk-cloud)'}, g)); });
+    return;
   }
   let seed = 11; const r = () => (seed = (seed*9301+49297)%233280)/233280;
-  const nStars = sunrise ? 40 : [120, 190, 110, 190][stage];
-  for(let i=0;i<nStars;i++) sv('circle', {cx:r()*W, cy:r()*H*.8, r:r()*1.5+.3, fill:'#fff', opacity:.3+r()*.6}, sky);
+  // 은하수: 아주 옅은 대각선 띠
+  if(!sunrise) for(let i=0;i<9;i++){ const t = i/8; sv('ellipse', {cx:W*(.05+.9*t), cy:H*(.55-.45*t), rx:W*.16, ry:H*.09, fill:'url(#sk-band)', transform:`rotate(-28 ${W*(.05+.9*t)} ${H*(.55-.45*t)})`}, sky); }
+  // 작은 별: 차가운 흰빛·하늘빛
+  const nStars = sunrise ? 40 : [130, 200, 120, 200][stage];
+  const tints = ['#ffffff','#ffffff','#e0ecff','#dbe7ff','#fff8e1'];
+  for(let i=0;i<nStars;i++){ const x = r()*W, y = r()*H*.8, rr = r()*1.1+.35, c = tints[Math.floor(r()*tints.length)];
+    sv('circle', {cx:x, cy:y, r:rr, fill:c, opacity:.35+r()*.55, class: i%5===0 ? 'twk' : '', style:`animation-delay:${(r()*3).toFixed(2)}s`}, sky); }
+  // 밝은 별: 네 갈래로 반짝
+  const nBright = sunrise ? 3 : [9, 16, 8, 16][stage];
+  for(let i=0;i<nBright;i++) spark(r()*W, 40 + r()*H*.55, 1.6 + r()*1.8, r() < .25 ? '#fff4c2' : '#fff', 'url(#sk-glow)', true, +(r()*3).toFixed(2));
   if(!sunrise){
+    // 북두칠성과 북극성
     const ox = 140, oy = 150, dip = [[0,30],[40,22],[76,34],[104,56],[150,50],[170,88],[122,96]].map(([x,y])=>[ox+x, oy+y]);
-    const lineCol = S.res.constel > 0 || S.stats.crafts.constel > 0 ? '#c4b5fd' : 'rgba(196,181,253,.25)';
-    for(let i=0;i<6;i++) sv('line', {x1:dip[i][0],y1:dip[i][1],x2:dip[i+1][0],y2:dip[i+1][1],stroke:lineCol,'stroke-width':1.2}, sky);
-    sv('line', {x1:dip[6][0],y1:dip[6][1],x2:dip[3][0],y2:dip[3][1],stroke:lineCol,'stroke-width':1.2}, sky);
-    dip.forEach(p => sv('circle', {cx:p[0], cy:p[1], r:3, fill:'#fff'}, sky));
-    sv('circle', {cx:ox+30, cy:oy-60, r:4, fill:'#fde68a'}, sky); svgText(sky, ox+68, oy-58, 11, '북극성', {fill:'#fde68a','font-weight':700});
-    if(auroraOn()){ [['#34d399',.28,0],['#a78bfa',.22,40],['#22d3ee',.2,80]].forEach(([c,o,dy]) => sv('path', {d:`M0 ${180+dy} C ${W*.25} ${90+dy}, ${W*.5} ${260+dy}, ${W*.75} ${140+dy} S ${W} ${200+dy}, ${W} ${200+dy}`, stroke:c, 'stroke-width':46, fill:'none', opacity:o, 'stroke-linecap':'round', style:'filter:blur(10px)'}, sky)); }
-    sv('circle', {cx:W-120, cy:130, r:26, fill:'#fef3c7'}, sky); sv('circle', {cx:W-108, cy:122, r:24, fill: stage===2 ? '#2a2c5e' : '#141a42'}, sky);
+    const known = S.res.constel > 0 || S.stats.crafts.constel > 0;
+    const lineCol = known ? 'rgba(199,210,254,.75)' : 'rgba(199,210,254,.22)';
+    const ln = (a,b) => sv('line', {x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:lineCol,'stroke-width':1.3,'stroke-dasharray':'3 4','stroke-linecap':'round'}, sky);
+    for(let i=0;i<6;i++) ln(dip[i], dip[i+1]); ln(dip[6], dip[3]);
+    dip.forEach((p,k) => spark(p[0], p[1], 1.7, '#fff', 'url(#sk-glow)', true, k*.4));
+    spark(ox+30, oy-60, 2.6, '#fff1b8', 'url(#sk-gold)', true, .3);
+    svgText(sky, ox+68, oy-58, 11, '북극성', {fill:'#fde68a','font-weight':700});
+    if(auroraOn()){ [['#34d399',.28,0],['#a78bfa',.22,40],['#22d3ee',.2,80]].forEach(([c,o,dy]) => sv('path', {d:`M0 ${180+dy} C ${W*.25} ${90+dy}, ${W*.5} ${260+dy}, ${W*.75} ${140+dy} S ${W} ${200+dy}, ${W} ${200+dy}`, stroke:c, 'stroke-width':46, fill:'none', opacity:o, style:'filter:blur(10px)'}, sky)); }
+    // 초승달: 빛무리 + 마스크로 깎은 달
+    const mx = W-120, my = 130;
+    sv('circle', {cx:mx, cy:my, r:80, fill:'url(#sk-moon)'}, sky);
+    const m = sv('mask', {id:'sk-mask'}, defs); sv('rect', {x:0, y:0, width:W, height:H, fill:'#fff'}, m); sv('circle', {cx:mx+13, cy:my-9, r:24, fill:'#000'}, m);
+    sv('circle', {cx:mx, cy:my, r:26, fill:'#fff8e1', mask:'url(#sk-mask)'}, sky);
   } else {
-    sv('circle', {cx:W*.5+48, cy:H*.98, r:110, fill:'#ffd27a', opacity:.95}, sky);
-    sv('circle', {cx:W*.5+48, cy:H*.98, r:170, fill:'#ffd27a', opacity:.25}, sky);
+    sv('circle', {cx:W*.5+48, cy:H*.98, r:230, fill:'url(#sk-sun)', opacity:.9}, sky);
+    sv('circle', {cx:W*.5+48, cy:H*.98, r:100, fill:'#ffe3a1'}, sky);
   }
 }
 
