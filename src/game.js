@@ -20,7 +20,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:2, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:3, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -108,7 +108,7 @@ function envScore(){
 function skyStage(){ if(S.ending >= 3) return 3; if(reached('q_deliver1')) return 2; if(reached('q_green')) return 1; return 0; }
 function itemOf(id){
   if(IT[id]) return IT[id];
-  if(id.startsWith('t_')){ const a = ACHS.find(x => 't_'+x.id === id); if(a) return {id, cat:'trophy', name:a.trophy+' 트로피', e:a.e, w:2, d:2, h:0, env:50, desc:a.title+' 업적 기념 트로피'}; }
+  if(id.startsWith('t_')){ const a = ACHS.find(x => 't_'+x.id === id); if(a) return {id, cat:'trophy', name:a.trophy+' 트로피', e:a.e, w:1, d:1, h:0, env:50, desc:a.title+' 업적 기념 트로피'}; }
   return null;
 }
 function fp(b){ const it = itemOf(b.id); return b.rot ? [it.d, it.w] : [it.w, it.d]; }
@@ -376,7 +376,7 @@ function drawBody(g, b){
     let W, H, bottom;
     if(boxed){ W = W0*1.05; H = W; bottom = bottomV; }
     else {
-      const maxW = W0*(b.id.startsWith('t_') ? .66 : .82), maxH = W0*1.15;
+      const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? .8 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
       const k = Math.min(maxW/dim[0], maxH/dim[1]); W = dim[0]*k; H = dim[1]*k;
       bottom = base[1] + (bottomV - base[1])*.5;
       sv('ellipse', {cx:base[0], cy:bottom-2, rx:Math.min(W*.5, W0*.38), ry:Math.min(W*.5, W0*.38)*.42, fill:'rgba(40,55,100,.18)'}, g);
@@ -1245,28 +1245,29 @@ function applyDemo(){
   ['clear','snow','wind','calm'].forEach(w => S.stats.weatherSeen[w] = 1);
   S.land = LAND.length-1;
   const add = (id, x, y, rot=0) => { if(!canPlace(id, x, y, rot, null)) return; S.buildings.push({uid:S.uid++, id, x, y, rot, q:0, t:0, done:0, cones:0, conesAt:now()+30e3}); };
-  // 길: 세계수 광장(나무 데크) + 네 방향 눈길 (세계수 4×4가 13~16칸)
-  for(let i=11;i<=18;i++) for(let j=11;j<=18;j++) if(i===11||i===18||j===11||j===18) S.paths[i+','+j] = 'p_deck';
-  for(let k=2;k<=27;k++){ if(k<11||k>18){ S.paths[k+',14'] = 'p_snow'; S.paths[k+',15'] = 'p_snow'; S.paths['14,'+k] = 'p_snow'; S.paths['15,'+k] = 'p_snow'; } }
-  add('worldtree',13,13);
-  // 위쪽(별빛 관측)
-  add('telescope',6,7); add('lantern',10,7); add('lux_palace',6,2); add('lux_aurora',10,3);
-  // 오른쪽(가공·발전)
-  add('compost',17,3); add('collector',21,3); add('cloudlab',17,7); add('windmill',21,7); add('musicbox',25,5);
-  // 왼쪽(농사): 온실 2×3·꽃밭·오두막
-  for(let i=0;i<3;i++) for(let j=0;j<2;j++) add('greenhouse',2+i*2,17+j*2);
+  // 길: 세계수 광장(나무 데크) + 네 방향 눈길
+  for(let i=11;i<=17;i++) for(let j=11;j<=17;j++) if(i===11||i===17||j===11||j===17) S.paths[i+','+j] = 'p_deck';
+  for(let k=3;k<=26;k++){ if(k<11||k>17){ S.paths[k+',14'] = 'p_snow'; S.paths['14,'+k] = 'p_snow'; } }
+  // 가운데: 세계수와 등불
+  add('worldtree',13,13); add('lamp',12,12); add('lamp',16,12); add('lamp',12,16); add('lamp',16,16);
+  // 위쪽(별빛 관측): 망원경탑·별빛 등불·궁전
+  add('telescope',7,7); add('lantern',10,7); add('lux_palace',6,3); add('lux_aurora',10,3);
+  // 오른쪽(가공·발전): 퇴비함·포집기·구름 공방·풍차·오르골
+  add('compost',19,6); add('collector',22,6); add('cloudlab',19,9); add('windmill',22,9); add('musicbox',25,7);
+  // 왼쪽(농사): 온실 6칸·꽃밭·오두막
+  for(let i=5;i<8;i++) for(let j=19;j<21;j++) add('greenhouse',i,j);
   S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
-  add('flowerbed',2,22); add('flowerbed',5,22); add('cabin',8,17); add('snowman',8,22); add('sled',2,25);
+  add('flowerbed',5,22); add('flowerbed',7,22); add('cabin',9,19); add('snowman',10,23); add('sled',5,24);
   // 아래쪽(사치품 정원)
-  add('lux_dtree',19,19); add('lux_dragon',23,19); add('lux_moai',19,23); add('lux_doc',22,23); add('lux_sled',24,23);
-  add('xtree',26,19); add('gift',24,26); add('balloon',27,23);
-  // 가장자리 상록수
-  [[0,0],[2,0],[0,2],[26,0],[28,1],[0,26],[1,28],[27,27],[25,28],[28,24],[0,14],[28,12],[12,0],[12,28]].forEach(([x,y]) => add('evergreen',x,y));
+  add('lux_dtree',19,19); add('lux_dragon',22,19); add('lux_moai',19,23); add('lux_doc',21,23); add('lux_sled',23,23);
+  add('xtree',17,20); add('gift',18,22); add('balloon',20,17);
+  // 가장자리 상록수 숲
+  [[1,1],[2,1],[1,2],[27,1],[28,2],[27,3],[1,27],[2,28],[1,26],[27,27],[28,26],[26,28],[1,14],[28,14],[14,1],[14,28]].forEach(([x,y]) => add('evergreen',x,y));
   S.buildings.filter(b => b.id==='evergreen').forEach((b,k) => b.cones = k%4===0 ? 2 : 0);
   S.buildings.filter(b => b.id==='telescope')[0].done = 3;
   // 업적: 대부분 받음, 3개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
-  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, k<3 ? 12 : 16, 20 + (k%3)*3));
+  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, 15, 19+k));
   ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
   // 생태 숲: 균형 좋음
   S.eco.slots = ['h_grass','h_grass','h_pine','h_moss','h_rabbit','h_squirrel','h_sparrow','h_fox','h_owl','h_mush','h_worm','h_bear'];
@@ -1399,22 +1400,8 @@ function loadArt(){
 }
 
 // 예전 저장(작은 칸 크기)의 건물을 새 크기로 다시 놓기: 자리가 없으면 근처 빈자리, 그래도 없으면 가방으로
-function fixSizes(){
-  if(S.sizeVer === 2) return;
-  const old = S.buildings; S.buildings = []; let moved = 0;
-  old.forEach(b => {
-    let spot = null;
-    for(let r=0; r<6 && !spot; r++) for(let dx=-r; dx<=r && !spot; dx++) for(let dy=-r; dy<=r && !spot; dy++){
-      if(Math.max(Math.abs(dx),Math.abs(dy)) !== r) continue;
-      if(canPlace(b.id, b.x+dx, b.y+dy, b.rot, null)) spot = [b.x+dx, b.y+dy];
-    }
-    if(spot){ b.x = spot[0]; b.y = spot[1]; S.buildings.push(b); }
-    else if(b.id !== 'worldtree'){ S.stored[b.id] = (S.stored[b.id]||0) + 1; moved++; }
-    else S.buildings.push(b);
-  });
-  S.sizeVer = 2; save();
-  if(moved) setTimeout(() => toast(`🎒 건물이 커져서 자리가 모자란 ${moved}개는 가방에 넣어 두었어요`), 1500);
-}
+// 칸 크기를 키웠다가(sizeVer 2) 원래대로 되돌림(sizeVer 3). 칸이 작아지기만 하므로 건물은 그대로 둬도 겹치지 않아요.
+function fixSizes(){ if(S.sizeVer !== 3){ S.sizeVer = 3; save(); } }
 function init(){
   if(DEMO && !S.introSeen) applyDemo();
   fixSizes();
