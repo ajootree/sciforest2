@@ -12,7 +12,7 @@ const RES = {
   vapor:{n:'수증기',e:'🌫️',sell:3},    cloud:{n:'구름',e:'☁️',sell:20},
   seed:{n:'배추 씨앗',e:'🌱',sell:0,buy:10}, veg:{n:'겨울 채소',e:'🥬',sell:20},
   seed_spinach:{n:'시금치 씨앗',e:'🥗',sell:0,buy:6}, seed_carrot:{n:'당근 씨앗',e:'🥕',sell:0,buy:12},
-  seed_radish:{n:'무 씨앗',e:'🫛',sell:0,buy:25}, seed_berry:{n:'딸기 모종',e:'🍓',sell:0,buy:40},
+  seed_radish:{n:'무 씨앗',e:'🫛',sell:0,buy:25}, seed_garlic:{n:'마늘 씨앗',e:'🧄',sell:0,buy:20}, seed_berry:{n:'딸기 모종',e:'🍓',sell:0,buy:40},
   pinecone:{n:'솔방울',e:'🌰',sell:5}
 };
 const RAW = ['starlight','leaf','air','vapor'];
@@ -23,6 +23,7 @@ const CROPS = [
   {id:'spinach', name:'시금치', seed:'seed_spinach', speed:1.6, veg:1, desc:'빨리 자라요. 추위에 강한 채소'},
   {id:'cabbage', name:'배추',   seed:'seed',         speed:1,   veg:1, desc:'겨울 김장의 주인공'},
   {id:'carrot',  name:'당근',   seed:'seed_carrot',  speed:.9,  veg:1, day:3, desc:'햇빛을 좋아해서 낮에 3배 빨리 자라요'},
+  {id:'garlic',  name:'마늘',   seed:'seed_garlic',  speed:.7,  veg:2, nightOK:true, desc:'추위에 강해서 밤에도 낮만큼 자라요'},
   {id:'radish',  name:'무',     seed:'seed_radish',  speed:.55, veg:2, desc:'오래 걸리지만 한 번에 2개'},
   {id:'berry',   name:'딸기',   seed:'seed_berry',   speed:.45, veg:3, unlockQ:'q_cabin', desc:'가장 오래 걸리지만 한 번에 3개'}
 ];
