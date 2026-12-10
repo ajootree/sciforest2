@@ -358,6 +358,73 @@ function box(g, i, j, w, d, h, c){
   return [(a[0]+cc[0])/2, (a[1]+cc[1])/2 - h];
 }
 // 온실·화단: 칸 단위로 그려서 붙어 있으면 테두리 없이 하나로 이어져요
+const jo = (w, a, b) => w + (((w.charCodeAt(w.length-1) - 0xAC00) % 28) ? a : b);
+const cropOf = id => CROPS.find(c => c.id === id) || CROPS[1];
+function drawCrop(g, c, crop){
+  const ready = crop.prog >= 100, k = cropOf(crop.type).id, x = c[0], y = c[1];
+  const leaf = (cx, cy, rx, ry, rot, col) => sv('ellipse', {cx, cy, rx, ry, fill:col, transform:`rotate(${rot} ${cx} ${cy})`}, g);
+  if(!ready){ leaf(x-3, y-5, 4, 2.2, -30, '#7fc46a'); leaf(x+3, y-5, 4, 2.2, 30, '#9bd47f'); return; }
+  if(k === 'spinach'){ [-40,0,40].forEach(r => leaf(x + r/8, y-7, 3.2, 7, r, '#2f7d3a')); leaf(x, y-6, 2.5, 5, 0, '#3f9a4a'); }
+  else if(k === 'cabbage'){ sv('ellipse', {cx:x, cy:y-5, rx:9, ry:7, fill:'#7fc46a'}, g); sv('ellipse', {cx:x, cy:y-7, rx:6, ry:5, fill:'#bfe8a5'}, g); }
+  else if(k === 'carrot'){ sv('path', {d:`M${x-4} ${y-3} L${x+4} ${y-3} L${x} ${y+5} Z`, fill:'#f08a24'}, g); [-25,0,25].forEach(r => leaf(x + r/10, y-9, 1.6, 6, r, '#58a84a')); }
+  else if(k === 'radish'){ sv('ellipse', {cx:x, cy:y-3, rx:5.5, ry:6, fill:'#f8fafc', stroke:'#dfe7f0', 'stroke-width':1}, g); [-30,30].forEach(r => leaf(x + r/7, y-11, 2.6, 6.5, r, '#4f9a4a')); }
+  else if(k === 'berry'){ leaf(x-4, y-5, 5, 3, -20, '#3f8f45'); leaf(x+4, y-5, 5, 3, 20, '#3f8f45'); [[-4,-2],[3,-1],[0,-6]].forEach(([dx,dy]) => { sv('path', {d:`M${x+dx-2.6} ${y+dy-1} Q${x+dx} ${y+dy+4} ${x+dx+2.6} ${y+dy-1} Z`, fill:'#e8364c'}, g); }); }
+}
+function drawFlower(g, c, fl, n){
+  let f = FLOWERS.find(x => x.id === fl) || FLOWERS[0];
+  if(f.id === 'mix') f = FLOWERS[n % 6];
+  const x = c[0], y = c[1];
+  sv('ellipse', {cx:x, cy:y-3, rx:12, ry:6, fill:f.leaf}, g);
+  if(f.rosette){ [[0,-6,7,'#e9d5ff'],[0,-7,4.5,f.core]].forEach(([dx,dy,r,col]) => sv('circle', {cx:x+dx, cy:y+dy, r, fill:col}, g)); return; }
+  const spots = [[-6,-6],[1,-9],[6,-5],[-1,-3]];
+  spots.forEach(([dx,dy]) => {
+    if(f.star){ const cx = x+dx, cy = y+dy; sv('path', {d:`M${cx} ${cy-4} L${cx+1.2} ${cy-1.2} L${cx+4} ${cy} L${cx+1.2} ${cy+1.2} L${cx} ${cy+4} L${cx-1.2} ${cy+1.2} L${cx-4} ${cy} L${cx-1.2} ${cy-1.2} Z`, fill:f.petal}, g); sv('circle', {cx, cy, r:1, fill:f.core}, g); }
+    else { sv('circle', {cx:x+dx, cy:y+dy, r:2.9, fill:f.petal}, g); sv('circle', {cx:x+dx, cy:y+dy, r:1, fill:f.core}, g); }
+  });
+}
+// 온실: 빈 칸을 누르면 작물 고르기
+function cropUnlocked(cp){ return !cp.unlockQ || reached(cp.unlockQ); }
+function tapGreenhouse(b){
+  if(b.crop && b.crop.prog >= 100){ harvest(b); afterChange(); return; }
+  if(b.crop){
+    if(S.res.compost > 0){
+      const m = modal(`<h2>🌱 ${cropOf(b.crop.type).name} 자라는 중 (${Math.floor(b.crop.prog)}%)</h2><p style="margin-bottom:12px">🟤 거름 1개를 주면 바로 다 자라요. (거름: ${S.res.compost}개)</p><button class="mbtn" id="fz">🟤 거름 주기</button>`);
+      m.querySelector('#fz').onclick = () => { S.res.compost--; b.crop.prog = 100; S.stats.fert++; m.close(); toast('🟤 거름의 힘! 채소가 쑥 자랐어요'); afterChange(); };
+    } else toast(`🌱 ${cropOf(b.crop.type).name} 자라는 중이에요 (${Math.floor(b.crop.prog)}%)`);
+    return;
+  }
+  const empty = S.buildings.filter(x => x.id === 'greenhouse' && !x.crop).length;
+  const card = cp => { const have = S.res[cp.seed], lock = !cropUnlocked(cp);
+    const t = Math.round(20 / cp.speed);
+    return `<div class="card crop ${lock?'lock':''}"><div class="ic">${cropIcon(cp)}</div><div class="nm">${cp.name}</div>
+      <div class="ds">${lock ? `퀘스트 ${qAt(cp.unlockQ)}에서 열려요` : cp.desc}</div>
+      <div class="cs">⏱ 낮 약 ${Math.round(t*2/(cp.day||2))}초 · 🥬 ${cp.veg}개 · ${RES[cp.seed].n} ${have}개</div>
+      <div class="row"><button class="mbtn" data-c="${cp.id}" ${lock||have<1?'disabled':''}>심기</button><button class="mbtn sub" data-all="${cp.id}" ${lock||have<1||empty<2?'disabled':''}>빈 온실 모두</button></div></div>`; };
+  const m = modal(`<h2>🌱 무엇을 심을까요?</h2><p style="margin-bottom:12px;font-size:13px">씨앗은 🪙 상점에서 사요. 빈 온실 ${empty}칸</p><div class="cards">${CROPS.map(card).join('')}</div>`, 'wide');
+  const plant = (x, cp) => { S.res[cp.seed]--; x.crop = {prog:0, type:cp.id}; };
+  m.querySelectorAll('[data-c]').forEach(el => el.onclick = () => { const cp = cropOf(el.dataset.c); plant(b, cp); beep(600,.05); m.close(); toast(`🌱 ${jo(cp.name,'을','를')} 심었어요`); afterChange(); });
+  m.querySelectorAll('[data-all]').forEach(el => el.onclick = () => { const cp = cropOf(el.dataset.all); let n = 0;
+    S.buildings.filter(x => x.id === 'greenhouse' && !x.crop).forEach(x => { if(S.res[cp.seed] > 0){ plant(x, cp); n++; } });
+    beep(600,.05); m.close(); toast(`🌱 ${jo(cp.name,'을','를')} ${n}칸에 심었어요`); afterChange(); });
+}
+function cropIcon(cp){
+  if(ART['crop_'+cp.id]) return `<img src="${ART['crop_'+cp.id]}" style="width:56px;height:56px;object-fit:contain">`;
+  const svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg'); svgEl.setAttribute('viewBox','-14 -20 28 28'); svgEl.setAttribute('width','56'); svgEl.setAttribute('height','56');
+  drawCrop(svgEl, [0,0], {prog:100, type:cp.id}); return svgEl.outerHTML;
+}
+function flowerIcon(f){
+  const svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg'); svgEl.setAttribute('viewBox','-15 -16 30 22'); svgEl.setAttribute('width','60'); svgEl.setAttribute('height','44');
+  drawFlower(svgEl, [0,0], f.id, 0); return svgEl.outerHTML;
+}
+function tapFlowerbed(b){
+  const cur = b.flower || 'camellia';
+  const m = modal(`<h2>🌺 어떤 꽃을 심을까요?</h2><p style="margin-bottom:12px;font-size:13px">꾸미기용이에요. 언제든 바꿀 수 있어요. 붙어 있는 화단은 하나로 이어져요.</p>
+    <div class="flw">${FLOWERS.map(f => `<button class="fl ${f.id===cur?'on':''}" data-f="${f.id}">${f.id==='mix' ? `<span style="display:flex;gap:0;height:44px;align-items:center">${FLOWERS.slice(0,3).map(flowerIcon).join('').replace(/width="60" height="44"/g,'width="30" height="22"')}</span>` : flowerIcon(f)}<span>${f.name}</span></button>`).join('')}</div>
+    <button class="mbtn sub" id="fall" style="margin-top:12px">이 꽃으로 화단 모두 바꾸기</button>`);
+  let pickF = cur;
+  m.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { pickF = el.dataset.f; b.flower = pickF; beep(700,.04); m.close(); toast(`🌺 ${FLOWERS.find(f=>f.id===pickF).name}`); afterChange(); });
+  m.querySelector('#fall').onclick = () => { S.buildings.filter(x => x.id === 'flowerbed').forEach(x => x.flower = pickF); m.close(); toast('🌺 화단을 모두 바꿨어요'); afterChange(); };
+}
 function drawBed(g, b, w, d){
   const gh = b.id === 'greenhouse';
   const own = new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) own.add((b.x+i)+','+(b.y+j));
@@ -375,13 +442,8 @@ function drawBed(g, b, w, d){
     const c = P(i+.5, j+.5);
     if(gh){
       if(!b.crop) return;
-      const ready = b.crop.prog >= 100;
-      if(ready){ sv('ellipse', {cx:c[0], cy:c[1]-5, rx:9, ry:7, fill:'#7fc46a'}, g); sv('ellipse', {cx:c[0], cy:c[1]-7, rx:6, ry:5, fill:'#bfe8a5'}, g); }
-      else { sv('ellipse', {cx:c[0]-3, cy:c[1]-5, rx:4, ry:2.2, fill:'#7fc46a', transform:`rotate(-30 ${c[0]-3} ${c[1]-5})`}, g); sv('ellipse', {cx:c[0]+3, cy:c[1]-5, rx:4, ry:2.2, fill:'#9bd47f', transform:`rotate(30 ${c[0]+3} ${c[1]-5})`}, g); }
-    } else {
-      sv('ellipse', {cx:c[0], cy:c[1]-3, rx:12, ry:6, fill:'#4f7a4a'}, g);
-      [[-6,-6,'#e05a5a'],[0,-9,'#f7d046'],[6,-5,'#f6f2ea'],[-1,-3,'#e05a5a']].forEach(([dx,dy,col]) => { sv('circle', {cx:c[0]+dx, cy:c[1]+dy, r:2.8, fill:col}, g); });
-    }
+      drawCrop(g, c, b.crop);
+    } else drawFlower(g, c, b.flower, i+j);
   });
   // 유리 지붕(온실만): 칸 경계에 옅은 창틀 선
   if(gh) cells.forEach(([i,j]) => {
@@ -639,6 +701,7 @@ function tapBuilding(b){
   if(b.id === 'greenhouse') return tapGreenhouse(b);
   if(b.id === 'evergreen'){ if(b.cones > 0){ S.res.pinecone += b.cones; S.stats.cones += b.cones; toast(`🌰 솔방울 ${b.cones}개를 주웠어요`); b.cones = 0; sndCoin(); afterChange(); } else toast('🌲 아직 솔방울이 없어요'); return; }
   if(b.id === 'cabin') return bulkHarvest();
+  if(b.id === 'flowerbed') return tapFlowerbed(b);
   if(b.id === 'balloon'){ S.stats.balloons++; toast('🎈 공기를 데우니 둥실! 부피가 커졌어요'); beep(880,.1); afterChange(); return; }
   if(b.id === 'snowman'){ toast('⛄ 안녕! 춥지만 즐거운 밤이야'); return; }
   toast(`${it.e} ${it.name}`);
@@ -726,21 +789,10 @@ function treePanel(b){
   }
   modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>긴 밤이 끝나고 새해가 밝았어요. 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
 }
-function tapGreenhouse(b){
-  if(!b.crop){
-    if(S.res.seed < 1) return toast('🌱 씨앗이 없어요. 상점에서 살 수 있어요', 'warn');
-    S.res.seed--; b.crop = {prog:0}; beep(600,.05); toast(`🌱 씨앗을 심었어요 ${S.night?'(낮에는 2배 빨리 자라요)':''}`); afterChange(); return;
-  }
-  if(b.crop.prog >= 100){ harvest(b); afterChange(); return; }
-  if(S.res.compost > 0){
-    const m = modal(`<h2>🌱 자라는 중 (${Math.floor(b.crop.prog)}%)</h2><p style="margin-bottom:12px">🟤 거름 1개를 주면 바로 다 자라요. (거름: ${S.res.compost}개)</p><button class="mbtn" id="fz">🟤 거름 주기</button>`);
-    m.querySelector('#fz').onclick = () => { S.res.compost--; b.crop.prog = 100; S.stats.fert++; m.close(); toast('🟤 거름의 힘! 채소가 쑥 자랐어요'); afterChange(); };
-  } else toast(`🌱 자라는 중이에요 (${Math.floor(b.crop.prog)}%)`);
-}
-function harvest(b){ b.crop = null; S.res.veg++; S.stats.harvest++; sndCoin(); toast('🥬 겨울 채소 +1'); }
+function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res.veg += cp.veg; S.stats.harvest++; sndCoin(); toast(`🥬 ${cp.name} 수확! 겨울 채소 +${cp.veg}`); }
 function bulkHarvest(){
   let v = 0, c = 0;
-  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ b.crop = null; S.res.veg++; S.stats.harvest++; v++; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
+  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const n = cropOf(b.crop.type).veg; b.crop = null; S.res.veg += n; S.stats.harvest++; v += n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
   S.res.pinecone += c; S.stats.cones += c;
   if(v + c === 0) return toast('🛖 지금은 거둘 것이 없어요');
   S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! 🥬${v} 🌰${c}`); afterChange();
@@ -1181,12 +1233,11 @@ function openBuild(tab='craft'){
 function openShop(){
   const sellable = Object.keys(RES).filter(k => RES[k].sell > 0);
   const m = modal(`<h2>🪙 상점</h2>
-    ${reached('q_green')?`<div class="row" style="margin-bottom:14px;background:#fff8e8;border:2px solid #d8c398;border-radius:12px;padding:10px"><b>🌱 씨앗</b> 1개 10G · 가진 씨앗 ${S.res.seed}개<span class="spacer"></span><button class="mbtn" id="s1">1개 사기</button><button class="mbtn" id="s10">10개 사기</button></div>`:`<p style="margin-bottom:12px;font-size:13px">🔒 씨앗은 퀘스트 ${qAt('q_green')}에서 열려요.</p>`}
+    ${reached('q_green')?`<p style="font-weight:800;margin-bottom:8px">🌱 씨앗 사기</p><div class="cards seeds" style="margin-bottom:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${CROPS.map(cp => { const lock = !cropUnlocked(cp), r = RES[cp.seed]; return `<div class="card ${lock?'lock':''}" style="padding:8px"><div class="nm">${r.n} <small style="font-weight:600">${r.buy}G</small></div><div class="ds" style="font-size:11.5px">${lock?`퀘스트 ${qAt(cp.unlockQ)}에서 열려요`:`가진 것 ${S.res[cp.seed]}개`}</div><div class="row"><button class="mbtn sub" data-b="${cp.seed}" data-n="1" ${lock?'disabled':''}>1개</button><button class="mbtn sub" data-b="${cp.seed}" data-n="10" ${lock?'disabled':''}>10개</button></div></div>`; }).join('')}</div>`:`<p style="margin-bottom:12px;font-size:13px">🔒 씨앗은 퀘스트 ${qAt('q_green')}에서 열려요.</p>`}
     <p style="font-weight:800;margin-bottom:8px">남는 자원 팔기</p>
     <div class="inv">${sellable.map(k => `<div class="it">${RES[k].e} ${RES[k].n}<b>${S.res[k]}</b></div>`).join('')}</div>
     <div class="cards" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${sellable.map(k => `<div class="card" style="padding:8px"><div class="nm">${RES[k].e} ${RES[k].n} <small style="font-weight:600">${RES[k].sell}G</small></div><div class="row"><button class="mbtn sub" data-s="${k}" data-n="1" ${S.res[k]<1?'disabled':''}>1개</button><button class="mbtn sub" data-s="${k}" data-n="10" ${S.res[k]<10?'disabled':''}>10개</button></div></div>`).join('')}</div>`, 'wide');
-  const buy = n => { if(S.gold < 10*n) return toast('골드가 부족해요', 'warn'); S.gold -= 10*n; S.res.seed += n; S.stats.sells++; sndCoin(); m.close(); afterChange(); openShop(); };
-  if(m.querySelector('#s1')){ m.querySelector('#s1').onclick = () => buy(1); m.querySelector('#s10').onclick = () => buy(10); }
+  m.querySelectorAll('[data-b]').forEach(el => el.onclick = () => { const k = el.dataset.b, n = +el.dataset.n, cost = RES[k].buy*n; if(S.gold < cost) return toast('골드가 부족해요', 'warn'); S.gold -= cost; S.res[k] += n; S.stats.sells++; sndCoin(); m.close(); afterChange(); openShop(); });
   m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, n = +b.dataset.n; if(S.res[k] < n) return; S.res[k] -= n; S.gold += RES[k].sell*n; S.stats.sells++; sndCoin(); m.close(); afterChange(); openShop(); });
 }
 function openBag(){
@@ -1327,7 +1378,8 @@ function applyDemo(){
   add('compost',19,6); add('collector',22,6); add('cloudlab',19,9); add('windmill',22,9); add('musicbox',25,7);
   // 왼쪽(농사): 온실 6칸·꽃밭·오두막
   for(let i=0;i<3;i++) for(let j=0;j<2;j++) add('greenhouse',3+i*2,18+j*2);
-  S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k%3 ? 100 : 55});
+  S.buildings.filter(b => b.id==='greenhouse').forEach((b,k) => b.crop = {prog: k===5 ? 55 : 100, type:['spinach','cabbage','carrot','radish','berry','cabbage'][k]});
+  S.buildings.filter(b => b.id==='flowerbed').forEach((b,k) => b.flower = ['camellia','narcissus','pansy'][k%3]);
   add('flowerbed',4,22); add('flowerbed',6,22); add('cabin',9,19); add('snowman',10,23); add('sled',5,24);
   // 아래쪽(사치품 정원)
   add('lux_dtree',19,19); add('lux_dragon',22,19); add('lux_moai',19,23); add('lux_doc',21,23); add('lux_sled',23,23);
@@ -1445,7 +1497,7 @@ function tick(){
       if(t >= b.t){ let n = it.recipe.n; if(b.id === 'compost' && S.eco.good) n *= 2; b.done += n; b.q--; b.t = t + it.recipe.time*1000; mapDirty = true; }
       else if(tickN % 1 === 0) mapDirty = true;
     }
-    if(b.id === 'greenhouse' && b.crop && b.crop.prog < 100){ b.crop.prog = Math.min(100, b.crop.prog + (S.night ? 2.5 : 5)); if(b.crop.prog >= 100) mapDirty = true; }
+    if(b.id === 'greenhouse' && b.crop && b.crop.prog < 100){ const cp = cropOf(b.crop.type); b.crop.prog = Math.min(100, b.crop.prog + 2.5*cp.speed*(S.night ? 1 : (cp.day||2))); if(b.crop.prog >= 100) mapDirty = true; }
     if(b.id === 'evergreen' && b.cones < 5 && t >= (b.conesAt||0)){ b.cones++; b.conesAt = t + rnd(25e3, 45e3); mapDirty = true; }
   });
   // 날씨

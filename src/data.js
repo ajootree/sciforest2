@@ -10,10 +10,31 @@ const RES = {
   leaf:{n:'낙엽',e:'🍂',sell:3},       compost:{n:'거름',e:'🟤',sell:15},
   air:{n:'공기',e:'🫧',sell:3},        oxygen:{n:'산소',e:'💨',sell:15},
   vapor:{n:'수증기',e:'🌫️',sell:3},    cloud:{n:'구름',e:'☁️',sell:20},
-  seed:{n:'씨앗',e:'🌱',sell:0,buy:10}, veg:{n:'겨울 채소',e:'🥬',sell:20},
+  seed:{n:'배추 씨앗',e:'🌱',sell:0,buy:10}, veg:{n:'겨울 채소',e:'🥬',sell:20},
+  seed_spinach:{n:'시금치 씨앗',e:'🌱',sell:0,buy:6}, seed_carrot:{n:'당근 씨앗',e:'🌱',sell:0,buy:12},
+  seed_radish:{n:'무 씨앗',e:'🌱',sell:0,buy:25}, seed_berry:{n:'딸기 모종',e:'🌱',sell:0,buy:40},
   pinecone:{n:'솔방울',e:'🌰',sell:5}
 };
 const RAW = ['starlight','leaf','air','vapor'];
+
+// ---------- 온실 작물 · 화단 꽃 ----------
+// speed: 자라는 빠르기(배추=1), veg: 수확하면 얻는 겨울 채소 수, day: 낮 배수(기본 2)
+const CROPS = [
+  {id:'spinach', name:'시금치', seed:'seed_spinach', speed:1.6, veg:1, desc:'빨리 자라요. 추위에 강한 채소'},
+  {id:'cabbage', name:'배추',   seed:'seed',         speed:1,   veg:1, desc:'겨울 김장의 주인공'},
+  {id:'carrot',  name:'당근',   seed:'seed_carrot',  speed:.9,  veg:1, day:3, desc:'햇빛을 좋아해서 낮에 3배 빨리 자라요'},
+  {id:'radish',  name:'무',     seed:'seed_radish',  speed:.55, veg:2, desc:'오래 걸리지만 한 번에 2개'},
+  {id:'berry',   name:'딸기',   seed:'seed_berry',   speed:.45, veg:3, unlockQ:'q_cabin', desc:'가장 오래 걸리지만 한 번에 3개'}
+];
+const FLOWERS = [
+  {id:'camellia', name:'동백',     petal:'#d6334a', core:'#f7d046', leaf:'#2f6b3f'},
+  {id:'narcissus',name:'수선화',   petal:'#f9e04b', core:'#f59e0b', leaf:'#5a8f4e'},
+  {id:'pansy',    name:'팬지',     petal:'#8b5cf6', core:'#facc15', leaf:'#4f7a4a'},
+  {id:'cyclamen', name:'시클라멘', petal:'#f472b6', core:'#fbcfe8', leaf:'#3f6b47'},
+  {id:'kale',     name:'꽃양배추', petal:'#f3e8ff', core:'#a855f7', leaf:'#6b8f7a', rosette:true},
+  {id:'poinsettia',name:'포인세티아',petal:'#e11d48', core:'#facc15', leaf:'#2f6b3f', star:true},
+  {id:'mix',      name:'섞어 심기'}
+];
 
 // ---------- 탐험 구역 ----------
 const ZONES = {

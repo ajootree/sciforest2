@@ -118,3 +118,12 @@ body.th-frost{
 .th-frost #story .page{color:#6a7b9c}
 .th-frost #story .sbtn{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border:1.5px solid #3b82d6;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 0 #2f6db8}
 .th-frost #story .skip{background:linear-gradient(180deg,#fff,#e8f1fc);color:#2f5f9e;border-color:#a9c4e6;box-shadow:inset 0 1px 0 #fff,0 4px 0 #a9c4e6}
+
+/* 작물·꽃 고르기 */
+.card.crop .ic svg{display:block;margin:0 auto}
+.card.crop .cs{font-size:11.5px}
+.card.crop .row{display:flex;gap:6px;margin-top:8px}.card.crop .row .mbtn{flex:1;padding:9px 6px;font-size:13px}
+.flw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:linear-gradient(180deg,#fff,#eef4fc);border:2px solid #d6e4f5;font-weight:800;font-size:13px;color:#22324f}
+.fl.on{border-color:#4f9ee8;box-shadow:0 0 0 3px rgba(79,158,232,.25)}
+.fl svg{display:block}
