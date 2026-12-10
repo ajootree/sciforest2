@@ -135,3 +135,4 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .chip .ce img.emo{height:40px}
 .reel .rs img.emo{height:58px}
 .tg img.emo{height:18px}
+#shoot .core img.emo{height:44px;transform:scaleX(-1)}

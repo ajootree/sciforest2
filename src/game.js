@@ -828,7 +828,7 @@ function spinOrgel(m){
   });
 }
 function finishOrgel(m, res){
-  S.night = res.time.k === 'night'; S.weather = res.weather.k; S.stats.weatherSeen[S.weather] = 1;
+  setPhase(res.time.k === 'night'); S.weather = res.weather.k; S.stats.weatherSeen[S.weather] = 1;
   let dur = 120e3; if(res.bonus.k === 'ext') dur += 30e3; S.weatherAt = now() + dur;
   let msg = `${res.time.e} ${res.time.n} · ${WEATHER[S.weather].e} ${WEATHER[S.weather].n}`, big = '';
   if(res.bonus.k === 'star'){ nextShootAt = 0; msg += ' · 🌠 별똥별이 곧 떨어져요!'; }
@@ -878,7 +878,7 @@ function explain(q, next){
 }
 
 // ---------- 별똥별 / 새 쪽지 ----------
-let shoot = null, nextShootAt = now() + rnd(25e3, 40e3);
+let shoot = null, nextShootAt = now() + rnd(50e3, 80e3);
 function spawnShoot(){
   const el = $('#shoot'), night = S.night;
   el.querySelector('.core').textContent = night ? '🌠' : '🐦';
@@ -917,11 +917,9 @@ function catchShoot(){
 function renderSky(){
   const sky = $('#sky'); const W = innerWidth, H = innerHeight; sky.setAttribute('viewBox', `0 0 ${W} ${H}`); sky.innerHTML = '';
   const stage = skyStage(), scr = $('#scr-forest');
-  const sunrise = stage === 3 && !S.night;
-  scr.classList.toggle('day', !S.night && stage < 3);
-  scr.classList.toggle('dawn', S.night && stage === 2);
-  scr.classList.toggle('sunrise', sunrise);
+  const newYear = stage === 3;
   const defs = sv('defs', {}, sky);
+  const gD = sv('g', {id:'sky-day'}, sky), gN = sv('g', {id:'sky-night'}, sky);
   const rg = (id, stops) => { const g = sv('radialGradient', {id}, defs); stops.forEach(([o,c,a]) => sv('stop', {offset:o, 'stop-color':c, 'stop-opacity':a}, g)); };
   rg('sk-glow', [['0%','#fff',.9],['35%','#dbeafe',.35],['100%','#dbeafe',0]]);
   rg('sk-gold', [['0%','#fff7d6',1],['40%','#fde68a',.45],['100%','#fde68a',0]]);
@@ -931,7 +929,7 @@ function renderSky(){
   rg('sk-cloud', [['0%','#fff',.95],['70%','#f1f6ff',.85],['100%','#e6efff',0]]);
   // 반짝이는 별(네 갈래 빛) 하나 그리기
   const spark = (x, y, size, col='#fff', glow='url(#sk-glow)', tw=true, delay=0) => {
-    const o = sv('g', {transform:`translate(${x} ${y})`}, sky);
+    const o = sv('g', {transform:`translate(${x} ${y})`}, gN);
     const g = sv('g', {class: tw ? 'twk' : '', style:`animation-delay:${delay}s`}, o);
     sv('circle', {r:size*2.6, fill:glow}, g);
     const l = size*2.2, t = size*.32;
@@ -939,44 +937,78 @@ function renderSky(){
     sv('circle', {r:size*.45, fill:'#fff'}, g);
     return g;
   };
-  if(!S.night && stage < 3){ // 낮: 해와 흰 구름
-    sv('circle', {cx:W*.88, cy:H*.13, r:90, fill:'url(#sk-sun)', opacity:.8}, sky);
-    sv('circle', {cx:W*.88, cy:H*.13, r:30, fill:'#fff6da'}, sky);
-    [[.28,.16,1],[.58,.10,.8],[.78,.24,.7]].forEach(([x,y,k]) => { const g = sv('g', {transform:`translate(${W*x} ${H*y}) scale(${k})`, opacity:.9}, sky);
+  if(!newYear){ // 낮: 해와 흰 구름
+    sv('circle', {cx:W*.88, cy:H*.13, r:90, fill:'url(#sk-sun)', opacity:.8}, gD);
+    sv('circle', {cx:W*.88, cy:H*.13, r:30, fill:'#fff6da'}, gD);
+    [[.28,.16,1],[.58,.10,.8],[.78,.24,.7]].forEach(([x,y,k]) => { const g = sv('g', {transform:`translate(${W*x} ${H*y}) scale(${k})`, opacity:.9}, gD);
       [[-46,8,40,20],[0,0,56,30],[44,8,40,20],[-14,-14,34,24],[20,-12,30,20]].forEach(([cx,cy,rx,ry]) => sv('ellipse', {cx, cy, rx, ry, fill:'url(#sk-cloud)'}, g)); });
-    return;
+  } else { // 새해 첫 해: 지평선에 큰 해
+    sv('circle', {cx:W*.5+48, cy:H*.98, r:230, fill:'url(#sk-sun)', opacity:.9}, gD);
+    sv('circle', {cx:W*.5+48, cy:H*.98, r:100, fill:'#ffe3a1'}, gD);
   }
   let seed = 11; const r = () => (seed = (seed*9301+49297)%233280)/233280;
   // 은하수: 아주 옅은 대각선 띠
-  if(!sunrise) for(let i=0;i<9;i++){ const t = i/8; sv('ellipse', {cx:W*(.05+.9*t), cy:H*(.55-.45*t), rx:W*.16, ry:H*.09, fill:'url(#sk-band)', transform:`rotate(-28 ${W*(.05+.9*t)} ${H*(.55-.45*t)})`}, sky); }
+  for(let i=0;i<9;i++){ const t = i/8; sv('ellipse', {cx:W*(.05+.9*t), cy:H*(.55-.45*t), rx:W*.16, ry:H*.09, fill:'url(#sk-band)', transform:`rotate(-28 ${W*(.05+.9*t)} ${H*(.55-.45*t)})`}, gN); }
   // 작은 별: 차가운 흰빛·하늘빛
-  const nStars = sunrise ? 40 : [130, 200, 120, 200][stage];
+  const nStars = [130, 200, 120, 200][stage];
   const tints = ['#ffffff','#ffffff','#e0ecff','#dbe7ff','#fff8e1'];
   for(let i=0;i<nStars;i++){ const x = r()*W, y = r()*H*.8, rr = r()*1.1+.35, c = tints[Math.floor(r()*tints.length)];
-    sv('circle', {cx:x, cy:y, r:rr, fill:c, opacity:.35+r()*.55, class: i%5===0 ? 'twk' : '', style:`animation-delay:${(r()*3).toFixed(2)}s`}, sky); }
+    sv('circle', {cx:x, cy:y, r:rr, fill:c, opacity:.35+r()*.55, class: i%5===0 ? 'twk' : '', style:`animation-delay:${(r()*3).toFixed(2)}s`}, gN); }
   // 밝은 별: 네 갈래로 반짝
-  const nBright = sunrise ? 3 : [9, 16, 8, 16][stage];
+  const nBright = [9, 16, 8, 16][stage];
   for(let i=0;i<nBright;i++) spark(r()*W, 40 + r()*H*.55, 1.6 + r()*1.8, r() < .25 ? '#fff4c2' : '#fff', 'url(#sk-glow)', true, +(r()*3).toFixed(2));
-  if(!sunrise){
+  {
     // 북두칠성과 북극성
     const ox = 140, oy = 150, dip = [[0,30],[40,22],[76,34],[104,56],[150,50],[170,88],[122,96]].map(([x,y])=>[ox+x, oy+y]);
     const known = S.res.constel > 0 || S.stats.crafts.constel > 0;
     const lineCol = known ? 'rgba(199,210,254,.75)' : 'rgba(199,210,254,.22)';
-    const ln = (a,b) => sv('line', {x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:lineCol,'stroke-width':1.3,'stroke-dasharray':'3 4','stroke-linecap':'round'}, sky);
+    const ln = (a,b) => sv('line', {x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:lineCol,'stroke-width':1.3,'stroke-dasharray':'3 4','stroke-linecap':'round'}, gN);
     for(let i=0;i<6;i++) ln(dip[i], dip[i+1]); ln(dip[6], dip[3]);
     dip.forEach((p,k) => spark(p[0], p[1], 1.7, '#fff', 'url(#sk-glow)', true, k*.4));
     spark(ox+30, oy-60, 2.6, '#fff1b8', 'url(#sk-gold)', true, .3);
-    svgText(sky, ox+68, oy-58, 11, '북극성', {fill:'#fde68a','font-weight':700});
-    if(auroraOn()){ [['#34d399',.28,0],['#a78bfa',.22,40],['#22d3ee',.2,80]].forEach(([c,o,dy]) => sv('path', {d:`M0 ${180+dy} C ${W*.25} ${90+dy}, ${W*.5} ${260+dy}, ${W*.75} ${140+dy} S ${W} ${200+dy}, ${W} ${200+dy}`, stroke:c, 'stroke-width':46, fill:'none', opacity:o, style:'filter:blur(10px)'}, sky)); }
+    svgText(gN, ox+68, oy-58, 11, '북극성', {fill:'#fde68a','font-weight':700});
+    if(auroraOn()){ [['#34d399',.28,0],['#a78bfa',.22,40],['#22d3ee',.2,80]].forEach(([c,o,dy]) => sv('path', {d:`M0 ${180+dy} C ${W*.25} ${90+dy}, ${W*.5} ${260+dy}, ${W*.75} ${140+dy} S ${W} ${200+dy}, ${W} ${200+dy}`, stroke:c, 'stroke-width':46, fill:'none', opacity:o, style:'filter:blur(10px)'}, gN)); }
     // 초승달: 빛무리 + 마스크로 깎은 달
     const mx = W-120, my = 130;
-    sv('circle', {cx:mx, cy:my, r:80, fill:'url(#sk-moon)'}, sky);
+    sv('circle', {cx:mx, cy:my, r:80, fill:'url(#sk-moon)'}, gN);
     const m = sv('mask', {id:'sk-mask'}, defs); sv('rect', {x:0, y:0, width:W, height:H, fill:'#fff'}, m); sv('circle', {cx:mx+13, cy:my-9, r:24, fill:'#000'}, m);
-    sv('circle', {cx:mx, cy:my, r:26, fill:'#fff8e1', mask:'url(#sk-mask)'}, sky);
-  } else {
-    sv('circle', {cx:W*.5+48, cy:H*.98, r:230, fill:'url(#sk-sun)', opacity:.9}, sky);
-    sv('circle', {cx:W*.5+48, cy:H*.98, r:100, fill:'#ffe3a1'}, sky);
+    sv('circle', {cx:mx, cy:my, r:26, fill:'#fff8e1', mask:'url(#sk-mask)'}, gN);
   }
+  applyDaylight();
+}
+
+// ---------- 낮과 밤이 저절로 바뀌어요 ----------
+// 한 바퀴 5분: 밤 170초 → 새벽 25초 → 낮 80초 → 저녁 25초
+const CYC = {night:170, dawn:25, day:80, dusk:25}; const CYC_LEN = CYC.night + CYC.dawn + CYC.day + CYC.dusk;
+function cyclePos(){ return (((now() - (S.cycT0||0)) / 1000) % CYC_LEN + CYC_LEN) % CYC_LEN; }
+function daylight(){
+  const p = cyclePos(), a = CYC.night, b = a + CYC.dawn, c = b + CYC.day;
+  const ease = t => t*t*(3-2*t);
+  if(p < a) return 0; if(p < b) return ease((p-a)/CYC.dawn); if(p < c) return 1; return 1 - ease((p-c)/CYC.dusk);
+}
+function setPhase(night){ S.cycT0 = now() - (night ? 0 : (CYC.night + CYC.dawn)*1000); S.night = night; }
+const hex2 = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mixc = (a, b, t) => { const A = hex2(a), B = hex2(b); return '#' + A.map((v,i) => Math.round(v + (B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
+const PAL = {night:['#0b1030','#18204a','#2c2a58','#3b3160'], dawnNight:['#141a42','#3a3570','#9a5a7a','#f0a36b'],
+  dusk:['#2a2f6b','#6a5a9a','#e39a8f','#ffcf9a'], day:['#7fb4e6','#a9cdef','#cfe2f5','#e6f0fa'], newYear:['#3d5ea8','#8aa6d8','#f6c38b','#ffd79a']};
+function applyDaylight(){
+  const dl = daylight(), stage = skyStage(), scr = $('#scr-forest');
+  const nightP = stage === 2 ? PAL.dawnNight : PAL.night, dayP = stage === 3 ? PAL.newYear : PAL.day;
+  const col = dl < .5 ? nightP.map((c,i) => mixc(c, PAL.dusk[i], dl*2)) : PAL.dusk.map((c,i) => mixc(c, dayP[i], dl*2-1));
+  scr.style.background = `linear-gradient(180deg,${col[0]} 0%,${col[1]} 45%,${col[2]} 80%,${col[3]} 100%)`;
+  const gN = $('#sky-night'), gD = $('#sky-day');
+  if(gN) gN.setAttribute('opacity', Math.max(0, 1 - dl*1.6).toFixed(3));
+  if(gD) gD.setAttribute('opacity', Math.max(0, dl*1.4 - .4).toFixed(3));
+  const tint = $('#nighttint'); if(tint) tint.style.opacity = ((1 - dl) * .55).toFixed(3);
+}
+function cycleTick(){
+  const night = daylight() < .5;
+  if(night !== S.night){
+    S.night = night; hideShoot();
+    if(screen === 'forest') toast(night ? '🌙 밤이 되었어요. 망원경탑이 일하고 별똥별이 떨어져요' : '☀️ 해가 떴어요. 온실 채소가 2배 빨리 자라요');
+    afterChange(false);
+  }
+  if(screen === 'forest') applyDaylight();
 }
 
 // ---------- 상단 바·레일 ----------
@@ -1504,7 +1536,7 @@ function tick(){
   if(t >= S.weatherAt){ const keys = Object.keys(WEATHER); S.weather = pick(keys); S.weatherAt = t + 120e3; S.stats.weatherSeen[S.weather] = 1; if(screen==='forest') renderSky(); if(S.introSeen) toast(`${WEATHER[S.weather].e} 날씨가 바뀌었어요: ${WEATHER[S.weather].n}${S.weather!=='calm'?' · '+WEATHER[S.weather].tip:''}`); checkAchs(); }
   // 별똥별
   if(S.shower && t < S.shower && screen === 'forest' && S.night && !shoot && !anyModal()){ spawnShoot(); shoot.dur = 3800; shoot.shower = true; }
-  if(screen === 'forest' && !anyModal() && !placing && !editMode && S.introSeen && reached('q_star') && !shoot && t >= nextShootAt){ spawnShoot(); nextShootAt = t + rnd(30e3, 55e3); }
+  if(screen === 'forest' && !anyModal() && !placing && !editMode && S.introSeen && reached('q_star') && !shoot && t >= nextShootAt){ spawnShoot(); nextShootAt = t + rnd(75e3, 130e3); }
   // 생태 숲 (머무는 동안만 진행)
   if(screen === 'eco' && tickN % 2 === 0){ ecoTick(); renderEco(); checkQuest(); checkAchs(); renderTop(); }
   if(ecoEventT > 0 && --ecoEventT === 0) $('#eco-event').classList.add('hidden');
@@ -1573,8 +1605,8 @@ function init(){
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
-  $('#tg-night').onclick = () => { S.night = true; hideShoot(); afterChange(); };
-  $('#tg-day').onclick = () => { S.night = false; hideShoot(); afterChange(); toast('☀️ 낮에는 온실 채소가 2배 빨리 자라요. 망원경탑은 쉬어요'); };
+  $('#tg-night').onclick = () => { setPhase(true); hideShoot(); afterChange(); };
+  $('#tg-day').onclick = () => { setPhase(false); hideShoot(); afterChange(); toast('☀️ 낮에는 온실 채소가 2배 빨리 자라요. 망원경탑은 쉬어요'); };
   $('#btn-zoom').onclick = () => { S.zoom = S.zoom > 1 ? 1 : 1.6; S.panX = S.panY = 0; renderMap(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
@@ -1588,7 +1620,8 @@ function init(){
   go('forest');
   if(DEMO) banner('🧪 체험용 숲 · 모든 단계를 끝낸 상태예요 (학생 기록과 따로 저장)');
   else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
-  setInterval(tick, 1000);
+  if(!S.cycT0) setPhase(S.night !== false);
+  setInterval(tick, 1000); setInterval(cycleTick, 1000);
   requestAnimationFrame(animShoot);
   // 개발용: 주소 끝에 #dev 를 붙이면 자원이 넉넉해져요
   if(location.hash === '#dev'){ S.gold += 50000; Object.keys(RES).forEach(k => S.res[k] += 300); render(); }

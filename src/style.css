@@ -206,3 +206,5 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 /* 밤하늘 반짝임 */
 #sky .twk{transform-box:fill-box;transform-origin:center;animation:twk2 3.2s ease-in-out infinite}
 @keyframes twk2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
+#mapwrap{position:absolute}
+#nighttint{position:absolute;inset:0;pointer-events:none;background:#6f7fc4;mix-blend-mode:multiply;opacity:0;transition:opacity 1s linear}
