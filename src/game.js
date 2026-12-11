@@ -970,6 +970,14 @@ let session = null;
 const TEST_EASY = true;
 function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp}; }
 const bags = {};
+// 돌발 퀴즈는 OX (시즌 1 잡초 퀴즈처럼). 문제은행 OX가 없으면 객관식으로
+const oxBags = {};
+function nextOX(zone){
+  const pool = typeof OX_QUIZ !== 'undefined' && OX_QUIZ[zone]; if(!pool || !pool.length) return nextQ(zone);
+  if(!oxBags[zone] || !oxBags[zone].length) oxBags[zone] = pool.slice().sort(() => Math.random()-.5);
+  const x = oxBags[zone].pop(), a = TEST_EASY ? 0 : (x.a ? 0 : 1);
+  return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp};
+}
 function nextQ(zone){ if(!bags[zone] || !bags[zone].length) bags[zone] = QUIZZES[zone].slice().sort(()=>Math.random()-.5); return shuffledQ(bags[zone].pop()); }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0}; askZone(); }
@@ -1027,9 +1035,9 @@ function animShoot(){
 }
 function catchShoot(){
   if(!shoot) return; const wasNight = shoot.night, inShower = shoot.shower; hideShoot();
-  const zone = 1 + Math.floor(Math.random()*4), q = nextQ(zone);
-  const m = modal(`<div class="q-meta" style="--zbg:${wasNight?'linear-gradient(120deg,#1e1b4b,#4c1d95 60%,#a855f7)':'linear-gradient(120deg,#0ea5e9,#38bdf8 60%,#7dd3fc)'}"><span>${wasNight?'🌠 별똥별 돌발 퀴즈':'🐦✉️ 새가 물어 온 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`, 'quiz');
+  const zone = 1 + Math.floor(Math.random()*4), q = nextOX(zone);
+  const m = modal(`<div class="q-meta" style="--zbg:${wasNight?'linear-gradient(120deg,#1e1b4b,#4c1d95 60%,#a855f7)':'linear-gradient(120deg,#0ea5e9,#38bdf8 60%,#7dd3fc)'}"><span>${wasNight?'🌠 별똥별 OX 퀴즈':'🐦✉️ 새가 물어 온 OX 쪽지'} · ${ZONES[zone].unit}</span><span>🔥 연속 ${S.stats.starStreak}</span></div>
+    <div class="q-text">${q.q}</div><div class="q-opts ox">${q.ox ? `<button class="q-opt oxo" data-i="0"><b>O</b><small>맞아요</small></button><button class="q-opt oxx" data-i="1"><b>X</b><small>아니에요</small></button>` : q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`, 'quiz');
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });

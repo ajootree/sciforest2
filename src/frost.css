@@ -201,3 +201,10 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .waitq{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 2px;padding:11px 14px;border-radius:14px;font-size:16px;font-weight:900;color:#5b3a00;background:linear-gradient(180deg,#fff3c4,#ffe08a);border:2px solid #f2b84b;box-shadow:0 3px 0 #e0a43a;cursor:pointer}
 .waitq small{font-size:13px;font-weight:800;color:#8a5a00;background:rgba(255,255,255,.6);border-radius:999px;padding:2px 9px}
 .waitq:active{transform:translateY(2px);box-shadow:0 1px 0 #e0a43a}
+/* OX 돌발 퀴즈 */
+.q-opts.ox{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q-opts.ox .q-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:120px;padding:10px}
+.q-opts.ox .q-opt b{font-size:64px;line-height:1;font-weight:900}
+.q-opts.ox .q-opt small{font-size:15px;font-weight:800;opacity:.8}
+.q-opts.ox .oxo b{color:#2563eb}
+.q-opts.ox .oxx b{color:#dc2626}
