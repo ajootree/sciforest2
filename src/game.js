@@ -340,6 +340,14 @@ function renderMap(){
       [[0,0],[-TW/2,-TH/2],[TW/2,-TH/2],[-TW/2,TH/2],[TW/2,TH/2]].forEach(([dx,dy]) => sv('image', {href:ART_DATA[key], x:dx, y:dy, width:TW, height:TH, preserveAspectRatio:'none'}, pt)); tilePat[key] = `url(#${id})`; };
     mk('pt-snow','tile_snow'); mk('pt-snow2','tile_snow2'); mk('pt-psnow','path_snow'); mk('pt-pice','path_ice'); mk('pt-pdeck','path_deck');
   }
+  // 이음매 없는 정사각형 바닥 무늬(tex_*): 위에서 본 그림을 45도로 눕혀 TEX_CELLS칸마다 한 번 반복해요.
+  // 칸마다 따로 붙이지 않고 땅 전체에 이어 깔기 때문에 격자 줄이 생기지 않아요.
+  if(typeof ART_DATA !== 'undefined' && ART_DATA.tex_snow){
+    const defs = sv('defs', {}, svg), R = TEX_CELLS;
+    const mk = (id, key, as) => { if(!ART_DATA[key]) return; const pt = sv('pattern', {id, patternUnits:'userSpaceOnUse', x:0, y:0, width:R, height:R, patternTransform:`matrix(${TW/2} ${TH/2} ${-TW/2} ${TH/2} ${OX} ${OY})`}, defs);
+      sv('image', {href:ART_DATA[key], x:0, y:0, width:R, height:R, preserveAspectRatio:'none'}, pt); tilePat[as] = `url(#${id})`; };
+    mk('tx-snow','tex_snow','tile_snow'); mk('tx-psnow','tex_path_snow','path_snow'); mk('tx-pice','tex_ice','path_ice'); mk('tx-pdeck','tex_deck','path_deck');
+  }
   const TILE_OF = {p_snow:'path_snow', p_ice:'path_ice', p_deck:'path_deck'};
   const day = !S.night;
   for(let i=lo;i<lo+ls;i++) for(let j=lo;j<lo+ls;j++){
@@ -623,6 +631,7 @@ function cellAt(e){ const p = svgPoint(e); const a = (p.x - OX)/(TW/2), bb = (p.
 // 입력
 let drag = null, dragB = null;
 let BED = {}, FXL = null;
+const TEX_CELLS = 4;    // 바닥 무늬 한 장이 덮는 칸 수(가로·세로)
 const USE_TILES = false; // 바닥 타일 그림: 칸마다 테두리가 보여 지도가 복잡해져서 끔 (true로 켤 수 있어요)
 function setupMapInput(){
   const svg = $('#map');
