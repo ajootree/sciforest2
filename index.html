@@ -535,6 +535,18 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
   #topbar{gap:7px} #who{gap:6px;padding:0 9px} #who .nm{max-width:96px} #who .nm small{display:none} .st{min-width:46px}
   #skybox{gap:5px;padding:0 7px} #skybox .dots{display:none}
 }
+/* 퀘스트 완료 표시 */
+.th-frost #quest.ready{background:linear-gradient(180deg,#fff7d6,#ffe9a8);border-color:#f2b84b;box-shadow:0 0 0 2px rgba(242,184,75,.55),0 0 18px rgba(253,200,90,.7);animation:qglow 1.4s ease-in-out infinite}
+.th-frost #quest.ready .g{color:#15803d}
+.th-frost #quest.ready #deliver{background:linear-gradient(180deg,#ffb347,#f08a24);border-color:#d9731a;color:#fff;font-size:14px;padding:4px 12px;animation:qpop 1s ease-in-out infinite}
+@keyframes qglow{50%{box-shadow:0 0 0 3px rgba(242,184,75,.8),0 0 26px rgba(253,200,90,.95)}}
+@keyframes qpop{50%{transform:scale(1.08)}}
+.nq{text-align:center}
+.nq .nq-tag{display:inline-block;background:#e0ecff;color:#2f5f9e;font-weight:900;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.nq h2{font-size:22px;margin-bottom:8px}
+.nq p{font-size:15.5px;line-height:1.7;word-break:keep-all;color:#22304f}
+.nq .nq-rw{margin-top:10px;font-weight:900;color:#a16207;font-size:15px}
+.th-frost #quest.ready .qbar{display:none}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -894,7 +906,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -1046,20 +1058,28 @@ const qAt = id => QIDX[id] || 0;            // 그 퀘스트 번호
 const reached = id => S.questStep >= qAt(id); // 그 퀘스트까지 왔는지
 function curQuest(){ return QUESTS[S.questStep] || null; }
 function startQuest(){ const q = curQuest(); S.qbase = {}; if(q && q.base) q.base.forEach(k => S.qbase[k] = k.split('.').reduce((o,kk)=>o&&o[kk], S.stats)||0); }
+// 조건을 채우면 바로 넘어가지 않고 '완료!' 표시 → 보상 받기를 눌러야 다음 퀘스트로
 function checkQuest(){
-  const q = curQuest(); if(!q || q.deliver) return;
+  const q = curQuest(); if(!q || q.deliver || S.qReady) return;
   const [c,m] = q.p();
-  if(c >= m) completeQuest();
+  if(c >= m){ S.qReady = true; sndOK(); toast(`📜 퀘스트 완료! <b>${q.t}</b> · 위의 🎁 보상 받기를 눌러요`, 'gold', 3500); render(); save(); }
 }
 function completeQuest(){
   const q = curQuest(); if(!q) return;
-  give(q.rw); sndFan();
-  toast(`📜 퀘스트 완료! <b>${q.t}</b> ${rewardText(q.rw)}`, 'gold', 3500);
+  give(q.rw); sndFan(); S.qReady = false;
+  toast(`🎁 보상을 받았어요! ${rewardText(q.rw)}`, 'gold', 3000);
   const prev = skyStage();
   S.questStep++; startQuest();
-  const nq = curQuest(); if(nq) setTimeout(()=>toast(`📜 새 퀘스트: <b>${nq.t}</b>`, '', 3000), 900);
-  if(skyStage() !== prev) stageChanged();
+  const changed = skyStage() !== prev;
+  if(changed) stageChanged();
   render(); save();
+  const nq = curQuest(); if(nq) showNextQuest(nq);
+}
+function showNextQuest(nq){ // 이야기·엔딩 화면이 끝난 뒤에 새 퀘스트 창
+  if(document.getElementById('ending') || document.getElementById('story')) return setTimeout(() => showNextQuest(nq), 800);
+  if(curQuest() !== nq) return;
+  const m = modal(`<div class="nq"><div class="nq-tag">📜 새 퀘스트</div><h2>Q${S.questStep}. ${nq.t}</h2><p>${nq.d}</p>${nq.rw && Object.keys(nq.rw).length ? `<div class="nq-rw">보상 ${rewardText(nq.rw)}</div>` : ''}<button class="mbtn" id="nqok" style="width:100%;margin-top:14px">좋아요!</button></div>`, '', () => checkQuest());
+  m.querySelector('#nqok').onclick = () => m.close();
 }
 function deliverQuest(){
   const q = curQuest(); if(!q || !q.deliver) return;
@@ -1141,7 +1161,7 @@ let ecoEventT = 0;
 function showEcoEvent(t){ const e = $('#eco-event'); e.textContent = t; e.classList.remove('hidden'); ecoEventT = 5; }
 
 // ---------- 화면 전환 ----------
-let screen = 'forest', curZone = 1;
+let screen = 'forest', curZone = 1, LMEL = {};
 function go(s){
   screen = s;
   ['forest','explore','zone','eco','chal','arcade'].forEach(n => $('#scr-'+n).classList.toggle('hidden', n !== s));
@@ -2025,13 +2045,17 @@ function renderTop(){
     $('#q-goal').textContent = `${fmt(c)}/${fmt(m)}`;
     $('#q-bar').style.width = (m ? c/m*100 : 0) + '%';
     $('#q-reward').textContent = q.rw && Object.keys(q.rw).length ? '보상 ' + rewardText(q.rw) : '';
-    $('#deliver').classList.toggle('hidden', !q.deliver);
+    const ready = !q.deliver && S.qReady;
+    $('#quest').classList.toggle('ready', ready);
+    $('#deliver').textContent = ready ? '🎁 보상 받기' : '납품!';
+    $('#deliver').classList.toggle('hidden', !q.deliver && !ready);
+    if(ready) $('#q-goal').textContent = '완료!';
     let needs = q.deliver ? Object.entries(q.deliver) : (q.need ? q.need() : []);
     if(needs.length) $('#q-need').innerHTML = '필요 ' + needs.map(([k,v]) => { const have = amt(k); const lab = k==='gold' ? '🪙 골드' : `${RES[k].e} ${RES[k].n}`; return `<span class="n ${have>=v?'ok':''}">${lab} ${fmt(have)}/${fmt(v)}</span>`; }).join('') + `<span style="margin-left:4px;overflow:hidden;text-overflow:ellipsis">${q.d}</span>`;
     else $('#q-need').textContent = q.d;
   } else {
     $('#q-title').textContent = '🌸 자유 플레이'; $('#q-goal').textContent = ''; $('#q-bar').style.width = '100%'; $('#q-reward').textContent = '';
-    $('#deliver').classList.add('hidden'); $('#q-need').textContent = '업적, 동물 도감, 사치품을 모으며 나만의 숲을 꾸며 보세요.';
+    $('#quest').classList.remove('ready'); $('#deliver').classList.add('hidden'); $('#q-need').textContent = '업적, 동물 도감, 사치품을 모으며 나만의 숲을 꾸며 보세요.';
   }
   $('#tg-night').classList.toggle('on', S.night); $('#tg-day').classList.toggle('on', !S.night);
   const s = skyStage();
@@ -2066,8 +2090,9 @@ function renderExplore(){
     // 그림 지도: 배경 한 장 + 장소 그림
     sv('image', {href:ART_DATA.map_bg, x:0, y:0, width:W, height:H, preserveAspectRatio:'xMidYMid slice'}, svg);
     sv('circle', {cx:550, cy:270, r:120, fill:'url(#homeglow)', opacity:.7}, svg);
+    LMEL = {};
     const lm = (key, x, y, size) => { if(!ART_DATA[key]) return; const d = ART_DIM[key] || [1,1], k = size / Math.max(d[0], d[1]);
-      sv('image', {href:ART_DATA[key], x:x - d[0]*k/2, y:y - d[1]*k, width:d[0]*k, height:d[1]*k, class:'lm'}, svg); };
+      LMEL[key] = sv('image', {href:ART_DATA[key], x:x - d[0]*k/2, y:y - d[1]*k, width:d[0]*k, height:d[1]*k, class:'lm', style:'cursor:pointer'}, svg); };
     lm('map_home', 550, 300, 175);
     [[1,175,215],[2,410,140],[3,700,145],[4,955,215]].forEach(([z,x,y]) => lm('map_z'+z, x, y, 150));
     lm('map_eco', 225, 440, 150); lm('map_chal', 550, 462, 140); lm('map_arcade', 870, 440, 140); lm('map_compass', 1040, 488, 80);
@@ -2145,7 +2170,7 @@ function renderExplore(){
   svg.insertBefore(paths, MAPART ? svg.querySelector('.lm') : svg.querySelector('circle[fill="url(#homeglow)"]'));
   // 잠긴 곳 안개
   nodes.filter(n => n.lock).forEach(n => {
-    if(MAPART && ART_DATA.map_fog){ const d = ART_DIM.map_fog, k = 220/d[0]; sv('image', {href:ART_DATA.map_fog, x:n.fx-d[0]*k/2, y:n.fy-d[1]*k/2-10, width:d[0]*k, height:d[1]*k, opacity:.96}, svg); T(n.fx, n.fy, 26, '🔒'); return; }
+    if(MAPART && ART_DATA.map_fog){ const d = ART_DIM.map_fog, k = 220/d[0]; LMEL['fog_'+n.k] = sv('image', {style:'cursor:pointer', href:ART_DATA.map_fog, x:n.fx-d[0]*k/2, y:n.fy-d[1]*k/2-10, width:d[0]*k, height:d[1]*k, opacity:.96}, svg); T(n.fx, n.fy, 26, '🔒'); return; }
     const g = sv('g', {filter:'url(#soft)'}, svg);
     [[0,0,90,55],[-55,10,55,40],[55,8,60,40],[0,-30,60,35]].forEach(([dx,dy,rx,ry]) => sv('ellipse', {cx:n.fx+dx, cy:n.fy+dy, rx, ry, fill:'#eef2ff', opacity:.92}, g));
     T(n.fx, n.fy, 30, '🔒');
@@ -2162,12 +2187,15 @@ function renderExplore(){
     svgText(g, n.x, n.y-19, 15, n.t, {fill: n.k === 'forest' ? '#fff' : '#1f3d6b', 'font-weight':900});
     sv('rect', {x:n.x-subw/2, y:n.y-2, width:subw, height:20, rx:10, fill:n.lock?'rgba(71,85,105,.9)':'rgba(230,240,252,.95)', stroke:n.lock?'none':'#a9c4e6', 'stroke-width':1.2}, g);
     svgRich(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#2f5f9e', 'font-weight':700});
-    g.addEventListener('click', () => {
+    const open = () => {
       if(n.lock) return toast('🔒 ' + n.why, 'warn');
       if(n.k === 'forest') return go('forest');
       if(n.k[0] === 'z'){ curZone = +n.k[1]; return go('zone'); }
       go(n.k);
-    });
+    };
+    g.addEventListener('click', open);
+    // 표지판뿐 아니라 장소 그림(안개 포함)을 눌러도 이동
+    [LMEL[n.k === 'forest' ? 'map_home' : 'map_' + n.k], LMEL['fog_'+n.k]].forEach(el => el && el.addEventListener('click', open));
   });
   T(650, 362, 13, '📍 지금 여기', {fill:'#3a2c20', 'font-weight':800});
 }
@@ -2655,7 +2683,7 @@ function init(){
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
   $('#arc-go').onclick = startArcade;
-  $('#quest').onclick = e => { if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) modal(`<h2>📜 Q${S.questStep}. ${q.t}</h2><p style="line-height:1.7;margin-bottom:10px">${q.d}</p><p><b>보상:</b> ${rewardText(q.rw)||'없음'}</p>`); };
+  $('#quest').onclick = e => { const q0 = curQuest(); if(q0 && !q0.deliver && S.qReady) return completeQuest(); if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) modal(`<h2>📜 Q${S.questStep}. ${q.t}</h2><p style="line-height:1.7;margin-bottom:10px">${q.d}</p><p><b>보상:</b> ${rewardText(q.rw)||'없음'}</p>`); };
   $('#who').onclick = () => { const m = modal(`<h2>🌲 ${S.name}</h2><p style="margin-bottom:14px">모여봐요 과학의숲 2</p><button class="mbtn" id="replay">📖 시작 이야기 다시 보기</button>`); m.querySelector('#replay').onclick = () => { m.close(); playStory(); }; };
   $('#shoot').onpointerdown = e => { e.stopPropagation(); catchShoot(); };
   setupMapInput();

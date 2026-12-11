@@ -176,3 +176,15 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
   #topbar{gap:7px} #who{gap:6px;padding:0 9px} #who .nm{max-width:96px} #who .nm small{display:none} .st{min-width:46px}
   #skybox{gap:5px;padding:0 7px} #skybox .dots{display:none}
 }
+/* 퀘스트 완료 표시 */
+.th-frost #quest.ready{background:linear-gradient(180deg,#fff7d6,#ffe9a8);border-color:#f2b84b;box-shadow:0 0 0 2px rgba(242,184,75,.55),0 0 18px rgba(253,200,90,.7);animation:qglow 1.4s ease-in-out infinite}
+.th-frost #quest.ready .g{color:#15803d}
+.th-frost #quest.ready #deliver{background:linear-gradient(180deg,#ffb347,#f08a24);border-color:#d9731a;color:#fff;font-size:14px;padding:4px 12px;animation:qpop 1s ease-in-out infinite}
+@keyframes qglow{50%{box-shadow:0 0 0 3px rgba(242,184,75,.8),0 0 26px rgba(253,200,90,.95)}}
+@keyframes qpop{50%{transform:scale(1.08)}}
+.nq{text-align:center}
+.nq .nq-tag{display:inline-block;background:#e0ecff;color:#2f5f9e;font-weight:900;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.nq h2{font-size:22px;margin-bottom:8px}
+.nq p{font-size:15.5px;line-height:1.7;word-break:keep-all;color:#22304f}
+.nq .nq-rw{margin-top:10px;font-weight:900;color:#a16207;font-size:15px}
+.th-frost #quest.ready .qbar{display:none}
