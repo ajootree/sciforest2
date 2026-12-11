@@ -188,3 +188,13 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .nq p{font-size:15.5px;line-height:1.7;word-break:keep-all;color:#22304f}
 .nq .nq-rw{margin-top:10px;font-weight:900;color:#a16207;font-size:15px}
 .th-frost #quest.ready .qbar{display:none}
+/* 횟수 고르기 */
+.cnt{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:nowrap}
+.cnt .cb{width:42px;height:42px;border-radius:50%;font-size:24px;font-weight:900;line-height:1;background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border:2px solid #3b82d6;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;flex-shrink:0}
+.cnt .cb:active{transform:scale(.92)}
+.cnt .cv{min-width:64px;text-align:center;font-size:20px;font-weight:900;color:#16223f;background:#fff;border:2px solid #a9c4e6;border-radius:12px;padding:4px 8px;flex-shrink:0}
+.cnt .cv span{font-size:24px;color:#2f6bd0}
+.cnt .cr{-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:10px;border-radius:6px;background:linear-gradient(90deg,#4a96e0 var(--p,0%),#d7e4f5 var(--p,0%));outline:none}
+.cnt .cr::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #3b82d6;box-shadow:0 2px 6px rgba(30,60,120,.3);cursor:pointer}
+.cnt .cm{padding:9px 12px;border-radius:12px;font-weight:900;font-size:14px;background:#eef5fe;color:#2f5f9e;border:2px solid #a9c4e6;flex-shrink:0}
+.cnt.off{opacity:.45}

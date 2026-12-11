@@ -817,9 +817,26 @@ function recipeHTML(inp, outK, outN, outNote){
 }
 function pic(id, e, px){ return ART[id] ? `<img src="${ART[id]}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle">` : e; }
 function panelHead(it, sub){ return `<div class="pnl-head"><span class="pic">${pic(it.id, it.e, 54)}</span><div><h2>${it.name}</h2><p>${sub}</p></div></div>`; }
+// 횟수 고르기: − / + 버튼과 밀기 막대 (꾹 누르면 빨리 바뀌어요)
 function segHTML(maxN){
-  const opts = [1,5,10].filter(n => n <= Math.max(1,maxN));
-  return `<div class="seg">${opts.map((n,i)=>`<button data-n="${n}" class="${i===0?'on':''}" ${maxN<n?'disabled':''}>${n}번</button>`).join('')}<button data-n="${maxN}" ${maxN<1?'disabled':''}>최대 ${maxN}번</button></div>`;
+  const mx = Math.max(1, maxN), v = Math.min(1, maxN);
+  return `<div class="cnt ${maxN<1?'off':''}"><button class="cb" data-d="-1" ${maxN<1?'disabled':''}>−</button><b class="cv"><span>${v}</span>번</b><button class="cb" data-d="1" ${maxN<1?'disabled':''}>＋</button>
+    <input type="range" class="cr" min="${maxN<1?0:1}" max="${mx}" value="${v}" step="1" ${maxN<1?'disabled':''}><button class="cm" ${maxN<1?'disabled':''}>최대</button></div>`;
+}
+function bindCount(m, maxN, onChange){
+  const box = m.querySelector('.cnt'); if(!box) return;
+  const r = box.querySelector('.cr'), out = box.querySelector('.cv span');
+  let n = Math.min(1, maxN);
+  const set = v => { n = Math.max(Math.min(1, maxN), Math.min(maxN, v)); r.value = n; out.textContent = n; const pct = maxN > 1 ? (n-1)/(maxN-1)*100 : 100; r.style.setProperty('--p', pct + '%'); onChange(n); };
+  box.querySelectorAll('.cb').forEach(b => {
+    let t1, t2; const d = +b.dataset.d;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    b.onpointerdown = e => { e.preventDefault(); set(n + d); beep(700 + d*80, .03, 'sine', .03); t1 = setTimeout(() => { t2 = setInterval(() => set(n + d), 70); }, 380); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+  });
+  r.oninput = () => set(+r.value);
+  box.querySelector('.cm').onclick = () => set(maxN);
+  set(n);
 }
 function craftPanel(b){
   const it = itemOf(b.id), r = it.recipe;
@@ -837,7 +854,7 @@ function craftPanel(b){
       <div class="btns"><button class="mbtn big" id="cgo" ${maxN<1?'disabled':''}>🛠️ 가공 시작</button>${b.done>0?`<button class="mbtn gold big" id="cget">받기 ${RES[r.out].e}${b.done}</button>`:''}</div></div>
     ${maxN<1?`<div class="note warn">재료가 모자라요. ${Object.entries(r.inp).map(([k])=>`${RES[k].e} ${RES[k].n}`).join(', ')}은(는) 탐험에서 모을 수 있어요.</div>`:''}`, 'panel');
   let pickN = Math.min(1, maxN);
-  m.querySelectorAll('.seg button').forEach(x => x.onclick = () => { m.querySelectorAll('.seg button').forEach(y => y.classList.remove('on')); x.classList.add('on'); pickN = +x.dataset.n; });
+  bindCount(m, maxN, n => { pickN = n; const g = m.querySelector('#cgo'); if(g && maxN > 0) g.innerHTML = g.innerHTML.replace(/(\d+번 )?(가공|가동) 시작/, `${n}번 $2 시작`); });
   m.querySelector('#cgo').onclick = () => { const n = Math.min(pickN, maxN); if(n < 1) return; for(let k=0;k<n;k++) pay(r.inp); if(b.q === 0) b.t = now() + r.time*1000; b.q += n; sndCoin(); toast(`🛠️ ${it.name}: ${n}번 가공을 시작했어요`); m.close(); afterChange(); };
   const g = m.querySelector('#cget'); if(g) g.onclick = () => { collect(b); m.close(); };
 }
@@ -858,7 +875,7 @@ function genPanel(b){
       <div class="btns"><button class="mbtn big" id="g1" ${maxN<1?'disabled':''}>⚡ 가동하기</button></div></div>
     ${maxN<1?`<div class="note warn">재료가 모자라요.</div>`:''}`, 'panel');
   let pickN = Math.min(1, maxN);
-  m.querySelectorAll('.seg button').forEach(x => x.onclick = () => { m.querySelectorAll('.seg button').forEach(y => y.classList.remove('on')); x.classList.add('on'); pickN = +x.dataset.n; });
+  bindCount(m, maxN, n => { pickN = n; const g = m.querySelector('#g1'); if(g && maxN > 0) g.innerHTML = g.innerHTML.replace(/가동하기( \d+번)?/, `가동하기 ${n}번`); });
   m.querySelector('#g1').onclick = () => {
     const n = Math.min(pickN, maxN); if(n < 1) return;
     for(let k=0;k<n;k++){ pay(gdef.inp); S.light += amt; S.stats.gen[b.id] += amt; if(b.id === 'lantern') S.stats.lanternStreak++; else S.stats.lanternStreak = 0; }
