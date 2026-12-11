@@ -1787,7 +1787,9 @@ function finishOrgel(m, res){
 
 // ---------- 퀴즈 ----------
 let session = null;
-function shuffledQ(q){ const idx = q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp}; }
+// ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
+const TEST_EASY = true;
+function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp}; }
 const bags = {};
 function nextQ(zone){ if(!bags[zone] || !bags[zone].length) bags[zone] = QUIZZES[zone].slice().sort(()=>Math.random()-.5); return shuffledQ(bags[zone].pop()); }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
@@ -2322,7 +2324,7 @@ function startChallenge(){
     const inp = m.querySelector('#ci'); setTimeout(() => inp.focus(), 50);
     const submit = () => {
       const v = inp.value.replace(/\s/g,''); if(!v) return;
-      const ok = q.a.some(a => a.replace(/\s/g,'') === v);
+      const ok = (TEST_EASY && v === '1') || q.a.some(a => a.replace(/\s/g,'') === v);
       m.remove();
       if(ok){ score++; S.gold += 30; sndOK(); toast('⭕ 정답! 🪙30'); first = false; afterChange(false); ask(); }
       else {
