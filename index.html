@@ -1510,11 +1510,12 @@ function drawBody(g, b){
   const it2 = it;
   if(it2.recipe){
     const topY = base[1] - it2.h - 40;
-    if(b.done > 0) readyBadge(g, base[0], topY-10, `완료! ${RES[it2.recipe.out].e}${b.done}`);
-    else if(b.q > 0){
-      if(it2.recipe.night && !S.night) readyBadge(g, base[0], topY-10, '🌙 밤에 작동', '#475569');
+    // 완료된 것과 아직 만드는 중인 것을 둘 다 보여줘요 (완료는 위, 진행은 아래)
+    if(b.q > 0){
+      if(it2.recipe.night && !S.night) readyBadge(g, base[0], topY-10, `🌙 밤에 작동 · 대기 ${b.q}`, '#475569');
       else { const left = Math.max(0, Math.ceil((b.t - now())/1000)); readyBadge(g, base[0], topY-10, `⏳ ${left}초 · 대기 ${b.q}`, '#4a6fa5'); }
     }
+    if(b.done > 0) readyBadge(g, base[0], b.q > 0 ? topY-37 : topY-10, `완료! ${RES[it2.recipe.out].e}${b.done}`);
   }
 }
 // 지도(SVG) 글자 속 이모지·자원 표시를 그림 아이콘으로 바꿔 그리기
