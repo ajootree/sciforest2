@@ -311,11 +311,23 @@ function mapBox(){ // 지금 섬 크기에 맞춘 화면 범위 (다음 확장 �
   const L = P(o-m, o+ls+m), R = P(o+ls+m, o-m), T = P(o-m, o-m), B = P(o+ls+m, o+ls+m);
   return {x:L[0]-24, y:T[1]-250, w:R[0]-L[0]+48, h:B[1]-T[1]+250+70};
 }
-function renderMap(){
-  const svg = $('#map');
+function applyView(){ // 확대·이동은 viewBox만 바꿔요 (다시 그리지 않아 부드러워요)
   const bx = mapBox(), z = effZoom(), vw = bx.w/z, vh = bx.h/z;
   const cx = bx.x + bx.w/2 + S.panX, cy = bx.y + bx.h/2 + S.panY;
-  svg.setAttribute('viewBox', `${cx-vw/2} ${cy-vh/2} ${vw} ${vh}`);
+  $('#map').setAttribute('viewBox', `${cx-vw/2} ${cy-vh/2} ${vw} ${vh}`);
+}
+const ZOOM_MIN = 1, ZOOM_MAX = 4;
+function worldAt(sx, sy){ const svg = $('#map'), m = svg.getScreenCTM(); if(!m) return [0,0]; const p = new DOMPoint(sx, sy).matrixTransform(m.inverse()); return [p.x, p.y]; }
+// (sx,sy) 화면 위치에 있는 땅이 그대로 그 자리에 있도록 확대·축소
+function zoomAt(z, sx, sy){
+  z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z)); if(Math.abs(z - S.zoom) < 1e-4) return;
+  const a = worldAt(sx, sy); S.zoom = z; applyView();
+  const b = worldAt(sx, sy); S.panX += a[0] - b[0]; S.panY += a[1] - b[1]; clampPan(); applyView();
+  clearTimeout(zoomAt._t); zoomAt._t = setTimeout(save, 400);
+}
+function renderMap(){
+  const svg = $('#map');
+  applyView();
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.innerHTML = '';
   const defs = sv('defs', {}, svg);
@@ -635,7 +647,20 @@ const TEX_CELLS = 4;    // 바닥 무늬 한 장이 덮는 칸 수(가로·세�
 const USE_TILES = false; // 바닥 타일 그림: 칸마다 테두리가 보여 지도가 복잡해져서 끔 (true로 켤 수 있어요)
 function setupMapInput(){
   const svg = $('#map');
+  // 두 손가락 핀치(태블릿) · 마우스 휠/트랙패드(컴퓨터)로 자유롭게 확대·축소
+  const touches = new Map(); let pinch = null;
+  const pinchInfo = () => { const [a,b] = [...touches.values()]; return {d:Math.hypot(a.x-b.x, a.y-b.y), x:(a.x+b.x)/2, y:(a.y+b.y)/2}; };
+  svg.addEventListener('pointerdown', e => { if(e.pointerType !== 'mouse') touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(touches.size === 2 && !placing){ const p = pinchInfo(); pinch = {d0:Math.max(20,p.d), z0:S.zoom}; drag = null; if(dragB){ dragB = null; placing = null; ghostAt = null; renderMap(); } } }, true);
+  svg.addEventListener('pointermove', e => {
+    if(!touches.has(e.pointerId)) return; touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pinch && touches.size >= 2){ const p = pinchInfo(); zoomAt(pinch.z0 * p.d / pinch.d0, p.x, p.y); e.stopImmediatePropagation(); }
+  }, true);
+  const endTouch = e => { touches.delete(e.pointerId); if(pinch){ if(touches.size < 2){ pinch = null; drag = null; } e.stopImmediatePropagation(); } };
+  svg.addEventListener('pointerup', endTouch, true); svg.addEventListener('pointercancel', endTouch, true);
+  svg.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0012)); zoomAt(S.zoom * k, e.clientX, e.clientY); }, {passive:false});
   svg.addEventListener('pointerdown', e => {
+    if(pinch) return;
     // 편집 모드: 건물을 누르고 그대로 끌면 바로 옮겨요
     if(editMode && !placing && !painting){
       const el = e.target.closest && e.target.closest('[data-uid]');
@@ -656,7 +681,7 @@ function setupMapInput(){
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if(Math.abs(dx) + Math.abs(dy) > 10) drag.moved = true;
     if(painting && e.buttons){ paintAt(cellAt(e)); return; }
-    if(drag.moved && effZoom() > 1 && !placing){ const k = mapBox().w/effZoom() / svg.clientWidth; S.panX = drag.px - dx*k; S.panY = drag.py - dy*k; clampPan(); renderMap(); }
+    if(drag.moved && effZoom() > 1 && !placing){ const k = mapBox().w/effZoom() / svg.clientWidth; S.panX = drag.px - dx*k; S.panY = drag.py - dy*k; clampPan(); applyView(); }
   });
   svg.addEventListener('pointerup', e => {
     if(dragB){
@@ -1731,9 +1756,9 @@ function init(){
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
-  $('#tg-night').onclick = () => { setPhase(true); hideShoot(); afterChange(); };
-  $('#tg-day').onclick = () => { setPhase(false); hideShoot(); afterChange(); toast('☀️ 낮에는 온실 채소가 2배 빨리 자라요. 망원경탑은 쉬어요'); };
-  $('#btn-zoom').onclick = () => { S.zoom = S.zoom > 1 ? 1 : 1.6; S.panX = S.panY = 0; renderMap(); };
+  // 밤·낮은 자동으로 바뀌어요. 표시만 하고, 직접 바꾸기는 오르골 룰렛으로만 (누르면 안내)
+  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
+  $('#btn-zoom').onclick = () => { if(S.zoom > 1.01){ S.zoom = 1; S.panX = S.panY = 0; applyView(); } else { const r = $('#map').getBoundingClientRect(); zoomAt(1.8, r.x + r.width/2, r.y + r.height/2); } save(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
   $('#arc-go').onclick = startArcade;

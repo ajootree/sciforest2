@@ -151,3 +151,8 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 #bgm-btn img.emo{width:22px;height:22px}
 #bgm-btn.off{opacity:.45}
 #bgm-btn.off::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2.5px;background:#6b7aa8;transform:rotate(-40deg);border-radius:2px}
+/* 별똥별·새: 그림만 움직이게 (다른 .n 규칙의 배경·테두리·빛 번짐 제거) */
+#shoot .core{filter:none}
+#shoot .core img.fxs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+#shoot .tail{display:none!important}
+.th-frost .tg button{cursor:default}
