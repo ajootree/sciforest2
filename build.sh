@@ -3,6 +3,7 @@
 cd "$(dirname "$0")"
 OUT=${1:-index.html}
 python3 tools/pack_art.py || echo "const ART_DATA={};" > src/art.js
+python3 tools/pack_bgm.py || echo "const BGM_DATA={};" > src/bgm.js
 {
 echo '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
 echo '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">'
@@ -13,6 +14,7 @@ cat src/body.html
 echo '<script>'
 cat src/data.js
 cat src/art.js
+cat src/bgm.js
 cat src/game.js
 echo '</script></body></html>'
 } > "$OUT"

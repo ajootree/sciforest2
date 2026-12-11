@@ -1070,6 +1070,36 @@ function applyDaylight(){
   if(gD) gD.setAttribute('opacity', Math.max(0, dl*1.4 - .4).toFixed(3));
   const tint = $('#nighttint'); if(tint) tint.style.opacity = ((1 - dl) * .55).toFixed(3);
 }
+// ---------- 배경음악 ----------
+// 숲 밤/숲 낮/탐험·퀴즈/이야기 4곡. 화면에 맞춰 천천히 바꿔 틀고, 퀴즈 중엔 소리를 줄여요.
+const BGM = {on: true, started: false, el: {}, cur: null, vol: .32};
+try{ BGM.on = localStorage.getItem('sciforest2_bgm') !== 'off'; }catch(e){}
+function bgmWant(){
+  if(document.getElementById('story') || document.getElementById('ending')) return 'story';
+  if(screen === 'forest') return S.night ? 'night' : 'day';
+  return 'explore';
+}
+function bgmTick(){
+  if(!BGM.started || typeof BGM_DATA === 'undefined') return;
+  const want = BGM.on ? bgmWant() : null;
+  const duck = document.querySelector('#modals .quiz') ? .45 : 1;
+  if(want && !BGM.el[want] && BGM_DATA[want]){ const a = new Audio(BGM_DATA[want]); a.loop = true; a.volume = 0; BGM.el[want] = a; }
+  Object.entries(BGM.el).forEach(([k,a]) => {
+    const target = k === want ? BGM.vol*duck : 0;
+    const v = a.volume + Math.sign(target - a.volume)*Math.min(.012, Math.abs(target - a.volume));
+    a.volume = Math.max(0, Math.min(1, v));
+    if(target > 0 && a.paused) a.play().catch(()=>{});
+    if(target === 0 && a.volume === 0 && !a.paused){ a.pause(); if(k === 'story') a.currentTime = 0; }
+  });
+}
+function bgmButton(){ const b = $('#bgm-btn'); if(b) b.classList.toggle('off', !BGM.on); }
+function setupBgm(){
+  const start = () => { BGM.started = true; bgmTick(); };
+  document.addEventListener('pointerdown', start, {once:true, capture:true});
+  const b = $('#bgm-btn'); if(b) b.onclick = e => { e.stopPropagation(); BGM.on = !BGM.on; try{ localStorage.setItem('sciforest2_bgm', BGM.on ? 'on' : 'off'); }catch(e){} bgmButton(); toast(BGM.on ? '🎵 배경음악을 켰어요' : '배경음악을 껐어요'); };
+  bgmButton(); setInterval(bgmTick, 100);
+}
+
 function cycleTick(){
   const night = daylight() < .5;
   if(night !== S.night){
@@ -1717,7 +1747,7 @@ function init(){
   if(DEMO) banner('🧪 체험용 숲 · 모든 단계를 끝낸 상태예요 (학생 기록과 따로 저장)');
   else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
   if(!S.cycT0) setPhase(S.night !== false);
-  setInterval(tick, 1000); setInterval(cycleTick, 1000);
+  setInterval(tick, 1000); setInterval(cycleTick, 1000); setupBgm();
   requestAnimationFrame(animShoot);
   // 개발용: 주소 끝에 #dev 를 붙이면 자원이 넉넉해져요
   if(location.hash === '#dev'){ S.gold += 50000; Object.keys(RES).forEach(k => S.res[k] += 300); render(); }
