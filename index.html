@@ -516,6 +516,25 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 #shoot .tail{display:none!important}
 .th-frost .tg button{cursor:default}
 #story .flake img.emo{font-size:inherit!important;width:1em!important;height:1em!important;filter:none!important;position:static!important;opacity:.85}
+/* 퀘스트 칸 가독성: 글씨 크고 진하게 */
+.th-frost #quest{gap:4px;padding:5px 14px}
+.th-frost #quest .t{font-size:16.5px;font-weight:900;color:#16223f}
+.th-frost #quest .g{font-size:13.5px;font-weight:800;color:#c2410c}
+.th-frost #quest .r{font-size:13.5px;font-weight:900;color:#a16207}
+.th-frost #quest .need{font-size:13.5px;font-weight:700;color:#2b3a5e;gap:7px}
+.th-frost #quest .need .n{font-size:13px;font-weight:800;color:#1e2b4d;padding:1px 8px}
+.th-frost #quest .need .n.ok{color:#15803d}
+.th-frost #quest .qbar{height:7px}
+.th-frost #quest .t .tt{flex:0 1 auto;min-width:6em}
+@media (max-width:1180px){
+  .th-frost #quest .qbar{display:none}
+  .th-frost #quest .t{font-size:15px}
+  .th-frost #quest .g,.th-frost #quest .r{font-size:12.5px}
+  .th-frost #quest .need{font-size:12.5px}
+  .th-frost #quest .need .n{font-size:12px}
+  #topbar{gap:7px} #who{gap:6px;padding:0 9px} #who .nm{max-width:96px} #who .nm small{display:none} .st{min-width:46px}
+  #skybox{gap:5px;padding:0 7px} #skybox .dots{display:none}
+}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
