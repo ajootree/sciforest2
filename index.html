@@ -567,6 +567,15 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .q-opts.ox .q-opt small{font-size:15px;font-weight:800;opacity:.8}
 .q-opts.ox .oxo b{color:#2563eb}
 .q-opts.ox .oxx b{color:#dc2626}
+/* 재료 부족 안내 */
+.card .mbtn.lackb{background:linear-gradient(180deg,#ffe7b3,#ffcf70);color:#7a4a00;border-color:#e3a640}
+.lacks{display:flex;flex-direction:column;gap:10px}
+.lk{background:#f4f8ff;border:2px solid #cfe0f5;border-radius:14px;padding:9px 12px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+.lk .lk-h{grid-column:1}.lk .lk-hint{grid-column:1;margin:2px 0 0}.lk .mbtn{grid-column:2;grid-row:1/3}
+.lk-h{display:flex;gap:10px;align-items:center;font-size:16px;color:#16223f}
+.lk-h span{font-weight:800}.lk-h em{font-style:normal;color:#c2410c;font-size:13.5px}
+.lk-hint{font-size:13.5px;color:#3d4f75;margin:3px 0 8px}
+.lk .mbtn{white-space:nowrap;padding:10px 14px}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -2329,6 +2338,28 @@ function openGift(){
   give(r); sndCoin(); toast(`🎁 동물들의 선물! ${rewardText(r)}`, 'gold'); afterChange();
 }
 
+// 재료가 모자랄 때: 무엇이 얼마나 모자라는지 보여주고, 모으러 갈 곳으로 안내
+function whereToGet(k){
+  if(k === 'gold') return {t:'🏪 상점에서 자원 팔기', go:() => openShop(), hint:'남는 자원을 팔거나, 퀴즈 5연속 정답·퀘스트 보상으로 모아요'};
+  const z = Object.keys(ZONES).find(z => ZONES[z].res === k);
+  if(z) return {t:`🗺️ ${ZONES[z].e} ${ZONES[z].name} 퀴즈 풀러 가기`, go:() => { curZone = +z; go('zone'); }, hint:`${ZONES[z].unit} 퀴즈를 맞히면 모여요`};
+  const maker = ITEMS.find(i => i.recipe && i.recipe.out === k);
+  if(maker){ const b = S.buildings.find(x => x.id === maker.id);
+    return b ? {t:`${maker.e} ${maker.name}에서 만들기`, go:() => { go('forest'); craftPanel(b); }, hint:`${maker.name}에서 가공하면 생겨요`}
+             : {t:`🛠️ ${maker.name} 먼저 짓기`, go:() => openBuild('craft'), hint:`${maker.name}을(를) 지어야 만들 수 있어요`}; }
+  if(k === 'veg' || k.startsWith('v_')) return {t:'🏡 온실에서 채소 기르기', go:() => go('forest'), hint:'온실에 씨앗을 심고 다 자라면 거둬요'};
+  if(k === 'pinecone') return {t:'🌲 상록수에서 솔방울 줍기', go:() => go('forest'), hint:'숲의 상록수에 솔방울이 열리면 눌러서 주워요'};
+  if(RES[k] && RES[k].buy) return {t:'🏪 상점에서 사기', go:() => openShop(), hint:'상점에서 살 수 있어요'};
+  return {t:'🗺️ 탐험하러 가기', go:() => go('explore'), hint:'탐험과 퀘스트에서 모아요'};
+}
+function lackPopup(it){
+  const lack = Object.entries(it.cost).filter(([k,v]) => amt(k) < v);
+  const m = modal(`<h2>${pic(it.id, it.e, 40)} ${it.name}</h2><p style="margin:4px 0 12px;font-size:15px">재료가 조금 모자라요. <b>모으러 가 볼까요?</b></p>
+    <div class="lacks">${lack.map(([k,v],i) => { const w = whereToGet(k), have = amt(k), lab = k==='gold' ? '🪙 골드' : `${RES[k].e} ${RES[k].n}`;
+      return `<div class="lk"><div class="lk-h"><b>${lab}</b><span>${fmt(have)} / ${fmt(v)} <em>(${fmt(v-have)} 모자라요)</em></span></div><div class="lk-hint">${w.hint}</div><button class="mbtn" data-go="${i}">${w.t} ▶</button></div>`; }).join('')}</div>`);
+  m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const w = whereToGet(lack[+b.dataset.go][0]); closeModals(); w.go(); });
+}
+
 // ---------- 메뉴 모달 ----------
 function openBuild(tab='craft'){
   const tabs = [['craft','🏭 가공소'],['power','⚡ 발전'],['farm','🌾 농사'],['deco','🎄 꾸미기'],['path','🛤️ 길'],['land','🏝️ 땅'],['lux','💎 사치품']];
@@ -2354,10 +2385,10 @@ function openBuild(tab='craft'){
   box.innerHTML = `<div class="cards">${list.map(it => {
     const lock = it.unlockQ && !reached(it.unlockQ) && !(tab==='lux');
     const ok = canPay(it.cost);
-    return `<div class="card ${lock?'lock':''}"><div class="ic">${lock?'🔒':pic(it.id, it.e, 72)}</div><div class="nm">${it.name} <small style="font-weight:600;color:#8b7355">${it.w}×${it.d}칸</small></div><div class="ds">${lock?`퀘스트 ${qAt(it.unlockQ)}에서 열려요`:it.desc}</div><div class="cs">${costText(it.cost)}${it.env?` · 환경 +${it.env}`:''}</div><button class="mbtn" data-b="${it.id}" ${lock||!ok?'disabled':''}>${ok||lock?'사서 놓기':'재료 부족'}</button></div>`;
+    return `<div class="card ${lock?'lock':''}"><div class="ic">${lock?'🔒':pic(it.id, it.e, 72)}</div><div class="nm">${it.name} <small style="font-weight:600;color:#8b7355">${it.w}×${it.d}칸</small></div><div class="ds">${lock?`퀘스트 ${qAt(it.unlockQ)}에서 열려요`:it.desc}</div><div class="cs">${costText(it.cost)}${it.env?` · 환경 +${it.env}`:''}</div><button class="mbtn ${!ok&&!lock?'lackb':''}" data-b="${it.id}" ${lock?'disabled':''}>${ok||lock?'사서 놓기':'재료 부족 · 모으러 가기'}</button></div>`;
   }).join('')}</div>`;
   box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
-    const it = IT[b.dataset.b]; if(!canPay(it.cost)) return;
+    const it = IT[b.dataset.b]; if(!canPay(it.cost)) return lackPopup(it);
     if(it.id === 'worldtree' && (has('worldtree') || S.stored.worldtree)) return toast('세계수는 하나뿐이에요', 'warn');
     pay(it.cost); S.stored[it.id] = (S.stored[it.id]||0) + 1; sndCoin(); afterChange(); startPlacing(it.id);
   });
