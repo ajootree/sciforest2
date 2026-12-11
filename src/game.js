@@ -1247,7 +1247,8 @@ function renderTop(){
   const w = WEATHER[S.weather]; $('#wx').textContent = auroraOn() ? '🌌 오로라 밤 · 보너스 2배' : (S.shower && now() < S.shower) ? '🌠 별똥별 소나기!' : `${w.e} ${w.n}${S.weather!=='calm'?' · '+w.tip:''}`;
   const ready = ACHS.filter(a => S.achs[a.id] === 'ready').length;
   $('#bdg-ach').textContent = ready; $('#bdg-ach').classList.toggle('hidden', !ready);
-  const st = Object.values(S.stored).reduce((a,b)=>a+b,0);
+  // 가방 배지: 가방을 연 뒤로 새로 들어온 것만 세요 (확인한 건 안 세요)
+  const seen = S.bagSeen || {}; Object.keys(seen).forEach(k => { if((S.stored[k]||0) < seen[k]) seen[k] = S.stored[k]||0; }); const st = Object.entries(S.stored).reduce((a,[k,n]) => a + Math.max(0, n - (seen[k]||0)), 0);
   $('#bdg-bag').textContent = st; $('#bdg-bag').classList.toggle('hidden', !st);
 }
 
@@ -1579,6 +1580,7 @@ function openShop(){
   m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, n = +b.dataset.n; if(S.res[k] < n) return; S.res[k] -= n; S.gold += RES[k].sell*n; S.stats.sells++; sndCoin(); m.close(); afterChange(); openShop(); });
 }
 function openBag(){
+  S.bagSeen = {...S.stored}; save(); setTimeout(render, 0);
   const st = Object.entries(S.stored).filter(([,n]) => n > 0);
   const m = modal(`<h2>🎒 내 가방</h2><div class="inv">${Object.keys(RES).filter(k => !RES[k].virtual).map(k => `<div class="it">${RES[k].e} ${RES[k].n}<b>${S.res[k]}</b></div>`).join('')}</div>
     <p style="font-weight:800;margin:14px 0 8px">📦 보관 중인 건물·장식 ${st.length?'':'(없음)'}</p>
