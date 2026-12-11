@@ -213,3 +213,9 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 @keyframes wkbob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.975)}}
 #map .fxp{transform-box:fill-box;transform-origin:center;animation:fxup 2.2s linear infinite;opacity:0}
 @keyframes fxup{0%{transform:translate(0,4px) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(8px,-70px) scale(1.5);opacity:0}}
+#map .spinr{animation:spinr 2.4s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+#map .windl{animation:windl 2.6s ease-in-out infinite;opacity:0}
+@keyframes windl{0%{transform:translateX(0);opacity:0}30%{opacity:.75}100%{transform:translateX(70px);opacity:0}}
+#map .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-7px) rotate(1.2deg)}50%{transform:translateY(-11px) rotate(0deg)}75%{transform:translateY(-6px) rotate(-1.2deg)}}

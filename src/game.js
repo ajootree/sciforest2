@@ -483,6 +483,23 @@ function tapFlowerbed(b){
 // (지도는 1초마다 다시 그려지므로 now()로 애니메이션 위치를 이어 붙여 끊기지 않게)
 const FX = {telescope:{c:['#ffd54a','#fff1a8','#a5b4fc'], s:'star'}, compost:{c:['#e07b2e','#c9622a','#9a5a2c'], s:'leaf'},
   collector:{c:['#38bdf8','#0ea5e9','#7dd3fc'], s:'bubble'}, cloudlab:{c:['#ffffff','#f1f6ff','#e3edff'], s:'puff'}};
+// 풍차: 날개 자리에 도는 바람 줄무늬 + 옆으로 흘러가는 바람 (바람 부는 날엔 더 빨리)
+function windFx(cx, left, top, W, H, mir){
+  let hx = left + W*.417; if(mir) hx = 2*cx - hx; const hy = top + H*.34, R = W*.5;
+  const fast = S.weather === 'wind', dur = fast ? 1100 : 2400;
+  const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, FXL);
+  const sp = sv('g', {class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms;${mir?'animation-direction:reverse':''}`}, o);
+  [[R, 4, .7], [R*.74, 3, .5]].forEach(([r, w, op]) => {
+    for(let k = 0; k < 4; k++){ const a0 = k*Math.PI/2 + .25, a1 = a0 + .8, d = `M${(r*Math.cos(a0)).toFixed(1)} ${(r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(r*Math.cos(a1)).toFixed(1)} ${(r*Math.sin(a1)).toFixed(1)}`;
+      sv('path', {d, fill:'none', stroke:'#6f8fc4', 'stroke-width':w+2.5, 'stroke-linecap':'round', opacity:op*.55}, sp);
+      sv('path', {d, fill:'none', stroke:'#fff', 'stroke-width':w, 'stroke-linecap':'round', opacity:op}, sp); }
+  });
+  for(let k = 0; k < (fast ? 4 : 2); k++){
+    const y = (k - 1)*H*.16 + H*.05, d0 = 2600;
+    const wv = sv('g', {transform:`translate(${-R*1.4} ${y})`}, o);
+    sv('path', {class:'windl', d:`M0 0 q ${R*.35} -10 ${R*.7} 0 t ${R*.7} 0`, fill:'none', stroke:'#7d9bd0', 'stroke-width':3, 'stroke-linecap':'round', style:`animation-duration:${fast?1600:d0}ms;animation-delay:-${(now() + k*900) % d0}ms`}, wv);
+  }
+}
 function workFx(g, id, cx, bottom, W, H){
   const f = FX[id]; if(!f) return;
   const top = bottom - H*.7;
@@ -551,7 +568,8 @@ function drawBody(g, b){
   // 선택 테두리
   sv('polygon', {points:pts(foot), fill:'rgba(253,230,138,.35)', stroke:'#f59e0b', 'stroke-width':3, class:'hl'}, g);
   const size = 30 + 12*Math.max(w,d);
-  const art = it.img || ART[b.id];
+  const SPLITMILL = b.id === 'windmill' && typeof ART_DATA !== 'undefined' && ART_DATA.windmill_body && ART_DATA.windmill_blades;
+  const art = SPLITMILL ? ART_DATA.windmill_body : (it.img || ART[b.id]);
   if(it.bed){ drawBed(g, b, w, d); }
   else if(art){
     const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
@@ -569,11 +587,17 @@ function drawBody(g, b){
     const tree = b.id === 'worldtree';
     if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
     const working = it.recipe && b.q > 0 && b.uid >= 0 && !(it.recipe.night && !S.night);
-    const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : g;
+    const floaty = b.id === 'balloon';
+    const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : floaty ? sv('g', {class:'bob', style:`animation-delay:-${(now() + b.uid*700) % 3600}ms`}, g) : g;
     const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, holder);
     if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
     if(working) workFx(g, b.id, base[0], bottom, W, H);
+    if(SPLITMILL){ // 날개 그림이 따로 있으면 진짜로 돌려요 (가이드 2-K: 날개 중심 = 몸통 캔버스의 (50%, 36%))
+      let hx = bx + W*.5; if(b.rot) hx = 2*base[0] - hx; const hy = bottom - H + H*.36, s = W*.95, dur = S.weather === 'wind' ? 1600 : 3600;
+      const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, holder);
+      sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
+    } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
     if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
     if(tree && S.ending >= 3){ if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_bud) sv('image', {href:ART_DATA.fx_bud, x:base[0]+W*.12, y:bottom-H*.74, width:W*.2, height:W*.2}, g); else svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸'); }
   } else if(it.tile){
@@ -1442,7 +1466,10 @@ function whereToGet(k){
   return {t:'🗺️ 탐험하러 가기', go:() => go('explore'), hint:'탐험과 퀘스트에서 모아요'};
 }
 // 퀘스트 창: 할 일을 보고 바로 하러 가기
+// 바로 가기는 처음 퀴즈 퀘스트(Q1~Q4)에만: 그 뒤로는 퀘스트 글을 읽고 스스로 찾아가요
+const QUEST_SHORTCUT = ['q_z1','q_z23','q_z4','q_raw'];
 function questActions(q){
+  if(!QUEST_SHORTCUT.includes(q.id)) return [];
   const acts = [], seen = new Set(), add = (t, go) => { if(!seen.has(t)){ seen.add(t); acts.push({t, go}); } };
   const needs = q.deliver ? Object.entries(q.deliver) : (q.need ? q.need() : []);
   needs.filter(([k,v]) => amt(k) < v).forEach(([k]) => { const w = whereToGet(k); add(w.t, w.go); });

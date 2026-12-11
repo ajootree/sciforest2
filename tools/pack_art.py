@@ -33,7 +33,7 @@ for sub, pat, px, crop, q, pre in JOBS:
         if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(f):
             im = Image.open(f)
             im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
-            if crop and not id_.startswith('lux_') and im.mode == 'RGBA':
+            if crop and not id_.startswith('lux_') and not id_.startswith('windmill_') and im.mode == 'RGBA':
                 bb = im.getchannel('A').point(lambda a: 255 if a > 10 else 0).getbbox()
                 if bb: im = im.crop(bb)
             k = min(1, size / max(im.size))
