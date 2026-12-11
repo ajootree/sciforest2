@@ -1073,7 +1073,7 @@ function renderSky(){
 
 // ---------- 낮과 밤이 저절로 바뀌어요 ----------
 // 한 바퀴 5분: 밤 170초 → 새벽 25초 → 낮 80초 → 저녁 25초
-const CYC = {night:170, dawn:25, day:80, dusk:25}; const CYC_LEN = CYC.night + CYC.dawn + CYC.day + CYC.dusk;
+const CYC = {night:288, dawn:30, day:227, dusk:30}; const CYC_LEN = CYC.night + CYC.dawn + CYC.day + CYC.dusk; // 초. 밤 음악 3바퀴(1:46×3), 낮 음악 2바퀴(2:08×2)에 맞춤 (새벽·저녁 절반씩 포함)
 function cyclePos(){ return (((now() - (S.cycT0||0)) / 1000) % CYC_LEN + CYC_LEN) % CYC_LEN; }
 function daylight(){
   const p = cyclePos(), a = CYC.night, b = a + CYC.dawn, c = b + CYC.day;
@@ -1114,7 +1114,7 @@ function bgmTick(){
     const v = a.volume + Math.sign(target - a.volume)*Math.min(.012, Math.abs(target - a.volume));
     a.volume = Math.max(0, Math.min(1, v));
     if(target > 0 && a.paused) a.play().catch(()=>{});
-    if(target === 0 && a.volume === 0 && !a.paused){ a.pause(); if(k === 'story') a.currentTime = 0; }
+    if(target === 0 && a.volume === 0 && !a.paused){ a.pause(); if(k !== 'explore') a.currentTime = 0; }
   });
 }
 function bgmButton(){ const b = $('#bgm-btn'); if(b) b.classList.toggle('off', !BGM.on); }
