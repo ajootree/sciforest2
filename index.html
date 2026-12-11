@@ -611,6 +611,35 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 #mapwrap.shake{animation:mshake .45s ease-out}
 @keyframes mshake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
 #map .tstar{filter:drop-shadow(0 0 8px #fde68a)}
+/* 게임장 */
+#arc-list{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:14px;justify-content:center;margin-top:14px}
+.arc-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:18px;background:rgba(255,255,255,.92);border:2px solid #c7d2fe;box-shadow:0 6px 0 rgba(30,27,75,.35);cursor:pointer;color:#1e1b4b}
+.arc-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(30,27,75,.35)}
+.arc-card .ae{font-size:40px;line-height:1.1}.arc-card .ae img.emo{width:44px;height:44px}
+.arc-card b{font-size:17px}.arc-card small{font-size:12.5px;color:#4c4f7a;text-align:center;word-break:keep-all}
+.arc-card em{font-style:normal;font-size:12px;font-weight:800;color:#7c3aed;background:#ede9fe;border-radius:999px;padding:2px 10px;margin-top:2px}
+.arc-hud{float:right;font-size:16px;background:#1e1b4b;color:#fde68a;border-radius:999px;padding:3px 12px}
+.arc-tip{text-align:center;font-size:13.5px;color:#3d4f75;margin-top:8px}
+.arc-field{position:relative;height:340px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#1e2a5a,#3b5ba5 70%,#dbe8fb);touch-action:none}
+.as-it{position:absolute;top:-50px;width:54px;height:54px;margin-left:-27px;border:0;background:none;font-size:38px;color:#fff;text-shadow:0 0 8px #bfe3ff;animation:asfall linear forwards;cursor:pointer;padding:0}
+.as-it.gold{color:#fde68a;text-shadow:0 0 12px #facc15;font-size:44px}
+.as-it.pop{transform:scale(1.6)!important;opacity:0;transition:.18s}
+@keyframes asfall{to{top:360px;transform:rotate(200deg)}}
+.aq-grid{display:grid;grid-template-columns:repeat(3,96px);gap:12px;justify-content:center;margin-top:8px}
+.aq-h{width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(ellipse at 50% 70%,#3b2a1e 0 45%,#7a5a3e 46% 60%,#e8eef8 61%);position:relative;overflow:hidden;padding:0;touch-action:none}
+.aq-h span{position:absolute;left:50%;bottom:-60px;transform:translateX(-50%);font-size:48px;transition:bottom .12s}
+.aq-h span img.emo{width:58px;height:58px}
+.aq-h.up span{bottom:14px}.aq-h.hit{background:radial-gradient(ellipse at 50% 70%,#fde68a 0 45%,#7a5a3e 46% 60%,#e8eef8 61%)}
+.ap-grid{display:grid;grid-template-columns:repeat(4,86px);gap:10px;justify-content:center;margin-top:8px}
+.ap-c{height:96px;border-radius:14px;border:2px solid #a9c4e6;background:linear-gradient(180deg,#7cc0f5,#4a96e0);font-size:40px;padding:0;position:relative}
+.ap-c .fr{display:none}.ap-c.on{background:#fff}.ap-c.on .fr{display:block}.ap-c.on .bk{display:none}.ap-c .bk{color:#fff;opacity:.8}
+.ap-c img.emo{width:48px;height:48px}.ap-c.ok{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.35)}
+.an-grid{display:grid;grid-template-columns:repeat(4,78px);gap:9px;justify-content:center;margin-top:8px}
+.an-c{height:68px;border-radius:14px;border:2px solid #a9c4e6;background:#fff;font-size:26px;font-weight:900;color:#1e2b4d;touch-action:none}
+.an-c.ok{background:#dcfce7;border-color:#86efac;color:#9ca3af}.an-c.no{background:#fee2e2;border-color:#fca5a5}
+.af-pad{display:block;width:100%;height:240px;margin-top:8px;border-radius:20px;border:0;font-size:30px;font-weight:900;color:#fff;background:#334155;touch-action:none}
+.af-pad.go{background:radial-gradient(circle,#fff7c2,#facc15 60%,#eab308);color:#713f12}.af-pad.early{background:#dc2626}.af-pad.done{background:#2563eb}
+.th-frost .modal .as-it{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;padding:0!important;min-width:0!important}.th-frost .modal .as-it.gold{color:#fde68a!important}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -670,9 +699,9 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 <!-- 게임장 -->
 <div id="scr-arcade" class="screen hidden zone-bg" style="background:linear-gradient(135deg,#1e1b4b,#312e81,#4c1d95)">
   <h2>🎮 게임장</h2>
-  <p>✨ 별자리 따라 잇기: 별이 반짝이는 순서를 기억했다가 똑같이 눌러 보세요.<br>한 판에 200G, 3라운드부터 상금이 나와요!</p>
+  <p>한 판에 30초도 안 걸리는 미니게임! 한 판 100G, 잘하면 상금을 받아요.</p>
   <div class="zone-res" id="arc-best"></div>
-  <button class="btn-mine" id="arc-go">✨ 게임 시작 (-200G)</button>
+  <div id="arc-list"></div>
 </div>
 
 <!-- 왼쪽 레일 -->
@@ -2292,7 +2321,7 @@ function renderExplore(){
     ...[1,2,3,4].map((z,i) => ({k:'z'+z,x:[175,410,700,955][i],y:[250,175,180,250][i],t:`${z} ${ZONES[z].name}`,s:`${ZONES[z].unit} · ${RES[ZONES[z].res].e} ${S.res[ZONES[z].res]}`,col:ZONES[z].col})),
     {k:'eco',x:220,y:478,t:'🌳 생태 숲',s:'미니게임·보너스',lock:S.quiz[2]<10,why:'겨울잠 숲 10문제 정답',col:'#5c9a5a',fx:225,fy:410},
     {k:'chal',x:550,y:494,t:'❄️ 혹한 챌린지',s:'주관식 도전',lock:!reached('q_chal'),why:`퀘스트 ${qAt('q_chal')}에서 열려요`,col:'#60a5c8',fx:550,fy:440},
-    {k:'arcade',x:870,y:478,t:'🎮 게임장',s:'별자리 따라 잇기',lock:!S.treeLit,why:'세계수 별을 켜면',col:'#e25555',fx:870,fy:405}
+    {k:'arcade',x:870,y:478,t:'🎮 게임장',s:'미니게임 6가지',lock:!S.treeLit,why:'세계수 별을 켜면',col:'#e25555',fx:870,fy:405}
   ];
   // 길
   const paths = sv('g', {}, svg);
@@ -2657,15 +2686,102 @@ function startChallenge(){
 }
 
 // ---------- 게임장: 별자리 따라 잇기 ----------
+// ---------- 게임장 미니게임 ----------
+const ARC_FEE = 100;
+const ARCADE = [
+  {id:'memo',  e:'✨', n:'별자리 따라 잇기', d:'반짝이는 순서를 기억해요', run:() => startArcade()},
+  {id:'snow',  e:'❄️', n:'눈송이 잡기',     d:'20초 동안 떨어지는 눈송이 톡톡!', run:() => arcSnow()},
+  {id:'squir', e:'🐿️', n:'다람쥐 잡기',     d:'구멍에서 나온 다람쥐를 잡아요', run:() => arcSquirrel()},
+  {id:'pair',  e:'🃏', n:'짝 맞추기',       d:'같은 그림 카드 6쌍 찾기', run:() => arcPair()},
+  {id:'num',   e:'🔢', n:'1부터 16까지',    d:'숫자를 순서대로 빨리 누르기', run:() => arcNum()},
+  {id:'flash', e:'⚡', n:'번개 반응',       d:'불이 켜지는 순간 누르기 5번', run:() => arcFlash()}
+];
+function renderArcadeList(){
+  const box = $('#arc-list'); if(!box) return;
+  box.innerHTML = ARCADE.map(g => `<button class="arc-card" data-g="${g.id}"><span class="ae">${g.e}</span><b>${g.n}</b><small>${g.d}</small><em>${arcBestText(g.id)}</em></button>`).join('');
+  box.querySelectorAll('.arc-card').forEach(b => b.onclick = () => ARCADE.find(g => g.id === b.dataset.g).run());
+}
+function arcBestText(id){ const v = (S.stats.arcBests||{})[id]; if(id === 'memo') return S.stats.arcBest ? `최고 ${S.stats.arcBest}라운드` : '첫 도전!'; if(v == null) return '첫 도전!'; return id === 'flash' ? `최고 평균 ${v}ms` : id === 'num' || id === 'pair' ? `최고 ${(v/1000).toFixed(1)}초` : id === 'squir' ? `최고 ${v}마리` : `최고 ${v}점`; }
+function arcPay(){ if(S.gold < ARC_FEE){ toast(`골드가 부족해요 (${ARC_FEE}G)`, 'warn'); return false; } S.gold -= ARC_FEE; S.stats.arcade++; afterChange(); return true; }
+// 기록 저장 + 상금. lowBetter: 시간처럼 작을수록 좋은 기록
+function arcEnd(id, score, prize, label, lowBetter){
+  S.stats.arcBests = S.stats.arcBests || {}; const old = S.stats.arcBests[id];
+  const best = old == null || (lowBetter ? score < old : score > old); if(best) S.stats.arcBests[id] = score;
+  S.gold += prize; afterChange(); if(screen === 'arcade') renderArcadeList();
+  if(prize) sndFan(); else sndNo();
+  modal(`<div class="nq"><h2>${label}</h2>${best ? '<div class="nq-tag">🏅 새 최고 기록!</div>' : ''}<p style="margin-top:6px">${prize ? `상금 <b>🪙${prize}</b>` : '아쉽게 상금은 없어요. 다시 도전!'}</p></div>`);
+}
+function arcSnow(){
+  if(!arcPay()) return;
+  const m = modal(`<h2>❄️ 눈송이 잡기 <span class="arc-hud" id="as-hud">20초 · 0점</span></h2><div class="arc-field" id="as-f"></div><p class="arc-tip">눈송이 +1 · 반짝 눈송이 +3 · 🔥 불씨는 −2</p>`, 'wide', () => end(true));
+  const f = m.querySelector('#as-f'); let score = 0, left = 20, over = false;
+  const hud = () => m.querySelector('#as-hud').textContent = `${left}초 · ${score}점`;
+  const spawn = () => { if(over) return; const r = Math.random(), k = r < .12 ? 'gold' : r < .24 ? 'fire' : 'n';
+    const el = document.createElement('button'); el.className = 'as-it ' + k; el.textContent = k === 'fire' ? '🔥' : '❅'; const dur = 2400 + Math.random()*1600;
+    el.style.cssText = `left:${5 + Math.random()*88}%;animation-duration:${dur}ms`; f.appendChild(el); setTimeout(() => el.remove(), dur);
+    el.onpointerdown = e => { e.preventDefault(); if(over) return; score += k === 'gold' ? 3 : k === 'fire' ? -2 : 1; score = Math.max(0, score); beep(k === 'fire' ? 200 : 900 + Math.random()*300, .06); el.classList.add('pop'); el.onpointerdown = null; setTimeout(() => el.remove(), 200); hud(); };
+    setTimeout(spawn, 260 + Math.random()*320); };
+  const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); spawn();
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 15 ? Math.min(300, (score - 10)*10) : 0; arcEnd('snow', score, prize, `❄️ ${score}점!`); }
+}
+function arcSquirrel(){
+  if(!arcPay()) return;
+  const m = modal(`<h2>🐿️ 다람쥐 잡기 <span class="arc-hud" id="aq-hud">20초 · 0마리</span></h2><div class="aq-grid">${Array.from({length:9}, (_,i) => `<button class="aq-h" data-i="${i}"><span></span></button>`).join('')}</div><p class="arc-tip">다람쥐 +1 · 🦉 부엉이는 자는 중이니 누르지 마세요 (−1)</p>`, '', () => end(true));
+  const holes = [...m.querySelectorAll('.aq-h')]; let score = 0, left = 20, over = false;
+  const hud = () => m.querySelector('#aq-hud').textContent = `${left}초 · ${score}마리`;
+  const pop = () => { if(over) return; const free = holes.filter(h => !h.dataset.k); if(free.length){ const h = free[Math.floor(Math.random()*free.length)], owl = Math.random() < .2;
+      h.dataset.k = owl ? 'owl' : 'sq'; h.querySelector('span').textContent = owl ? '🦉' : '🐿️'; h.classList.add('up'); iconize && iconize(h);
+      const stay = Math.max(550, 1100 - (20 - left)*25); setTimeout(() => { if(h.dataset.k){ delete h.dataset.k; h.classList.remove('up'); } }, stay); }
+    setTimeout(pop, Math.max(330, 700 - (20 - left)*15)); };
+  holes.forEach(h => h.onpointerdown = e => { e.preventDefault(); if(over || !h.dataset.k) return; if(h.dataset.k === 'sq'){ score++; beep(1000, .07); } else { score = Math.max(0, score - 1); beep(220, .12); } delete h.dataset.k; h.classList.remove('up'); h.classList.add('hit'); setTimeout(() => h.classList.remove('hit'), 200); hud(); });
+  const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); pop();
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 12 ? Math.min(300, (score - 8)*15) : 0; arcEnd('squir', score, prize, `🐿️ ${score}마리!`); }
+}
+function arcPair(){
+  if(!arcPay()) return;
+  const em = ['🌲','⛄','🦊','🦉','🎁','🔔'], deck = [...em, ...em].sort(() => Math.random()-.5);
+  const m = modal(`<h2>🃏 짝 맞추기 <span class="arc-hud" id="ap-hud">0.0초</span></h2><div class="ap-grid">${deck.map((e,i) => `<button class="ap-c" data-i="${i}"><span class="bk">❅</span><span class="fr">${e}</span></button>`).join('')}</div>`, '', () => end(true));
+  iconize && iconize(m);
+  const cs = [...m.querySelectorAll('.ap-c')], t0 = performance.now(); let open = [], got = 0, over = false, lock = false;
+  const iv = setInterval(() => m.querySelector('#ap-hud').textContent = ((performance.now() - t0)/1000).toFixed(1) + '초', 100);
+  cs.forEach(c => c.onclick = () => { if(over || lock || c.classList.contains('on')) return; c.classList.add('on'); beep(700, .05); open.push(c);
+    if(open.length === 2){ const [a, b] = open; open = [];
+      if(deck[+a.dataset.i] === deck[+b.dataset.i]){ got++; a.classList.add('ok'); b.classList.add('ok'); beep(1200, .1); if(got === em.length) setTimeout(() => end(false), 400); }
+      else { lock = true; setTimeout(() => { a.classList.remove('on'); b.classList.remove('on'); lock = false; }, 650); } } });
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < em.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 15000 ? 300 : ms < 22000 ? 200 : ms < 32000 ? 120 : 0; arcEnd('pair', ms, prize, `🃏 ${(ms/1000).toFixed(1)}초!`, true); }
+}
+function arcNum(){
+  if(!arcPay()) return;
+  const nums = Array.from({length:16}, (_,i) => i+1).sort(() => Math.random()-.5);
+  const m = modal(`<h2>🔢 1부터 16까지 <span class="arc-hud" id="an-hud">0.0초</span></h2><div class="an-grid">${nums.map(n => `<button class="an-c" data-n="${n}">${n}</button>`).join('')}</div><p class="arc-tip">다음 숫자: <b id="an-next">1</b></p>`, '', () => end(true));
+  const t0 = performance.now(); let want = 1, over = false;
+  const iv = setInterval(() => m.querySelector('#an-hud').textContent = ((performance.now() - t0)/1000).toFixed(1) + '초', 100);
+  m.querySelectorAll('.an-c').forEach(c => c.onpointerdown = e => { e.preventDefault(); if(over) return; const n = +c.dataset.n;
+    if(n === want){ c.classList.add('ok'); beep(500 + n*40, .05); want++; m.querySelector('#an-next').textContent = want; if(want > 16) end(false); }
+    else { c.classList.add('no'); beep(200, .08); setTimeout(() => c.classList.remove('no'), 250); } });
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && want <= 16) return; const ms = Math.round(performance.now() - t0); const prize = ms < 12000 ? 300 : ms < 18000 ? 200 : ms < 26000 ? 120 : 0; arcEnd('num', ms, prize, `🔢 ${(ms/1000).toFixed(1)}초!`, true); }
+}
+function arcFlash(){
+  if(!arcPay()) return;
+  const m = modal(`<h2>⚡ 번개 반응 <span class="arc-hud" id="af-hud">1 / 5</span></h2><button class="af-pad" id="af-p">준비…</button><p class="arc-tip">노란 불이 켜지면 바로 누르세요! 너무 빨리 누르면 다시 해요.</p>`, '', () => end(true));
+  const pad = m.querySelector('#af-p'); let tries = [], state = 'wait', t1 = 0, to = 0, over = false;
+  const arm = () => { state = 'wait'; pad.className = 'af-pad'; pad.textContent = '기다려요…'; m.querySelector('#af-hud').textContent = `${tries.length+1} / 5`;
+    to = setTimeout(() => { state = 'go'; t1 = performance.now(); pad.className = 'af-pad go'; pad.textContent = '지금!'; beep(1400, .05); }, 900 + Math.random()*2200); };
+  pad.onpointerdown = e => { e.preventDefault(); if(over) return;
+    if(state === 'wait'){ clearTimeout(to); pad.className = 'af-pad early'; pad.textContent = '앗, 너무 빨라요! 다시'; sndNo(); state = 'pause'; setTimeout(arm, 900); }
+    else if(state === 'go'){ const ms = Math.round(performance.now() - t1); tries.push(ms); state = 'pause'; pad.className = 'af-pad done'; pad.textContent = `${ms}ms`; beep(900, .06); setTimeout(() => tries.length >= 5 ? end(false) : arm(), 700); } };
+  arm();
+  function end(closed){ if(over) return; over = true; clearTimeout(to); if(!closed) m.remove(); if(closed && tries.length < 5) return; const avg = Math.round(tries.reduce((a,b)=>a+b,0)/tries.length); const prize = avg < 300 ? 300 : avg < 380 ? 200 : avg < 480 ? 120 : 0; arcEnd('flash', avg, prize, `⚡ 평균 ${avg}ms!`, true); }
+}
+
 function startArcade(){
-  if(S.gold < 200) return toast('골드가 부족해요 (200G)', 'warn');
-  S.gold -= 200; S.stats.arcade++; afterChange();
+  if(!arcPay()) return;
   const pos = [[60,90],[140,70],[215,95],[275,150],[380,135],[430,230],[320,245]];
   const m = modal(`<h2>✨ 별자리 따라 잇기</h2><p id="sbmsg" style="margin-bottom:6px">별이 반짝이는 순서를 잘 보세요!</p><div id="star-board">${pos.map((p,i)=>`<div class="sb-star" data-i="${i}" style="left:${p[0]+40}px;top:${p[1]+10}px">⭐</div>`).join('')}</div><p id="sbround" style="text-align:center;font-weight:800"></p>`, 'wide', () => done(true));
   const stars = [...m.querySelectorAll('.sb-star')], seq = []; let input = [], round = 0, busy = true, ended = false;
   const flash = (i, d=380) => new Promise(r => { stars[i].classList.add('lit'); beep(440 + i*90, .2); setTimeout(() => { stars[i].classList.remove('lit'); setTimeout(r, 140); }, d); });
   const next = async () => { round++; seq.push(Math.floor(Math.random()*7)); input = []; busy = true; m.querySelector('#sbround').textContent = `라운드 ${round}`; m.querySelector('#sbmsg').textContent = '잘 보세요...'; await new Promise(r=>setTimeout(r,500)); for(const i of seq) await flash(i); busy = false; m.querySelector('#sbmsg').textContent = '이제 같은 순서로 눌러요!'; };
-  const done = (closed) => { if(ended) return; ended = true; const rounds = round - 1; const prize = rounds >= 3 ? (rounds-2)*150 : 0; S.gold += prize; S.stats.arcBest = Math.max(S.stats.arcBest, rounds); afterChange(); if(!closed){ m.remove(); } toast(`✨ ${rounds}라운드 성공 · 상금 🪙${prize}`, prize?'gold':''); };
+  const done = (closed) => { if(ended) return; ended = true; const rounds = round - 1; const prize = rounds >= 3 ? Math.min(400, (rounds-2)*100) : 0; S.gold += prize; S.stats.arcBest = Math.max(S.stats.arcBest, rounds); afterChange(); if(!closed){ m.remove(); } toast(`✨ ${rounds}라운드 성공 · 상금 🪙${prize}`, prize?'gold':''); };
   stars.forEach(s => s.onclick = async () => {
     if(busy) return; const i = +s.dataset.i; await flash(i, 160); input.push(i);
     if(seq[input.length-1] !== i){ sndNo(); m.querySelector('#sbmsg').textContent = '앗, 순서가 달라요!'; busy = true; setTimeout(() => done(false), 700); return; }
@@ -2898,7 +3014,7 @@ function render(){
   if(screen === 'zone') renderZone();
   if(screen === 'eco') renderEco();
   if(screen === 'chal') $('#chal-best').textContent = `최고 기록 ${S.stats.chalBest}문제`;
-  if(screen === 'arcade') $('#arc-best').textContent = `최고 기록 ${S.stats.arcBest}라운드 · 가진 골드 🪙${fmt(S.gold)}`;
+  if(screen === 'arcade'){ $('#arc-best').textContent = `가진 골드 🪙${fmt(S.gold)}`; if(!$('#arc-list').children.length) renderArcadeList(); }
 }
 function afterChange(full=true){ checkQuest(); checkAchs(); if(full) render(); else renderTop(); save(); }
 
@@ -3002,7 +3118,7 @@ function init(){
   $('#btn-zoom').onclick = () => { if(S.zoom > 1.01){ S.zoom = 1; S.panX = S.panY = 0; applyView(); } else { const r = $('#map').getBoundingClientRect(); zoomAt(1.8, r.x + r.width/2, r.y + r.height/2); } save(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
-  $('#arc-go').onclick = startArcade;
+  renderArcadeList();
   $('#quest').onclick = e => { const q0 = curQuest(); if(q0 && !q0.deliver && S.qReady) return completeQuest(); if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) questPopup(q); };
   // 🧪 숨은 테스트 충전: 테스트 모드일 때 골드 숫자를 빠르게 5번 누르면 골드·자원 가득 (TEST_EASY를 끄면 사라져요)
   { let taps = [], g = $('#t-gold').closest('.st');
