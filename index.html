@@ -596,6 +596,21 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .skk.ok{max-width:none;flex:1.6;font-size:16px;background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6}
 .modal:has(.skb) #cs{display:none}
 .bm-total{margin:12px 0 10px;font-size:16px;color:#22304f;text-align:center}.bm-total b{font-size:18px}
+/* 꼭대기 별 연출 */
+#starfx{position:fixed;inset:0;z-index:900;pointer-events:auto}
+.sfx-star{position:fixed;display:flex;align-items:center;justify-content:center;font-size:40px;filter:drop-shadow(0 0 10px #fde68a) drop-shadow(0 0 22px rgba(253,224,71,.8));pointer-events:none}
+.sfx-star img{width:100%;height:100%}
+.sfx-star.land{animation:sfxland .52s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes sfxland{0%{transform:translate(-50%,-50%) translateY(-60px) scale(1.5) rotate(-25deg)}55%{transform:translate(-50%,-50%) translateY(-70px) scale(1.7) rotate(10deg)}85%{transform:translate(-50%,-50%) translateY(4px) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}
+.sfx-tr{position:fixed;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle,#fff,#fde68a 45%,transparent 70%);animation:sfxtr .9s ease-out forwards;pointer-events:none}
+@keyframes sfxtr{to{opacity:0;transform:scale(.3) translateY(8px)}}
+.sfx-ring{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid #fde68a;box-shadow:0 0 24px #fde68a;animation:sfxring .9s ease-out forwards;pointer-events:none}
+@keyframes sfxring{to{transform:scale(14);opacity:0}}
+.sfx-sp{position:fixed;width:9px;height:9px;margin:-4px 0 0 -4px;background:#fff7c2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:sfxsp 1.1s ease-out forwards;pointer-events:none}
+@keyframes sfxsp{to{transform:translate(var(--dx),var(--dy)) scale(1.8) rotate(90deg);opacity:0}}
+#mapwrap.shake{animation:mshake .45s ease-out}
+@keyframes mshake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+#map .tstar{filter:drop-shadow(0 0 8px #fde68a)}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -1522,12 +1537,13 @@ function drawBody(g, b){
     }
     const bx = base[0] - W/2;
     const tree = b.id === 'worldtree';
-    if(tree) sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: S.treeLit ? 1 : .25}, g);
+    const litNow = S.treeLit && !treeShow;
+    if(tree){ TREE_POS = {cx:base[0], bottom, W, H, rot:!!b.rot}; sv('ellipse', {cx:base[0], cy:bottom-H*.55, rx:W*.75, ry:H*.6, fill:'url(#tglow)', opacity: litNow ? 1 : .25}, g); }
     const working = it.recipe && b.q > 0 && b.uid >= 0 && !(it.recipe.night && !S.night);
     const floaty = b.id === 'balloon';
     const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : floaty ? sv('g', {class:'bob', style:`animation-delay:-${(now() + b.uid*700) % 3600}ms`}, g) : g;
     const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, holder);
-    if(tree && !S.treeLit) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
+    if(tree && !litNow) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
     if(b.rot) im.setAttribute('transform', mirrorAttr(base[0]));
     if(working) workFx(g, b.id, base[0], bottom, W, H);
     if(SPLITMILL){ // 날개 그림이 따로 있으면 진짜로 돌려요 (가이드 2-K: 날개 중심 = 몸통 캔버스의 (50%, 36%))
@@ -1535,7 +1551,8 @@ function drawBody(g, b){
       const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, holder);
       sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
     } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
-    if(tree && S.treeLit) sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.14, fill:'url(#glow)'}, g);
+    if(tree && litNow){ sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.18, fill:'url(#glow)'}, g);
+      if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_tree_star){ const sz = W*.2; sv('image', {href:ART_DATA.fx_tree_star, x:base[0]-sz/2, y:bottom-H*.93-sz/2, width:sz, height:sz, class:'tstar'}, g); } }
     if(tree && S.ending >= 3){ if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_bud) sv('image', {href:ART_DATA.fx_bud, x:base[0]+W*.12, y:bottom-H*.74, width:W*.2, height:W*.2}, g); else svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸'); }
   } else if(it.tile){
     sv('polygon', {points:pts(foot), fill:it.c[0], stroke:'#3f6a63', 'stroke-width':1.5}, g);
@@ -1864,7 +1881,7 @@ function treePanel(b){
     const m = modal(`<h2>🌲 잠든 세계수</h2><p style="margin-bottom:10px">별빛 등불과 봄바람 풍차로 빛을 모아 꼭대기 별을 켜 주세요.</p>
       <div class="pbar" style="height:14px"><div style="width:${Math.min(100,S.light/10)}%;background:#fbbf24"></div></div><p style="margin:8px 0 14px;font-weight:800">💡 ${fmt(S.light)} / 1000</p>
       <button class="mbtn" id="lit" ${ok?'':'disabled'}>🌟 꼭대기 별 켜기</button>`);
-    m.querySelector('#lit').onclick = () => { m.close(); S.light -= 1000; S.treeLit = true; S.ending = Math.max(S.ending, 2); afterChange(); endingStar(); };
+    m.querySelector('#lit').onclick = () => { m.close(); S.light -= 1000; S.treeLit = true; S.ending = Math.max(S.ending, 2); treeShow = true; afterChange(); treeStarShow(() => endingStar()); };
     return;
   }
   if(S.ending < 3){
@@ -2658,6 +2675,59 @@ function startArcade(){
 }
 
 // ---------- 엔딩 ----------
+// ---------- 꼭대기 별 연출: 나무를 비추고, 별이 나무를 빙글빙글 돌아 올라가 꼭대기에 딱! ----------
+let treeShow = false, TREE_POS = null;
+function treeStarShow(done){
+  closeModals(); go('forest'); render();
+  const T = TREE_POS; if(!T){ treeShow = false; render(); return done(); }
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+  const block = document.createElement('div'); block.id = 'starfx'; document.body.appendChild(block);
+  // 1) 카메라를 세계수로
+  const bx = mapBox(), z0 = S.zoom, px0 = S.panX, py0 = S.panY;
+  const z1 = Math.min(ZOOM_MAX, Math.max(1.2, bx.h / (T.H*2.7)));
+  const tx = T.cx - (bx.x + bx.w/2), ty = (T.bottom - T.H*.62) - (bx.y + bx.h/2);
+  const toScreen = (x, y) => { const m = $('#map').getScreenCTM(); const p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y, m.a]; };
+  const t0 = performance.now();
+  const cam = now2 => { const p = Math.min(1, (now2 - t0)/1100), e = ease(p);
+    S.zoom = z0 + (z1 - z0)*e; S.panX = px0 + (tx - px0)*e; S.panY = py0 + (ty - py0)*e; clampPan(); applyView();
+    if(p < 1) requestAnimationFrame(cam); else setTimeout(climb, 250); };
+  requestAnimationFrame(cam);
+  // 2) 별이 나무를 감아 올라가요
+  const star = document.createElement('div'); star.className = 'sfx-star';
+  star.innerHTML = typeof ART_DATA !== 'undefined' && ART_DATA.fx_tree_star ? `<img src="${ART_DATA.fx_tree_star}" alt="">` : '⭐';
+  function climb(){
+    block.appendChild(star);
+    const D = 3400, turns = 2.6, c0 = performance.now(); let lastTrail = 0, lastNote = -1;
+    const notes = [523,587,659,698,784,880,988,1047];
+    const step = tnow => {
+      const p = Math.min(1, (tnow - c0)/D), e = ease(p);
+      const ang = 2*Math.PI*turns*e, r = T.W*.5*Math.pow(1 - e, .85);
+      const wx = T.cx + r*Math.sin(ang), wy = T.bottom - T.H*(.1 + .83*e) + r*.18*Math.cos(ang);
+      const [sx, sy, k] = toScreen(wx, wy), front = Math.cos(ang) > -.15, size = T.W*.2*k*(front ? 1 : .8);
+      star.style.cssText = `left:${sx}px;top:${sy}px;width:${size}px;height:${size}px;opacity:${front ? 1 : .55};transform:translate(-50%,-50%) rotate(${ang*57}deg)`;
+      if(tnow - lastTrail > 40){ lastTrail = tnow; const s2 = document.createElement('i'); s2.className = 'sfx-tr'; s2.style.cssText = `left:${sx}px;top:${sy}px`; block.appendChild(s2); setTimeout(() => s2.remove(), 900); }
+      const ni = Math.floor(e*notes.length); if(ni !== lastNote && ni < notes.length){ lastNote = ni; beep(notes[ni], .12, 'triangle', .04); }
+      if(p < 1) requestAnimationFrame(step); else land();
+    };
+    requestAnimationFrame(step);
+  }
+  // 3) 살짝 위로 솟았다가 꼭대기에 딱!
+  function land(){
+    const [sx, sy, k] = toScreen(T.cx, T.bottom - T.H*.93), size = T.W*.2*k;
+    star.style.cssText = `left:${sx}px;top:${sy}px;width:${size}px;height:${size}px`;
+    star.classList.add('land');
+    setTimeout(() => {
+      sndFan(); beep(1568, .3, 'sine', .07);
+      $('#mapwrap').classList.add('shake'); setTimeout(() => $('#mapwrap').classList.remove('shake'), 500);
+      const ring = document.createElement('i'); ring.className = 'sfx-ring'; ring.style.cssText = `left:${sx}px;top:${sy}px`; block.appendChild(ring);
+      for(let i = 0; i < 16; i++){ const sp = document.createElement('i'); sp.className = 'sfx-sp'; const a = i/16*2*Math.PI, d = 70 + Math.random()*60;
+        sp.style.cssText = `left:${sx}px;top:${sy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`; block.appendChild(sp); }
+      treeShow = false; render();
+      setTimeout(() => star.remove(), 200);
+      setTimeout(() => { block.remove(); done(); }, 2200);
+    }, 520);
+  }
+}
 function endingStar(){
   sndFan();
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'rgba(11,16,48,.92)';
