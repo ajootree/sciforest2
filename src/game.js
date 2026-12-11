@@ -1736,7 +1736,7 @@ function testTools(){
 }
 
 // ---------- 게임장 미니게임 ----------
-const ARC_FEE = 100;
+const ARC_FEE = 150; // 게임장은 골드 버는 곳이 아니라 쉬어 가는 곳: 입장 150G, 가장 잘해도 상금 200G
 const ARCADE = [
   {id:'memo',  e:'✨', n:'별자리 따라 잇기', d:'반짝이는 순서를 기억해요', run:() => startArcade()},
   {id:'snow',  e:'❄️', n:'눈송이 잡기',     d:'20초 동안 떨어지는 눈송이 톡톡!', run:() => arcSnow()},
@@ -1771,7 +1771,7 @@ function arcSnow(){
     el.onpointerdown = e => { e.preventDefault(); if(over) return; score += k === 'gold' ? 3 : k === 'fire' ? -2 : 1; score = Math.max(0, score); beep(k === 'fire' ? 200 : 900 + Math.random()*300, .06); el.classList.add('pop'); el.onpointerdown = null; setTimeout(() => el.remove(), 200); hud(); };
     setTimeout(spawn, 260 + Math.random()*320); };
   const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); spawn();
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 15 ? Math.min(300, (score - 10)*10) : 0; arcEnd('snow', score, prize, `❄️ ${score}점!`); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 15 ? Math.min(200, (score - 10)*8) : 0; arcEnd('snow', score, prize, `❄️ ${score}점!`); }
 }
 function arcSquirrel(){
   if(!arcPay()) return;
@@ -1784,7 +1784,7 @@ function arcSquirrel(){
     setTimeout(pop, Math.max(330, 700 - (20 - left)*15)); };
   holes.forEach(h => h.onpointerdown = e => { e.preventDefault(); if(over || !h.dataset.k) return; if(h.dataset.k === 'sq'){ score++; beep(1000, .07); } else { score = Math.max(0, score - 1); beep(220, .12); } delete h.dataset.k; h.classList.remove('up'); h.classList.add('hit'); setTimeout(() => h.classList.remove('hit'), 200); hud(); });
   const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); pop();
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 12 ? Math.min(300, (score - 8)*15) : 0; arcEnd('squir', score, prize, `🐿️ ${score}마리!`); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 12 ? Math.min(200, (score - 8)*12) : 0; arcEnd('squir', score, prize, `🐿️ ${score}마리!`); }
 }
 function arcPair(){
   if(!arcPay()) return;
@@ -1797,7 +1797,7 @@ function arcPair(){
     if(open.length === 2){ const [a, b] = open; open = [];
       if(deck[+a.dataset.i] === deck[+b.dataset.i]){ got++; a.classList.add('ok'); b.classList.add('ok'); beep(1200, .1); if(got === em.length) setTimeout(() => end(false), 400); }
       else { lock = true; setTimeout(() => { a.classList.remove('on'); b.classList.remove('on'); lock = false; }, 650); } } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < em.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 15000 ? 300 : ms < 22000 ? 200 : ms < 32000 ? 120 : 0; arcEnd('pair', ms, prize, `🃏 ${(ms/1000).toFixed(1)}초!`, true); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < em.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 15000 ? 200 : ms < 22000 ? 130 : ms < 32000 ? 70 : 0; arcEnd('pair', ms, prize, `🃏 ${(ms/1000).toFixed(1)}초!`, true); }
 }
 function arcNum(){
   if(!arcPay()) return;
@@ -1808,7 +1808,7 @@ function arcNum(){
   m.querySelectorAll('.an-c').forEach(c => c.onpointerdown = e => { e.preventDefault(); if(over) return; const n = +c.dataset.n;
     if(n === want){ c.classList.add('ok'); beep(500 + n*40, .05); want++; m.querySelector('#an-next').textContent = want; if(want > 16) end(false); }
     else { c.classList.add('no'); beep(200, .08); setTimeout(() => c.classList.remove('no'), 250); } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && want <= 16) return; const ms = Math.round(performance.now() - t0); const prize = ms < 12000 ? 300 : ms < 18000 ? 200 : ms < 26000 ? 120 : 0; arcEnd('num', ms, prize, `🔢 ${(ms/1000).toFixed(1)}초!`, true); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && want <= 16) return; const ms = Math.round(performance.now() - t0); const prize = ms < 12000 ? 200 : ms < 18000 ? 130 : ms < 26000 ? 70 : 0; arcEnd('num', ms, prize, `🔢 ${(ms/1000).toFixed(1)}초!`, true); }
 }
 function arcFlash(){
   if(!arcPay()) return;
@@ -1820,7 +1820,7 @@ function arcFlash(){
     if(state === 'wait'){ clearTimeout(to); pad.className = 'af-pad early'; pad.textContent = '앗, 너무 빨라요! 다시'; sndNo(); state = 'pause'; setTimeout(arm, 900); }
     else if(state === 'go'){ const ms = Math.round(performance.now() - t1); tries.push(ms); state = 'pause'; pad.className = 'af-pad done'; pad.textContent = `${ms}ms`; beep(900, .06); setTimeout(() => tries.length >= 5 ? end(false) : arm(), 700); } };
   arm();
-  function end(closed){ if(over) return; over = true; clearTimeout(to); if(!closed) m.remove(); if(closed && tries.length < 5) return; const avg = Math.round(tries.reduce((a,b)=>a+b,0)/tries.length); const prize = avg < 300 ? 300 : avg < 380 ? 200 : avg < 480 ? 120 : 0; arcEnd('flash', avg, prize, `⚡ 평균 ${avg}ms!`, true); }
+  function end(closed){ if(over) return; over = true; clearTimeout(to); if(!closed) m.remove(); if(closed && tries.length < 5) return; const avg = Math.round(tries.reduce((a,b)=>a+b,0)/tries.length); const prize = avg < 300 ? 200 : avg < 380 ? 130 : avg < 480 ? 70 : 0; arcEnd('flash', avg, prize, `⚡ 평균 ${avg}ms!`, true); }
 }
 
 function startArcade(){
@@ -1830,7 +1830,7 @@ function startArcade(){
   const stars = [...m.querySelectorAll('.sb-star')], seq = []; let input = [], round = 0, busy = true, ended = false;
   const flash = (i, d=380) => new Promise(r => { stars[i].classList.add('lit'); beep(440 + i*90, .2); setTimeout(() => { stars[i].classList.remove('lit'); setTimeout(r, 140); }, d); });
   const next = async () => { round++; seq.push(Math.floor(Math.random()*7)); input = []; busy = true; m.querySelector('#sbround').textContent = `라운드 ${round}`; m.querySelector('#sbmsg').textContent = '잘 보세요...'; await new Promise(r=>setTimeout(r,500)); for(const i of seq) await flash(i); busy = false; m.querySelector('#sbmsg').textContent = '이제 같은 순서로 눌러요!'; };
-  const done = (closed) => { if(ended) return; ended = true; const rounds = round - 1; const prize = rounds >= 3 ? Math.min(400, (rounds-2)*100) : 0; S.gold += prize; S.stats.arcBest = Math.max(S.stats.arcBest, rounds); afterChange(); if(!closed){ m.remove(); } toast(`✨ ${rounds}라운드 성공 · 상금 🪙${prize}`, prize?'gold':''); };
+  const done = (closed) => { if(ended) return; ended = true; const rounds = round - 1; const prize = rounds >= 3 ? Math.min(200, (rounds-2)*60) : 0; S.gold += prize; S.stats.arcBest = Math.max(S.stats.arcBest, rounds); afterChange(); if(!closed){ m.remove(); } toast(`✨ ${rounds}라운드 성공 · 상금 🪙${prize}`, prize?'gold':''); };
   stars.forEach(s => s.onclick = async () => {
     if(busy) return; const i = +s.dataset.i; await flash(i, 160); input.push(i);
     if(seq[input.length-1] !== i){ sndNo(); m.querySelector('#sbmsg').textContent = '앗, 순서가 달라요!'; busy = true; setTimeout(() => done(false), 700); return; }
