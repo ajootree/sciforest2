@@ -25,7 +25,7 @@ function defState(){
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
       arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0, correct:0, zoneBest:0, cropKinds:{}},
-    treeLit:false, ending:0, achs:{}, achSeen:{},
+    treeLit:false, ending:0, treeDeco:{orn:[], lights:null}, achs:{}, achSeen:{},
     eco:{slots:Array(12).fill(null), p:0, h:0, c:0, gifts:0, good:false, everGood:false, everBad:false, giftTick:0, storm:0, status:'none'},
     introSeen:false, uid:1, zoom:1, panX:0, panY:0
   };
@@ -627,6 +627,7 @@ function drawBody(g, b){
       sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
     if(b.id === 'ecolodge' && S.eco.gifts > 0) readyBadge(g, base[0], bottom - H - 10, `🎁 선물 ${S.eco.gifts}`);
     } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
+    if(tree && S.ending >= 3 && S.treeDeco) drawTreeDeco(g, base[0] - W/2, bottom - H, W, H, !!b.rot);
     if(tree && litNow){ sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.18, fill:'url(#glow)'}, g);
       if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_tree_star){ const sz = W*.2; sv('image', {href:ART_DATA.fx_tree_star, x:base[0]-sz/2, y:bottom-H*.93-sz/2, width:sz, height:sz, class:'tstar'}, g); } }
     if(tree && S.ending >= 3){ if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_bud) sv('image', {href:ART_DATA.fx_bud, x:base[0]+W*.12, y:bottom-H*.74, width:W*.2, height:W*.2}, g); else svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸'); }
@@ -972,7 +973,8 @@ function treePanel(b){
     };
     return;
   }
-  modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요! 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
+  const mm = modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요! 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p><button class="mbtn" id="tdeco" style="width:100%;margin-top:14px">🎄 세계수 꾸미기 (전구·오너먼트)</button>`);
+  mm.querySelector('#tdeco').onclick = () => { mm.close(); treeDecoPanel(); };
 }
 function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
 function bulkHarvest(){
@@ -1879,6 +1881,60 @@ function startArcade(){
 }
 
 // ---------- 엔딩 ----------
+// ---------- 세계수 꾸미기 (엔딩 뒤 자유 플레이) ----------
+// 자리: 그림(여백 잘린 세계수) 안에서 가로·세로 비율
+const TREE_SLOTS = [[.28,.47],[.52,.45],[.76,.47],[.12,.60],[.36,.59],[.62,.58],[.88,.61],[.14,.73],[.40,.72],[.64,.73],[.86,.74]];
+const ORN = {
+  red:{n:'빨간 공', c:'#e23b3b'}, gold:{n:'금빛 공', c:'#f5b82e'}, blue:{n:'파란 공', c:'#3b82f6'}, silver:{n:'은빛 공', c:'#cbd5e1'},
+  purple:{n:'보라 공', c:'#a855f7'}, star:{n:'금별', c:'#fbbf24', star:true}, flake:{n:'눈꽃', c:'#ffffff', flake:true}
+};
+const ORN_COST = 50, LIGHT_COST = 300;
+const LIGHTS = {warm:{n:'따뜻한 금빛', c:['#ffd36b','#ffc14d']}, rainbow:{n:'무지개', c:['#ff5d5d','#ffd36b','#6bdc7b','#6bb8ff','#d58cff']}, ice:{n:'파란 눈빛', c:['#bfe6ff','#ffffff','#8fd0ff']}};
+function ornSVG(parent, x, y, r, k){
+  const o = ORN[k]; if(!o) return;
+  if(o.star){ const pts = Array.from({length:10}, (_,i) => { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r*1.1; return `${(x + rr*Math.cos(a)).toFixed(1)},${(y + rr*Math.sin(a)).toFixed(1)}`; }).join(' ');
+    sv('polygon', {points:pts, fill:o.c, stroke:'#b7791f', 'stroke-width':r*.12}, parent); return; }
+  if(o.flake){ for(let i = 0; i < 3; i++){ const a = i*Math.PI/3; sv('line', {x1:x - r*Math.cos(a), y1:y - r*Math.sin(a), x2:x + r*Math.cos(a), y2:y + r*Math.sin(a), stroke:'#fff', 'stroke-width':r*.28, 'stroke-linecap':'round'}, parent); } sv('circle', {cx:x, cy:y, r:r*.25, fill:'#dbeafe'}, parent); return; }
+  sv('line', {x1:x, y1:y - r*1.5, x2:x, y2:y - r*.9, stroke:'#c9a24a', 'stroke-width':r*.18}, parent);
+  sv('rect', {x:x - r*.32, y:y - r*1.15, width:r*.64, height:r*.35, rx:r*.08, fill:'#d4af37'}, parent);
+  sv('circle', {cx:x, cy:y, r, fill:o.c, stroke:'rgba(0,0,0,.18)', 'stroke-width':r*.1}, parent);
+  sv('circle', {cx:x - r*.35, cy:y - r*.35, r:r*.28, fill:'#fff', opacity:.65}, parent);
+}
+function drawTreeDeco(g, left, top, W, H, mir){
+  const X = f => left + W*(mir ? 1 - f : f), Y = f => top + H*f, D = S.treeDeco;
+  if(D.lights && LIGHTS[D.lights]){ const cols = LIGHTS[D.lights].c; let n = 0;
+    [[.40,.16,.84],[.53,.08,.92],[.66,.04,.96],[.78,.02,.98]].forEach(([y, a, b2]) => {
+      const x1 = X(a), x2 = X(b2), y1 = Y(y), sag = H*.035, steps = 9;
+      sv('path', {d:`M${x1} ${y1} Q${(x1+x2)/2} ${y1 + sag*2} ${x2} ${y1}`, fill:'none', stroke:'#3f5a3a', 'stroke-width':1.6, opacity:.8}, g);
+      for(let i = 1; i < steps; i++){ const t = i/steps, bx2 = (1-t)*(1-t)*x1 + 2*(1-t)*t*(x1+x2)/2 + t*t*x2, by = (1-t)*(1-t)*y1 + 2*(1-t)*t*(y1 + sag*2) + t*t*y1;
+        const c = cols[n % cols.length];
+        sv('circle', {cx:bx2, cy:by + 2, r:W*.022, fill:c, class:'tw', style:`animation-delay:-${(n*370) % 1600}ms;filter:drop-shadow(0 0 3px ${c})`}, g); n++; }
+    });
+  }
+  (D.orn||[]).forEach((k, i) => { if(k && TREE_SLOTS[i]) ornSVG(g, X(TREE_SLOTS[i][0]), Y(TREE_SLOTS[i][1]), W*.045, k); });
+}
+function treeDecoPanel(){
+  const D = S.treeDeco = S.treeDeco || {orn:[], lights:null}; let pick = 'red';
+  const art = typeof ART_DATA !== 'undefined' && ART_DATA.worldtree;
+  const m = modal(`<h2>🎄 세계수 꾸미기</h2><p style="font-size:13.5px;margin-bottom:8px">장식을 고르고 나무의 빈 자리(점선)를 눌러 달아요. 하나에 🪙${ORN_COST} · 다시 누르면 떼요.</p>
+    <div class="tdeco"><div class="td-tree">${art ? `<img src="${art}" alt="">` : '<div style="font-size:200px;text-align:center">🌲</div>'}<div class="td-slots"></div></div>
+      <div class="td-side"><div class="td-pal">${Object.entries(ORN).map(([k,o]) => `<button data-o="${k}" class="${k===pick?'on':''}"><svg viewBox="-12 -16 24 30" width="34" height="40"></svg><small>${o.n}</small></button>`).join('')}</div>
+      <div class="lbl" style="margin:12px 0 6px;font-weight:800">✨ 반짝이 전구 ${D.lights ? '' : `<small>(처음 한 번 🪙${LIGHT_COST})</small>`}</div>
+      <div class="td-lights">${Object.entries(LIGHTS).map(([k,l]) => `<button data-l="${k}" class="${D.lights===k?'on':''}"><span>${l.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${l.n}</button>`).join('')}${D.lights ? '<button data-l="off">끄기</button>' : ''}</div></div></div>`, 'wide');
+  m.querySelectorAll('.td-pal button').forEach(b => { const svg = b.querySelector('svg'); ornSVG(svg, 0, 4, 8, b.dataset.o); if(b.dataset.o === 'flake') svg.style.background = '#6b8fc4'; svg.style.borderRadius = '8px';
+    b.onclick = () => { pick = b.dataset.o; m.querySelectorAll('.td-pal button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  const slots = m.querySelector('.td-slots');
+  const drawSlots = () => { slots.innerHTML = TREE_SLOTS.map(([x,y], i) => `<button class="td-s ${D.orn[i]?'has':''}" data-i="${i}" style="left:${x*100}%;top:${y*100}%">${D.orn[i] ? `<svg viewBox="-12 -16 24 30" width="30" height="36"></svg>` : ''}</button>`).join('');
+    slots.querySelectorAll('.td-s').forEach(b => { const i = +b.dataset.i, svg = b.querySelector('svg'); if(svg) ornSVG(svg, 0, 4, 8, D.orn[i]);
+      b.onclick = () => { if(D.orn[i]){ D.orn[i] = null; beep(300, .05); }
+        else { if(S.gold < ORN_COST) return toast(`골드가 부족해요 (${ORN_COST}G)`, 'warn'); S.gold -= ORN_COST; D.orn[i] = pick; sndCoin(); }
+        afterChange(); drawSlots(); }; }); };
+  drawSlots();
+  m.querySelectorAll('.td-lights button').forEach(b => b.onclick = () => { const k = b.dataset.l;
+    if(k === 'off'){ D.lights = null; } else { if(!D.lightsBought){ if(S.gold < LIGHT_COST) return toast(`골드가 부족해요 (${LIGHT_COST}G)`, 'warn'); S.gold -= LIGHT_COST; D.lightsBought = true; sndFan(); } D.lights = k; }
+    afterChange(); m.close(); treeDecoPanel(); });
+}
+
 // ---------- 꼭대기 별 연출: 나무를 비추고, 별이 나무를 빙글빙글 돌아 올라가 꼭대기에 딱! ----------
 let treeShow = false, TREE_POS = null;
 function treeStarShow(done){

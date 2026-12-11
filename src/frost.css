@@ -275,3 +275,19 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .af-pad{display:block;width:100%;height:240px;margin-top:8px;border-radius:20px;border:0;font-size:30px;font-weight:900;color:#fff;background:#334155;touch-action:none}
 .af-pad.go{background:radial-gradient(circle,#fff7c2,#facc15 60%,#eab308);color:#713f12}.af-pad.early{background:#dc2626}.af-pad.done{background:#2563eb}
 .th-frost .modal .as-it{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;padding:0!important;min-width:0!important}.th-frost .modal .as-it.gold{color:#fde68a!important}
+/* 세계수 꾸미기 */
+.tdeco{display:flex;gap:16px;align-items:flex-start}
+.td-tree{position:relative;width:300px;flex-shrink:0;background:radial-gradient(circle at 50% 60%,#2d3f75,#18234a);border-radius:18px;padding:10px}
+.td-tree img{width:100%;display:block}
+.td-slots{position:absolute;inset:10px}
+.td-s{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.85);background:rgba(255,255,255,.18);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.td-s.has{border:0;background:none}
+.td-s:not(.has):active{background:rgba(255,255,255,.5)}
+.td-side{flex:1;min-width:0}
+.td-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.td-pal button,.td-lights button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:2px solid #c7d7ee;background:#fff;font-size:12px;font-weight:800;color:#22304f}
+.td-pal button.on,.td-lights button.on{border-color:#f59e0b;background:#fff7e0;box-shadow:0 0 0 2px rgba(245,158,11,.3)}
+.td-lights{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.td-lights button span{display:flex;gap:3px;margin-bottom:2px}.td-lights i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 5px currentColor}
+#map .tw{animation:twk 1.6s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.35}}
