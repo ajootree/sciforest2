@@ -219,3 +219,14 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .lk .mbtn{white-space:nowrap;padding:10px 14px}
 .qacts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .qacts .mbtn{width:100%;font-size:15.5px;padding:11px}
+/* 화면 키보드 */
+.skb{margin-top:12px;background:#e6eefa;border:2px solid #c7d7ee;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;user-select:none;touch-action:manipulation}
+.skr{display:flex;gap:5px;justify-content:center}
+.skk{flex:1;max-width:58px;height:46px;border-radius:10px;background:#fff;border:1.5px solid #b9cbe6;box-shadow:0 2px 0 #a8bcdc;font-size:20px;font-weight:800;color:#1e2b4d;padding:0}
+.skk:active{transform:translateY(2px);box-shadow:none;background:#dbe8fb}
+.skk.num{height:38px;font-size:16px;color:#4b5f86;background:#f3f7fd}
+.skk.sh,.skk.bs{max-width:74px;flex:1.4;background:#d3e1f5;font-size:18px}
+.skk.sh.on{background:#5b86c9;color:#fff}
+.skk.sp{max-width:none;flex:4;font-size:15px}
+.skk.ok{max-width:none;flex:1.6;font-size:16px;background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6}
+.modal:has(.skb) #cs{display:none}

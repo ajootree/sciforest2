@@ -1578,6 +1578,54 @@ function achDetail(id, parent){
 }
 
 // ---------- 혹한 챌린지 ----------
+// ---------- 화면 키보드 (두벌식 한글) ----------
+// 태블릿 자체 키보드가 올라오면 화면이 줄었다 늘었다 해서, 게임 안 키보드로 입력해요
+const HG = {
+  CHO:'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG:'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG:' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ',
+  V2:{'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'},
+  J2:{'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'}
+};
+function hangulCompose(keys){
+  let out = '', c = null; // c = {cho, jung, jp:[받침 낱자]}
+  const isV = k => HG.JUNG.includes(k), isC = k => HG.CHO.includes(k) || HG.JONG.includes(k) && k !== ' ';
+  const flush = () => { if(!c) return; if(c.cho && c.jung){ const jong = c.jp.length === 2 ? HG.J2[c.jp.join('')] : (c.jp[0] || ' '); out += String.fromCharCode(0xAC00 + (HG.CHO.indexOf(c.cho)*21 + HG.JUNG.indexOf(c.jung))*28 + HG.JONG.indexOf(jong)); } else out += (c.cho || '') + (c.jung || ''); c = null; };
+  for(const k of keys){
+    if(isV(k)){
+      if(!c) c = {jung:k, jp:[]};
+      else if(c.cho && !c.jung) c.jung = k;
+      else if(c.jung && !c.jp.length && HG.V2[c.jung + k]) c.jung = HG.V2[c.jung + k];
+      else if(c.jp.length){ const mv = c.jp.pop(); flush(); c = {cho:mv, jung:k, jp:[]}; }
+      else { flush(); c = {jung:k, jp:[]}; }
+    } else if(isC(k)){
+      if(c && c.cho && c.jung && !c.jp.length && HG.JONG.includes(k)) c.jp = [k];
+      else if(c && c.cho && c.jung && c.jp.length === 1 && HG.J2[c.jp[0] + k]) c.jp.push(k);
+      else { flush(); c = {cho:k, jp:[]}; }
+    } else { flush(); out += k; }
+  }
+  flush(); return out;
+}
+function screenKeyboard(inp, onEnter){
+  const SH = {'ㅂ':'ㅃ','ㅈ':'ㅉ','ㄷ':'ㄸ','ㄱ':'ㄲ','ㅅ':'ㅆ','ㅐ':'ㅒ','ㅔ':'ㅖ'};
+  const rows = ['1234567890','ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','⇧ㅋㅌㅊㅍㅠㅜㅡ⌫'];
+  const kb = document.createElement('div'); kb.className = 'skb';
+  let keys = [], prefix = '', shift = false;
+  const draw = () => { kb.innerHTML = rows.map(r => `<div class="skr">${[...r].map(k => { const v = shift && SH[k] ? SH[k] : k; return `<button class="skk ${k==='⇧'?'sh'+(shift?' on':''):''} ${k==='⌫'?'bs':''} ${/\d/.test(k)?'num':''}" data-k="${v}">${v}</button>`; }).join('')}</div>`).join('') + `<div class="skr"><button class="skk sp" data-k=" ">띄어쓰기</button><button class="skk ok" data-k="⏎">확인 ✓</button></div>`; };
+  const sync = () => { inp.value = prefix + hangulCompose(keys); };
+  kb.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.skk'); if(!b) return; e.preventDefault();
+    const k = b.dataset.k; beep(880, .025, 'sine', .025);
+    if(k === '⇧'){ shift = !shift; draw(); return; }
+    if(k === '⌫'){ if(keys.length) keys.pop(); else prefix = prefix.slice(0, -1); }
+    else if(k === '⏎'){ return onEnter(); }
+    else { keys.push(k); if(shift){ shift = false; draw(); } }
+    sync();
+  });
+  // 컴퓨터 키보드로 직접 쳐도 되게: 직접 친 내용은 앞부분으로 두고 이어서 화면 키보드 입력
+  inp.addEventListener('input', () => { prefix = inp.value; keys = []; });
+  if(matchMedia('(pointer:coarse)').matches){ inp.readOnly = true; inp.setAttribute('inputmode', 'none'); }
+  draw(); return kb;
+}
+
 function startChallenge(){
   S.stats.chal++; afterChange();
   let lives = 3, score = 0, first = true;
@@ -1586,7 +1634,9 @@ function startChallenge(){
     if(qi >= pool.length){ qi = 0; pool.sort(() => Math.random()-.5); }
     const q = pool[qi++];
     const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div><div class="q-text">${q.q}</div><input class="q-input" id="ci" placeholder="정답을 써 보세요" autocomplete="off"><div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, 'quiz', () => finish());
-    const inp = m.querySelector('#ci'); setTimeout(() => inp.focus(), 50);
+    const inp = m.querySelector('#ci');
+    const kb = screenKeyboard(inp, () => submit()); m.querySelector('.modal').appendChild(kb);
+    if(!matchMedia('(pointer:coarse)').matches) setTimeout(() => inp.focus(), 50);
     const submit = () => {
       const v = inp.value.replace(/\s/g,''); if(!v) return;
       const ok = (TEST_EASY && v === '1') || q.a.some(a => a.replace(/\s/g,'') === v);
