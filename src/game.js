@@ -20,7 +20,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:4, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -113,7 +113,7 @@ function envScore(){
 function skyStage(){ if(S.ending >= 3) return 3; if(reached('q_deliver1')) return 2; if(reached('q_green')) return 1; return 0; }
 function itemOf(id){
   if(IT[id]) return IT[id];
-  if(id.startsWith('t_')){ const a = ACHS.find(x => 't_'+x.id === id); if(a) return {id, cat:'trophy', name:a.trophy+' 트로피', e:a.e, w:1, d:1, h:0, env:50, desc:a.title+' 업적 기념 트로피'}; }
+  if(id.startsWith('t_')){ const a = ACHS.find(x => 't_'+x.id === id); if(a) return {id, cat:'trophy', name:a.trophy+' 트로피', e:a.e, w:2, d:2, h:0, env:50, desc:a.title+' 업적 기념 트로피'}; }
   return null;
 }
 function fp(b){ const it = itemOf(b.id); return b.rot ? [it.d, it.w] : [it.w, it.d]; }
@@ -526,7 +526,7 @@ function drawBody(g, b){
     let W, H, bottom;
     if(boxed){ W = W0*1.05; H = W; bottom = bottomV; }
     else {
-      const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? 1.6 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
+      const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? .8 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
       const k = Math.min(maxW/dim[0], maxH/dim[1]); W = dim[0]*k; H = dim[1]*k;
       bottom = base[1] + (bottomV - base[1])*.5;
       sv('ellipse', {cx:base[0], cy:bottom-2, rx:Math.min(W*.5, W0*.38), ry:Math.min(W*.5, W0*.38)*.42, fill:'rgba(40,55,100,.18)'}, g);
@@ -1498,7 +1498,7 @@ function applyDemo(){
   S.buildings.filter(b => b.id==='telescope')[0].done = 3;
   // 업적: 대부분 받음, 3개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
-  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, 15, 19+k));
+  ['owl','stars','spring','chain','snowmen','polaris'].forEach((id,k) => add('t_'+id, 15+2*(k%2), 18+2*Math.floor(k/2)));
   ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
   // 생태 숲: 균형 좋음
   S.eco.slots = ['h_grass','h_grass','h_pine','h_moss','h_rabbit','h_squirrel','h_sparrow','h_fox','h_owl','h_mush','h_worm','h_bear'];
@@ -1668,9 +1668,9 @@ function loadArt(){
 }
 
 // 예전 저장(작은 칸 크기)의 건물을 새 크기로 다시 놓기: 자리가 없으면 근처 빈자리, 그래도 없으면 가방으로
-// 칸 크기 바뀐 예전 저장 정리 (sizeVer 4: 온실·화단 2×2). 겹치면 근처 빈자리로, 자리가 없으면 가방으로
+// 칸 크기 바뀐 예전 저장 정리 (sizeVer 5: 온실·화단·트로피 2×2). 겹치면 근처 빈자리로, 자리가 없으면 가방으로
 function fixSizes(){
-  if(S.sizeVer === 4) return;
+  if(S.sizeVer === 5) return;
   const old = S.buildings; S.buildings = []; let moved = 0;
   old.forEach(b => {
     let spot = null;
@@ -1682,8 +1682,8 @@ function fixSizes(){
     else if(b.id !== 'worldtree'){ S.stored[b.id] = (S.stored[b.id]||0) + 1; moved++; }
     else S.buildings.push(b);
   });
-  S.sizeVer = 4; save();
-  if(moved) setTimeout(() => toast(`🎒 온실·화단이 넓어져서 자리가 모자란 ${moved}개는 가방에 넣어 두었어요`), 1500);
+  S.sizeVer = 5; save();
+  if(moved) setTimeout(() => toast(`🎒 온실·화단·트로피 자리가 넓어져서 자리가 모자란 ${moved}개는 가방에 넣어 두었어요`), 1500);
 }
 function init(){
   if(DEMO && !S.introSeen) applyDemo();
