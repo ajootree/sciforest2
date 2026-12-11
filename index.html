@@ -1310,42 +1310,42 @@ function drawBed(g, b, w, d){
   const own = new Set(); for(let i=0;i<w;i++) for(let j=0;j<d;j++) own.add((b.x+i)+','+(b.y+j));
   const set = b.uid < 0 ? own : (BED[b.id] || own);
   const has = (i,j) => set.has(i+','+j);
-  const Hh = gh ? 8 : 6, up = p => [p[0], p[1]-Hh];
-  const cells = [...own].map(k => k.split(',').map(Number));
-  // 흙
+  const Hh = 7, up = p => [p[0], p[1]-Hh];
+  const cells = [...own].map(k => k.split(',').map(Number)).sort((p,q) => (p[0]+p[1]) - (q[0]+q[1]));
+  const A = k => typeof ART_DATA !== 'undefined' && ART_DATA[k];
+  // 흙 (조금 올라온 두둑)
+  cells.forEach(([i,j]) => sv('polygon', {points:pts([up(P(i,j)),up(P(i+1,j)),up(P(i+1,j+1)),up(P(i,j+1))]), fill: gh ? ((i+j)%2 ? '#7c5538' : '#77512f') : ((i+j)%2 ? '#6e5a44' : '#6a563f')}, g));
+  // 뒤쪽 테두리(눈 덮인 나무 턱)
+  const rim = (a, c) => { sv('line', {x1:a[0], y1:a[1], x2:c[0], y2:c[1], stroke:'#b07c4f', 'stroke-width':5, 'stroke-linecap':'round'}, g);
+    sv('line', {x1:a[0], y1:a[1]-2, x2:c[0], y2:c[1]-2, stroke:'#ffffff', 'stroke-width':3.5, 'stroke-linecap':'round'}, g); };
+  cells.forEach(([i,j]) => { const T = up(P(i,j)), Rr = up(P(i+1,j)), L = up(P(i,j+1));
+    if(!has(i,j-1)) rim(T, Rr); if(!has(i-1,j)) rim(L, T); });
+  // 작물·꽃 (뒤에서 앞으로)
   cells.forEach(([i,j]) => {
-    sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill: gh ? ((i+j)%2 ? '#7d5c40' : '#76563b') : '#6f5a45'}, g);
-    if(gh){ const a = P(i+.5,j+.15), c = P(i+.5,j+.85); sv('line', {x1:P(i+.15,j+.5)[0], y1:P(i+.15,j+.5)[1], x2:P(i+.85,j+.5)[0], y2:P(i+.85,j+.5)[1], stroke:'rgba(255,255,255,.12)', 'stroke-width':2}, g); }
-  });
-  // 작물·꽃
-  cells.forEach(([i,j]) => {
-    const c = P(i+.5, j+.5);
+    const c = P(i+.5, j+.5); c[1] -= Hh;
     if(gh){
       if(!b.crop) return;
-      drawCrop(g, c, b.crop);
-    } else drawFlower(g, c, b.flower, i+j);
+      const cp = cropOf(b.crop.type), pr = b.crop.prog;
+      const key = pr >= 100 ? 'crop_' + cp.id : pr >= 50 ? 'crop_' + cp.id : 'crop_sprout';
+      if(A(key)){
+        const size = pr >= 100 ? 40 : pr >= 50 ? 27 : 20, dm = ART_DIM[key] || [1,1], k = size / Math.max(dm[0], dm[1]);
+        sv('ellipse', {cx:c[0], cy:c[1]+1, rx:size*.32, ry:size*.12, fill:'rgba(40,25,10,.25)'}, g);
+        sv('image', {href:A(key), x:c[0]-dm[0]*k/2, y:c[1]+2-dm[1]*k, width:dm[0]*k, height:dm[1]*k, opacity: pr >= 100 || pr < 50 ? 1 : .92}, g);
+      } else drawCrop(g, c, b.crop);
+    } else {
+      let f = FLOWERS.find(x => x.id === b.flower) || FLOWERS[0]; if(f.id === 'mix') f = FLOWERS[(i+j) % 6];
+      const key = 'flower_' + f.id;
+      if(A(key)){ const dm = ART_DIM[key] || [1,1], k = 36 / Math.max(dm[0], dm[1]);
+        sv('image', {href:A(key), x:c[0]-dm[0]*k/2, y:c[1]+3-dm[1]*k, width:dm[0]*k, height:dm[1]*k}, g); }
+      else drawFlower(g, c, b.flower, i+j);
+    }
   });
-  // 유리 지붕(온실만): 칸 경계에 옅은 창틀 선
-  if(gh) cells.forEach(([i,j]) => {
-    sv('polygon', {points:pts([up(P(i,j)),up(P(i+1,j)),up(P(i+1,j+1)),up(P(i,j+1))]), fill:'rgba(200,232,255,.28)'}, g);
-    if(has(i+1,j)) sv('line', {x1:up(P(i+1,j))[0], y1:up(P(i+1,j))[1], x2:up(P(i+1,j+1))[0], y2:up(P(i+1,j+1))[1], stroke:'rgba(255,255,255,.55)', 'stroke-width':1.2}, g);
-    if(has(i,j+1)) sv('line', {x1:up(P(i,j+1))[0], y1:up(P(i,j+1))[1], x2:up(P(i+1,j+1))[0], y2:up(P(i+1,j+1))[1], stroke:'rgba(255,255,255,.55)', 'stroke-width':1.2}, g);
-  });
-  // 바깥 테두리: 앞쪽은 나무 벽, 위에는 눈 덮인 틀
-  const wood = gh ? ['#a9825c','#8d6a48'] : ['#9a7552','#7f5f40'];
-  cells.forEach(([i,j]) => {
-    const T = P(i,j), Rr = P(i+1,j), B = P(i+1,j+1), L = P(i,j+1);
-    if(!has(i+1,j)) sv('polygon', {points:pts([Rr,B,up(B),up(Rr)]), fill:wood[1]}, g);
-    if(!has(i,j+1)) sv('polygon', {points:pts([B,L,up(L),up(B)]), fill:wood[0]}, g);
-  });
-  cells.forEach(([i,j]) => {
-    const T = up(P(i,j)), Rr = up(P(i+1,j)), B = up(P(i+1,j+1)), L = up(P(i,j+1));
-    [[T,Rr,has(i,j-1)],[Rr,B,has(i+1,j)],[B,L,has(i,j+1)],[L,T,has(i-1,j)]].forEach(([a,c,n]) => {
-      if(n) return;
-      sv('line', {x1:a[0], y1:a[1], x2:c[0], y2:c[1], stroke:wood[0], 'stroke-width':4, 'stroke-linecap':'round'}, g);
-      sv('line', {x1:a[0], y1:a[1]-1.5, x2:c[0], y2:c[1]-1.5, stroke:'#f8fbff', 'stroke-width':2, 'stroke-linecap':'round'}, g);
-    });
-  });
+  // 앞쪽 나무 벽 + 눈 덮인 턱
+  cells.forEach(([i,j]) => { const Rr = P(i+1,j), B = P(i+1,j+1), L = P(i,j+1);
+    if(!has(i+1,j)) sv('polygon', {points:pts([Rr,B,up(B),up(Rr)]), fill:'#9a6a42'}, g);
+    if(!has(i,j+1)) sv('polygon', {points:pts([B,L,up(L),up(B)]), fill:'#bd875a'}, g); });
+  cells.forEach(([i,j]) => { const Rr = up(P(i+1,j)), B = up(P(i+1,j+1)), L = up(P(i,j+1));
+    if(!has(i+1,j)) rim(Rr, B); if(!has(i,j+1)) rim(B, L); });
 }
 function drawBuilding(svg, b){
   const g = sv('g', {class:'bld' + (b.uid === selUid ? ' sel' : ''), 'data-uid':b.uid}, svg);
