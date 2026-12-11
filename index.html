@@ -1616,8 +1616,10 @@ function onMapTap(e){
       S.buildings.push({uid:S.uid++, id:placing.id, x:g[0], y:g[1], rot:placing.rot, q:0, t:0, done:0, cones:0, conesAt:now()+rnd(20e3,40e3)});
       if(placing.id === 'worldtree') banner('🌲 세계수가 자리를 잡았어요. 빛을 모아 꼭대기 별을 켜 봐요!');
     }
-    beep(520,.06); const id = placing.id, keep = !placing.moveB && (S.stored[id]||0) > 0;
+    beep(520,.06); const id = placing.id, wasMove = !!placing.moveB, keep = !wasMove && (S.stored[id]||0) > 0;
     placing = keep ? {id, rot:placing.rot} : null; if(!keep) ghostAt = null;
+    // 제작소·가방에서 꺼내 놓으러 들어온 편집 모드는 다 놓으면 저절로 끝나요
+    if(!keep && !wasMove && autoEdit){ autoEdit = false; setEdit(false); toast(`${itemOf(id).e} 다 놓았어요!`); }
     afterChange(); updateEditBar(); return;
   }
   const el = e.target.closest && e.target.closest('[data-uid]');
@@ -1634,7 +1636,7 @@ function paintAt(c){
 
 // ---------- 편집 모드 ----------
 function setEdit(on){
-  editMode = on; selUid = null;
+  editMode = on; selUid = null; if(!on) autoEdit = false;
   if(!on){ placing = null; painting = null; ghostAt = null; }
   $('#btn-edit').classList.toggle('edit-on', on);
   updateEditBar(); if(screen === 'forest') renderMap();
@@ -1646,7 +1648,7 @@ function updateEditBar(){
     bar.innerHTML = `<span class="msg">${it.e} ${it.name} 놓을 곳을 눌러요</span><button class="eb" id="eb-rot">🔄 회전</button><button class="eb warn" id="eb-cancel">✕ 그만</button>`;
     bar.classList.remove('hidden');
     $('#eb-rot').onclick = () => { placing.rot = placing.rot ? 0 : 1; renderMap(); };
-    $('#eb-cancel').onclick = () => { placing = null; ghostAt = null; renderMap(); updateEditBar(); };
+    $('#eb-cancel').onclick = () => { placing = null; ghostAt = null; if(autoEdit){ autoEdit = false; return setEdit(false); } renderMap(); updateEditBar(); };
     return;
   }
   if(painting){
@@ -1681,8 +1683,9 @@ function storeBuilding(b){
   S.stored[b.id] = (S.stored[b.id]||0) + 1; selUid = null;
   toast(`📦 ${itemOf(b.id).name}을(를) 가방에 넣었어요`); afterChange(); updateEditBar();
 }
+let autoEdit = false;
 function startPlacing(id){
-  closeModals(); go('forest'); editMode = true; $('#btn-edit').classList.add('edit-on');
+  closeModals(); go('forest'); if(!editMode) autoEdit = true; editMode = true; $('#btn-edit').classList.add('edit-on');
   placing = {id, rot:0}; ghostAt = null; painting = null; updateEditBar();
   toast(`${itemOf(id).e} 숲에서 놓을 곳을 눌러요`);
 }
@@ -1999,7 +2002,10 @@ function renderSky(){
 // 한 바퀴 5분: 밤 170초 → 새벽 25초 → 낮 80초 → 저녁 25초
 const CYC = {night:288, dawn:30, day:227, dusk:30}; const CYC_LEN = CYC.night + CYC.dawn + CYC.day + CYC.dusk; // 초. 밤 음악 3바퀴(1:46×3), 낮 음악 2바퀴(2:08×2)에 맞춤 (새벽·저녁 절반씩 포함)
 function cyclePos(){ return (((now() - (S.cycT0||0)) / 1000) % CYC_LEN + CYC_LEN) % CYC_LEN; }
+// 초반(별똥별 퀘스트까지)은 망원경탑·별똥별을 배우도록 밤에 머물러요. 그 뒤부터 밤낮이 돌아요.
+const nightLock = () => typeof S !== 'undefined' && S.questStep < qAt('q_collector') && !S.treeLit;
 function daylight(){
+  if(nightLock()) return 0;
   const p = cyclePos(), a = CYC.night, b = a + CYC.dawn, c = b + CYC.day;
   const ease = t => t*t*(3-2*t);
   if(p < a) return 0; if(p < b) return ease((p-a)/CYC.dawn); if(p < c) return 1; return 1 - ease((p-c)/CYC.dusk);
@@ -2050,6 +2056,7 @@ function setupBgm(){
 }
 
 function cycleTick(){
+  if(nightLock()) S.cycT0 = now(); // 풀리면 밤의 처음부터 시작
   const night = daylight() < .5;
   if(night !== S.night){
     S.night = night; hideShoot();
@@ -2706,7 +2713,7 @@ function init(){
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
   // 밤·낮은 자동으로 바뀌어요. 표시만 하고, 직접 바꾸기는 오르골 룰렛으로만 (누르면 안내)
-  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
+  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별을 관측하는 긴 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
   $('#btn-zoom').onclick = () => { if(S.zoom > 1.01){ S.zoom = 1; S.panX = S.panY = 0; applyView(); } else { const r = $('#map').getBoundingClientRect(); zoomAt(1.8, r.x + r.width/2, r.y + r.height/2); } save(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
