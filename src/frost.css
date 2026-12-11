@@ -156,3 +156,4 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 #shoot .core img.fxs{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 #shoot .tail{display:none!important}
 .th-frost .tg button{cursor:default}
+#story .flake img.emo{font-size:inherit!important;width:1em!important;height:1em!important;filter:none!important;position:static!important;opacity:.85}

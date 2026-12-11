@@ -1592,8 +1592,15 @@ const STORY = [
   {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
   {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
+// 과학의숲 1을 안 해 본 친구용: 지난 이야기 없이 바로 겨울 숲에서 시작
+const STORY_NEW = [
+  {night:true, snow:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'생명이 가득하던 숲에 끝나지 않는 겨울이 찾아와 세계수가 잠들었어요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+];
+const storyFor = () => S.playedS1 === false ? STORY_NEW : STORY;
 const TYPE_SPEED = 22;
-function playStory(done){
+function playStory(done, STORY = storyFor()){
   const el = document.createElement('div'); el.id = 'story';
   el.innerHTML = `<div class="layer"></div><div class="veil"></div><div class="snow"></div><div class="black"></div>
     <div class="cap"><span class="tx"></span></div><div class="page"></div>
@@ -1642,13 +1649,23 @@ function playStory(done){
 }
 
 // ---------- 시작 ----------
+const stayOpen = bg => bg.addEventListener('pointerdown', e => { if(e.target === bg) e.stopImmediatePropagation(); }, true); // 바깥을 눌러도 안 닫히게
 function intro(){
   const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 과학의숲 2</h2>
-    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">숲에 1년 중 가장 긴 밤이 찾아왔어요.<br>별빛과 공기, 구름을 모아 잠든 세계수를 밝히고<br>새해 첫 해를 불러 주세요!</p>
+    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">눈 덮인 겨울 숲, 세계수가 잠들어 있어요.<br>별빛과 공기, 구름을 모아 잠든 세계수를 밝히고<br>새해 첫 해를 불러 주세요!</p>
     <input class="q-input" id="nm" maxlength="10" placeholder="우리 숲 이름을 지어 주세요 (최대 10자)">
     <button class="mbtn" id="go" style="width:100%">🌙 시작하기</button>`);
-  m.querySelector('.x').remove();
-  m.querySelector('#go').onclick = () => { S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; m.remove(); playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner('숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); }); };
+  m.querySelector('.x').remove(); stayOpen(m);
+  const begin = () => playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner(S.playedS1 === false ? '끝나지 않는 겨울, 세계수가 잠들어 있어요.' : '숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); });
+  // 시작하기 → 과학의숲 1을 해 봤는지 묻고, 그에 맞는 이야기로
+  m.querySelector('#go').onclick = () => {
+    S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; m.remove();
+    const q = modal(`<h2 style="text-align:center">🌲 지난 학기에<br>「모여봐요 과학의숲」을 해 봤나요?</h2>
+      <div class="row" style="gap:10px;margin-top:16px"><button class="mbtn" id="s1y" style="flex:1">🌳 네, 해 봤어요</button><button class="mbtn sub" id="s1n" style="flex:1">❄️ 아니요, 처음이에요</button></div>`);
+    const x = q.querySelector('.x'); if(x) x.remove(); stayOpen(q);
+    q.querySelector('#s1y').onclick = () => { S.playedS1 = true; q.remove(); begin(); };
+    q.querySelector('#s1n').onclick = () => { S.playedS1 = false; q.remove(); begin(); };
+  };
 }
 
 // ---------- 렌더·틱 ----------
