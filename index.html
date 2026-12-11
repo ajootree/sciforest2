@@ -1369,7 +1369,7 @@ function drawBody(g, b){
     let W, H, bottom;
     if(boxed){ W = W0*1.05; H = W; bottom = bottomV; }
     else {
-      const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? .8 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
+      const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? 1.6 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
       const k = Math.min(maxW/dim[0], maxH/dim[1]); W = dim[0]*k; H = dim[1]*k;
       bottom = base[1] + (bottomV - base[1])*.5;
       sv('ellipse', {cx:base[0], cy:bottom-2, rx:Math.min(W*.5, W0*.38), ry:Math.min(W*.5, W0*.38)*.42, fill:'rgba(40,55,100,.18)'}, g);
