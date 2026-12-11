@@ -939,7 +939,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qVer:2, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -963,6 +963,7 @@ function load(){
       s.stats.gen = Object.assign(defState().stats.gen, (d.stats||{}).gen||{});
       s.eco = Object.assign(defState().eco, d.eco||{});
       s.sizeVer = d.sizeVer || 1;
+      if(!d.qVer && d.questStep >= 17) s.questStep = d.questStep + 1; s.qVer = 2; // 17번(첫 수확) 퀘스트가 새로 들어가서 그 뒤 번호를 한 칸씩 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로)
       if(d.landVer !== 3){ // 예전 저장(16칸·20칸 지도)을 30칸 지도 가운데로 옮기기
         const shift = d.landVer === 2 ? 5 : 7, oldSize = d.landVer === 2 ? [12,14,16,18,20][d.land||0] : 16;
         s.buildings.forEach(b => { b.x += shift; b.y += shift; });
@@ -1059,7 +1060,8 @@ const QUESTS = [null,
  {id:'q_cloudlab', t:'구름 공방 짓기', d:'🛠️ 제작소에서 ☁️ 구름 공방을 놓아요. 앞에서 만든 가공품이 모두 필요해요!', p:()=>st(count('cloudlab'),1), need:()=>[['vapor',20],['constel',3],['compost',3],['oxygen',3],['gold',400]], rw:{gold:80}},
  {id:'q_gate', t:'1단계 최종 관문', d:'구름 공방에서 ☁️ 구름을 3개 만들어요.', p:()=>st(qd('crafts.cloud'),3), base:['crafts.cloud'], rw:{gold:150,seed:5}},
  {id:'q_land1', t:'땅 넓히기', d:'숲을 꾸밀 공간이 더 필요해요! 🛠️ 제작소 [🏝️ 땅] 탭에서 섬을 한 번 넓혀요.', p:()=>st(S.land,1), need:()=>[['gold',LAND_COST[1]]], rw:{seed:5,gold:50}},
- {id:'q_green', t:'온실 짓기', d:'이제 숲을 꾸밀 차례! 🏡 온실 타일 2개를 놓고 씨앗을 심어요. 크리스마스 장식도 열렸어요.', p:()=>st(count('greenhouse'),2), rw:{gold:50}},
+ {id:'q_green', t:'온실 짓기', d:'이제 숲을 꾸밀 차례! 🛠️ 제작소 [농사] 탭에서 🏡 온실을 1개 놓아요. 크리스마스 장식도 열렸어요.', p:()=>st(count('greenhouse'),1), rw:{gold:50}},
+ {id:'q_harvest', t:'첫 수확', d:'🏡 온실을 눌러 씨앗을 심고, 다 자라면 다시 눌러 채소를 2번 거둬요. 낮에는 2배 빨리 자라요!', p:()=>st(qd('harvest'),2), base:['harvest'], rw:{gold:60,seed:3}},
  {id:'q_path', t:'눈길 내기', d:'🛠️ 제작소 [길] 탭에서 길을 골라 숲에 10칸 칠해요.', p:()=>st(qd('painted'),10), base:['painted'], rw:{gold:50}},
  {id:'q_chal', t:'혹한 챌린지 입장', d:'🗺️ 탐험 지도에 ❄️ 혹한 챌린지가 열렸어요. 한 번 도전해요!', p:()=>st(qd('chal'),1), base:['chal'], rw:{gold:50}},
  {id:'q_flower', t:'겨울꽃 화단', d:'🌺 겨울꽃 화단을 3개 놓아요. 화단끼리 붙여 놓으면 하나로 이어져요.', p:()=>st(count('flowerbed'),3), rw:{gold:80}},
@@ -2371,6 +2373,8 @@ function questActions(q){
   if(d.includes('[길]')) add('🛤️ 제작소 길 탭 열기', () => openBuild('path'));
   if(d.includes('사치품')) add('💎 제작소 사치품 탭 열기', () => openBuild('lux'));
   [['혹한 챌린지','chal','❄️'],['생태 숲','eco','🌳'],['게임장','arcade','🎮']].forEach(([n,k,e]) => { if(d.includes(n)) add(`${e} ${n} 가기`, () => go(k)); });
+  if(d.includes('[농사]')) add('🌾 제작소 농사 탭 열기', () => openBuild('farm'));
+  if(d.includes('씨앗을 심')){ const g = S.buildings.find(x => x.id === 'greenhouse'); if(g) add('🏡 온실 열기', () => { go('forest'); tapBuilding(g); }); if(!S.res.seed) add('🏪 상점에서 씨앗 사기', () => openShop()); }
   if(d.includes('환경 점수')) add('🎄 제작소 꾸미기 탭 열기', () => openBuild('deco'));
   if(d.includes('식량') || d.includes('채소를 누르고')) add('🏡 숲의 온실 보기', () => go('forest'));
   if(d.includes('솔방울')) add('🌲 숲의 상록수 보기', () => go('forest'));
