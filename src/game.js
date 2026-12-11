@@ -902,7 +902,7 @@ let session = null;
 function shuffledQ(q){ const idx = q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp}; }
 const bags = {};
 function nextQ(zone){ if(!bags[zone] || !bags[zone].length) bags[zone] = QUIZZES[zone].slice().sort(()=>Math.random()-.5); return shuffledQ(bags[zone].pop()); }
-const QUIZ_GOLD = 10; // 구역 퀴즈 정답 1개당 골드 (5연속이면 +20 더)
+const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0}; askZone(); }
 function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone);
@@ -920,8 +920,8 @@ function askZone(){
       if((zone===1 && S.weather==='clear' && S.night) || (zone===4 && S.weather==='snow')) amt *= 2;
       if(auroraOn()) amt *= 2;
       if(zone === 1 && S.night) S.stats.nightStar++;
-      let gold = QUIZ_GOLD;
-      if(session.streak % 5 === 0){ amt += 2; gold += 20; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+20`, 'gold'); if(zone === 4 && S.questStep === qAt('q_z4')) S.z4combo = true; }
+      let gold = 0;
+      if(session.streak % 5 === 0){ amt += 2; gold = STREAK_GOLD; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${STREAK_GOLD}`, 'gold'); if(zone === 4 && S.questStep === qAt('q_z4')) S.z4combo = true; }
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;
       afterChange(false);
       setTimeout(() => { if(!session) return; m.remove(); askZone(); }, 380);
