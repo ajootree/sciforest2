@@ -1261,7 +1261,9 @@ function renderMap(){
   // 섬 옆면
   const lo = landOff(), ls = landSize();
   // 다음에 넓힐 자리 미리 보기
-  if(S.land < LAND.length-1){ const ns = LAND[S.land+1], no = (N - ns)/2; sv('polygon', {points:pts([P(no,no),P(no+ns,no),P(no+ns,no+ns),P(no,no+ns)]), fill:'rgba(220,230,250,.10)', stroke:'rgba(220,230,250,.55)', 'stroke-width':2, 'stroke-dasharray':'8 8'}, svg); const c = P(no+ns, no+ns); svgText(svg, c[0], c[1]+26, 14, `🏝️ 다음 확장: ${ns}×${ns} · 🪙${fmt(LAND_COST[S.land+1])}`, {fill:'rgba(230,236,255,.9)', 'font-weight':800}); }
+  if(S.land < LAND.length-1){ const ns = LAND[S.land+1], no = (N - ns)/2; sv('polygon', {points:pts([P(no,no),P(no+ns,no),P(no+ns,no+ns),P(no,no+ns)]), fill:'rgba(220,230,250,.10)', stroke:'rgba(220,230,250,.55)', 'stroke-width':2, 'stroke-dasharray':'8 8'}, svg); const c = P(no+ns, no+ns); const lab = `다음에 넓힐 땅 ${ns}×${ns} · 🪙${fmt(LAND_COST[S.land+1])}`, lw = lab.length*13 + 30;
+    sv('rect', {x:c[0]-lw/2, y:c[1]+10, width:lw, height:30, rx:15, fill:'rgba(255,255,255,.88)', stroke:'#a9c4e6', 'stroke-width':1.5}, svg);
+    svgRich(svg, c[0], c[1]+26, 14, lab, {fill:'#2f4a7a', 'font-weight':800}); }
   const L = P(lo,lo+ls), B = P(lo+ls,lo+ls), R = P(lo+ls,lo);
   sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:'#6b5a7a'}, svg);
   sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:'#4e4064'}, svg);
