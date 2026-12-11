@@ -589,6 +589,7 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .skk.sp{max-width:none;flex:4;font-size:15px}
 .skk.ok{max-width:none;flex:1.6;font-size:16px;background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6}
 .modal:has(.skb) #cs{display:none}
+.bm-total{margin:12px 0 10px;font-size:16px;color:#22304f;text-align:center}.bm-total b{font-size:18px}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -2417,6 +2418,24 @@ function lackPopup(it){
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const w = whereToGet(lack[+b.dataset.go][0]); closeModals(); w.go(); });
 }
 
+// 농사·꾸미기·사치품은 여러 개를 한꺼번에 사서 차례로 놓을 수 있어요
+function buyMany(it){
+  const maxN = Math.min(30, ...Object.entries(it.cost).map(([k,v]) => Math.floor(amt(k)/v)));
+  const total = n => Object.fromEntries(Object.entries(it.cost).map(([k,v]) => [k, v*n]));
+  const m = modal(`<div class="pnl-head"><span class="pic">${pic(it.id, it.e, 54)}</span><div><h2>${it.name}</h2><p>${it.w}×${it.d}칸 · 하나에 ${costText(it.cost)}${it.env?` · 환경 +${it.env}`:''}</p></div></div>
+    <div class="lbl" style="margin-top:12px;font-weight:800">몇 개 살까요? <small>(최대 ${maxN}개)</small></div>${segHTML(maxN).replace(/번</g,'개<')}
+    <div class="bm-total">모두 <b id="bm-cost">${costText(it.cost)}</b></div>
+    <button class="mbtn big" id="bm-go" style="width:100%">🛒 1개 사서 놓기</button>`, 'panel');
+  let pick = 1;
+  bindCount(m, maxN, n => { pick = n; m.querySelector('#bm-cost').innerHTML = costText(total(n)); m.querySelector('#bm-go').textContent = `🛒 ${n}개 사서 놓기`; });
+  m.querySelector('#bm-go').onclick = () => {
+    const n = Math.min(pick, maxN); if(n < 1 || !canPay(total(n))) return;
+    pay(total(n)); S.stored[it.id] = (S.stored[it.id]||0) + n; sndCoin(); afterChange();
+    if(n > 1) toast(`🛒 ${it.name} ${n}개! 숲에 차례로 놓아요 (남은 건 가방에)`);
+    startPlacing(it.id);
+  };
+}
+
 // ---------- 메뉴 모달 ----------
 function openBuild(tab='craft'){
   const tabs = [['craft','🏭 가공소'],['power','⚡ 발전'],['farm','🌾 농사'],['deco','🎄 꾸미기'],['path','🛤️ 길'],['land','🏝️ 땅'],['lux','💎 사치품']];
@@ -2447,6 +2466,7 @@ function openBuild(tab='craft'){
   box.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
     const it = IT[b.dataset.b]; if(!canPay(it.cost)) return lackPopup(it);
     if(it.id === 'worldtree' && (has('worldtree') || S.stored.worldtree)) return toast('세계수는 하나뿐이에요', 'warn');
+    if(['farm','deco','lux'].includes(it.cat) && it.id !== 'worldtree') return buyMany(it);
     pay(it.cost); S.stored[it.id] = (S.stored[it.id]||0) + 1; sndCoin(); afterChange(); startPlacing(it.id);
   });
 }

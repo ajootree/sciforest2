@@ -230,3 +230,4 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .skk.sp{max-width:none;flex:4;font-size:15px}
 .skk.ok{max-width:none;flex:1.6;font-size:16px;background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6}
 .modal:has(.skb) #cs{display:none}
+.bm-total{margin:12px 0 10px;font-size:16px;color:#22304f;text-align:center}.bm-total b{font-size:18px}
