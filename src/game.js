@@ -20,7 +20,7 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qVer:2, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:5, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qVer:2, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:6, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
@@ -576,7 +576,7 @@ function drawBody(g, b){
     const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[b.id]) || [1,1];
     const boxed = b.id.startsWith('lux_');   // 사치품은 받침 있는 정사각형 그림
     let W, H, bottom;
-    if(boxed){ W = W0*1.05; H = W; bottom = bottomV; }
+    if(boxed){ W = W0*1.25; H = W; bottom = bottomV + W0*.06; }
     else {
       const small = w*d <= 2, maxW = W0*(b.id.startsWith('t_') ? .8 : small ? 1.05 : .9), maxH = W0*(small ? 1.6 : 1.2);
       const k = Math.min(maxW/dim[0], maxH/dim[1]); W = dim[0]*k; H = dim[1]*k;
@@ -2023,7 +2023,7 @@ function loadArt(){
 // 예전 저장(작은 칸 크기)의 건물을 새 크기로 다시 놓기: 자리가 없으면 근처 빈자리, 그래도 없으면 가방으로
 // 칸 크기 바뀐 예전 저장 정리 (sizeVer 5: 온실·화단·트로피 2×2). 겹치면 근처 빈자리로, 자리가 없으면 가방으로
 function fixSizes(){
-  if(S.sizeVer === 5) return;
+  if(S.sizeVer === 6) return;
   const old = S.buildings; S.buildings = []; let moved = 0;
   old.forEach(b => {
     let spot = null;
@@ -2035,7 +2035,7 @@ function fixSizes(){
     else if(b.id !== 'worldtree'){ S.stored[b.id] = (S.stored[b.id]||0) + 1; moved++; }
     else S.buildings.push(b);
   });
-  S.sizeVer = 5; save();
+  S.sizeVer = 6; save();
   if(moved) setTimeout(() => toast(`🎒 온실·화단·트로피 자리가 넓어져서 자리가 모자란 ${moved}개는 가방에 넣어 두었어요`), 1500);
 }
 function init(){

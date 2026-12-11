@@ -167,13 +167,13 @@ const ITEMS = [
   {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'공기를 데우면 부피가 커져 둥실 떠올라요.'},
   {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
   // 사치품 (별 점등 후)
-  {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:2,d:2,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
-  {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:1,d:1,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
-  {id:'lux_palace',cat:'lux',name:'얼음 궁전',e:'🏰',w:3,d:3,h:20,c:['#e0f2fe','#bae6fd','#93c5fd'],cost:{gold:20000},env:300,desc:'투명한 얼음 궁전. 실용성은 0!'},
-  {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:2,d:1,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
-  {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:2,d:2,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
-  {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:2,d:2,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
-  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:1,d:1,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
+  {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:3,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
+  {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
+  {id:'lux_palace',cat:'lux',name:'얼음 궁전',e:'🏰',w:4,d:4,h:20,c:['#e0f2fe','#bae6fd','#93c5fd'],cost:{gold:20000},env:300,desc:'투명한 얼음 궁전. 실용성은 0!'},
+  {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:3,d:2,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
+  {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:3,d:3,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
+  {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:3,d:3,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
+  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},
