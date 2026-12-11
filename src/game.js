@@ -849,11 +849,14 @@ function craftPanel(b){
   const bonus = b.id==='compost' && S.eco.good;
   const paused = r.night && !S.night;
   const left = b.q > 0 ? Math.max(0, Math.ceil((b.t - now())/1000)) : 0;
+  // 기다리는 동안 풀 퀴즈: 이 가공소 재료와 같은 자원이 나오는 구역
+  const waitZone = +(Object.keys(ZONES).find(z => r.inp[ZONES[z].res]) || (1 + Math.floor(Math.random()*4)));
   const pct = b.q > 0 ? Math.min(100, (1 - left/r.time)*100) : 0;
   const m = modal(`${panelHead(it, it.desc)}
     ${recipeHTML(r.inp, r.out, r.n*(bonus?2:1), `⏱ ${r.time}초${bonus?' · 생태 숲 ×2':''}`)}
     ${r.night ? `<div class="note ${paused?'warn':''}">${paused?'☀️ 지금은 낮이라 별이 안 보여요. 밤이 되면 다시 작동해요.':'🌙 밤이라 별을 관측하는 중이에요.'}</div>` : ''}
     <div class="status"><div class="sbar"><div style="width:${pct}%"></div></div><span>${b.q>0 ? (paused?'⏸ 쉬는 중':`⏳ ${left}초 남음`)+` · 대기 ${b.q}번` : '쉬는 중'}</span><span class="done">완료 ${RES[r.out].e} ${b.done}개</span></div>
+    ${(b.q > 0 || paused) ? `<button class="waitq" id="cquiz">📝 ${paused ? '밤을 기다리는' : '기다리는'} 동안 퀴즈를 풀어 볼까요? <small>${ZONES[waitZone].e} ${ZONES[waitZone].name}</small></button>` : ''}
     <div class="acts"><div><div class="lbl">몇 번 가공할까요? <small>(최대 ${maxN}번)</small></div>${segHTML(maxN)}</div>
       <div class="btns"><button class="mbtn big" id="cgo" ${maxN<1?'disabled':''}>🛠️ 가공 시작</button>${b.done>0?`<button class="mbtn gold big" id="cget">받기 ${RES[r.out].e}${b.done}</button>`:''}</div></div>
     ${maxN<1?`<div class="note warn">재료가 모자라요. ${Object.entries(r.inp).map(([k])=>`${RES[k].e} ${RES[k].n}`).join(', ')}은(는) 탐험에서 모을 수 있어요.</div>`:''}`, 'panel');
@@ -861,6 +864,7 @@ function craftPanel(b){
   bindCount(m, maxN, n => { pickN = n; const g = m.querySelector('#cgo'); if(g && maxN > 0) g.innerHTML = g.innerHTML.replace(/(\d+번 )?(가공|가동) 시작/, `${n}번 $2 시작`); });
   m.querySelector('#cgo').onclick = () => { const n = Math.min(pickN, maxN); if(n < 1) return; for(let k=0;k<n;k++) pay(r.inp); if(b.q === 0) b.t = now() + r.time*1000; b.q += n; sndCoin(); toast(`🛠️ ${it.name}: ${n}번 가공을 시작했어요`); m.close(); afterChange(); };
   const g = m.querySelector('#cget'); if(g) g.onclick = () => { collect(b); m.close(); };
+  const wq = m.querySelector('#cquiz'); if(wq) wq.onclick = () => { m.close(); startZoneQuiz(waitZone); };
 }
 function collect(b){
   const r = itemOf(b.id).recipe; if(b.done < 1) return;
