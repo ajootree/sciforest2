@@ -2686,6 +2686,34 @@ function startChallenge(){
 }
 
 // ---------- 게임장: 별자리 따라 잇기 ----------
+// ---------- 🧪 테스트 도구 (TEST_EASY일 때 골드 5번 탭) ----------
+function testCharge(){ S.gold += 5000; Object.keys(RES).forEach(k => { if(!RES[k].virtual) S.res[k] = (S.res[k]||0) + 50; }); S.light = Math.min(1000, (S.light||0) + 300);
+  sndFan(); toast('🧪 테스트 충전! 🪙+5000 · 모든 자원 +50 · 빛 +300', 'gold', 3000); afterChange(); }
+function jumpQuest(n){
+  n = Math.max(1, Math.min(QUESTS.length - 1, n));
+  // 별 점등·첫 해 엔딩은 이동한 단계에 맞춰 켜고 꺼요
+  if(n <= qAt('q_lit')){ S.treeLit = false; S.ending = 0; }
+  else { S.treeLit = true; S.ending = n <= qAt('q_sun') ? 2 : 3; }
+  S.questStep = n; S.qReady = false; S.qbase = {}; startQuest(); afterChange(); render(); save();
+  toast(`🧪 Q${n}. ${QUESTS[n].t} 로 이동했어요`, 'gold', 2500); showNextQuest(curQuest());
+}
+function testTools(){
+  const opts = QUESTS.map((q,i) => q && i ? `<option value="${i}" ${i===S.questStep?'selected':''}>Q${i}. ${q.t}</option>` : '').join('');
+  const m = modal(`<h2>🧪 테스트 도구</h2><p style="font-size:13px;margin-bottom:12px">테스트 모드(TEST_EASY)에서만 보여요. 배포 전에 꺼 주세요.</p>
+    <button class="mbtn" id="tt-ch" style="width:100%">💰 충전 (🪙+5000 · 모든 자원 +50 · 빛 +300)</button>
+    <div class="lbl" style="margin:14px 0 6px;font-weight:800">📜 퀘스트 단계로 이동 (앞뒤 모두)</div>
+    <div class="row" style="gap:8px"><select id="tt-q" style="flex:1;font-size:15px;padding:8px;border-radius:10px">${opts}</select><button class="mbtn" id="tt-go">이동</button></div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="mbtn sub" id="tt-prev" style="flex:1">◀ 이전 퀘스트</button><button class="mbtn sub" id="tt-next" style="flex:1">다음 퀘스트 ▶</button></div>
+    <p style="font-size:12px;color:#55678f;margin-top:8px">숲에 지은 건물·자원은 그대로 두고 퀘스트만 바뀌어요. 세계수 별과 새해 첫 해는 고른 단계에 맞춰 켜지거나 꺼져요.</p>
+    <button class="mbtn sub" id="tt-reset" style="width:100%;margin-top:12px;color:#b91c1c">🗑️ 저장 지우고 처음부터</button>`);
+  m.querySelector('#tt-ch').onclick = () => { testCharge(); };
+  m.querySelector('#tt-go').onclick = () => { closeModals(); jumpQuest(+m.querySelector('#tt-q').value); };
+  m.querySelector('#tt-prev').onclick = () => { closeModals(); jumpQuest(S.questStep - 1); };
+  m.querySelector('#tt-next').onclick = () => { closeModals(); jumpQuest(S.questStep + 1); };
+  m.querySelector('#tt-reset').onclick = () => { if(!confirmReset){ confirmReset = true; m.querySelector('#tt-reset').textContent = '정말요? 한 번 더 누르면 처음부터 시작해요'; return; } localStorage.removeItem(SAVE_KEY); location.reload(); };
+  let confirmReset = false;
+}
+
 // ---------- 게임장 미니게임 ----------
 const ARC_FEE = 100;
 const ARCADE = [
@@ -3123,8 +3151,7 @@ function init(){
   // 🧪 숨은 테스트 충전: 테스트 모드일 때 골드 숫자를 빠르게 5번 누르면 골드·자원 가득 (TEST_EASY를 끄면 사라져요)
   { let taps = [], g = $('#t-gold').closest('.st');
     g.addEventListener('click', e => { if(!TEST_EASY) return; e.stopPropagation(); const t = now(); taps = taps.filter(x => t - x < 2500); taps.push(t);
-      if(taps.length >= 5){ taps = []; S.gold += 5000; Object.keys(RES).forEach(k => { if(!RES[k].virtual) S.res[k] = (S.res[k]||0) + 50; }); S.light = Math.min(1000, (S.light||0) + 300);
-        sndFan(); toast('🧪 테스트 충전! 🪙+5000 · 모든 자원 +50 · 빛 +300', 'gold', 3000); afterChange(); } }); }
+      if(taps.length >= 5){ taps = []; testTools(); } }); }
   $('#who').onclick = () => { const m = modal(`<h2>🌲 ${S.name}</h2><p style="margin-bottom:14px">모여봐요 과학의숲 2</p><button class="mbtn" id="replay">📖 시작 이야기 다시 보기</button>`); m.querySelector('#replay').onclick = () => { m.close(); playStory(); }; };
   $('#shoot').onpointerdown = e => { e.stopPropagation(); catchShoot(); };
   setupMapInput();
