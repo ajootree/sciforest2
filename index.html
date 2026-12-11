@@ -897,11 +897,12 @@ const ITEMS = [
   // 발전기
   {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
   {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
-  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
+  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 따스한 기운을 불어넣어요.'},
   {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:2,d:2,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:'q_power',env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 구름 2개.'},
   // 농사·채집
   {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
   {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
+  {id:'ecolodge',cat:'farm',name:'생태 관찰소',e:'🏕️',w:2,d:2,h:0,cost:{gold:300},unlockQ:'q_eco2',env:40,desc:'생태 숲 소식을 숲에서 바로 봐요. 동물 선물을 받고, 생태 숲으로 바로 갈 수 있어요.'},
   {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
   {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',bed:true,w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
   // 크리스마스·겨울 장식
@@ -911,6 +912,18 @@ const ITEMS = [
   {id:'gift',cat:'deco',name:'선물 상자',e:'🎁',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'무엇이 들었을까?'},
   {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'공기를 데우면 부피가 커져 둥실 떠올라요.'},
   {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
+  // 🎄 크리스마스 소품 (꾸미기)
+  {id:'candycane',cat:'deco',name:'지팡이 사탕',e:'🍬',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'빨갛고 하얀 줄무늬 사탕 지팡이.'},
+  {id:'wreath',cat:'deco',name:'크리스마스 리스',e:'🎀',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:15,desc:'솔잎과 빨간 리본으로 만든 둥근 리스.'},
+  {id:'stocking',cat:'deco',name:'양말 걸이',e:'🧦',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:12,desc:'선물을 기다리는 빨간 양말들.'},
+  {id:'candle',cat:'deco',name:'촛불 랜턴',e:'🕯️',w:1,d:1,h:0,cost:{gold:140},unlockQ:'q_green',env:12,desc:'눈밭을 따뜻하게 비추는 촛불.'},
+  {id:'ornament',cat:'deco',name:'반짝이 장식공',e:'🎊',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:15,desc:'알록달록 커다란 트리 장식공 더미.'},
+  {id:'snowglobe',cat:'deco',name:'스노볼',e:'🔮',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:25,desc:'흔들면 눈이 내리는 작은 유리 구슬.'},
+  {id:'reindeer',cat:'deco',name:'루돌프 사슴',e:'🦌',w:1,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'빨간 코가 반짝이는 사슴.'},
+  {id:'bellarch',cat:'deco',name:'종 아치',e:'🔔',w:2,d:1,h:0,cost:{gold:450},unlockQ:'q_green',env:40,desc:'금빛 종이 달린 눈꽃 아치. 회전할 수 있어요.'},
+  {id:'giftpile',cat:'deco',name:'선물 산더미',e:'🎁',w:2,d:2,h:0,cost:{gold:500},unlockQ:'q_green',env:50,desc:'리본 달린 선물 상자가 산처럼 쌓였어요.'},
+  {id:'gingerhouse',cat:'deco',name:'진저브레드 하우스',e:'🍪',w:2,d:2,h:0,cost:{gold:600},unlockQ:'q_green',env:60,desc:'과자와 사탕으로 지은 달콤한 집.'},
+  {id:'xtreebig',cat:'deco',name:'광장 대형 트리',e:'🎄',w:2,d:2,h:0,cost:{gold:900},unlockQ:'q_green',env:90,desc:'별과 전구가 가득한 커다란 크리스마스트리.'},
   // 사치품 (별 점등 후)
   {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:3,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
   {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
@@ -918,7 +931,12 @@ const ITEMS = [
   {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:3,d:2,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
   {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:3,d:3,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
   {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:3,d:3,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
-  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
+  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'},
+  {id:'lux_village',cat:'lux',name:'크리스마스 마을',e:'🏘️',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'불 켜진 작은 집들이 모인 눈 덮인 마을.'},
+  {id:'lux_globe',cat:'lux',name:'거대 스노볼',e:'🔮',w:3,d:3,h:0,cost:{gold:20000},env:300,desc:'사람도 들어갈 만한 커다란 스노볼. 안에서 눈이 내려요.'},
+  {id:'lux_carousel',cat:'lux',name:'겨울 회전목마',e:'🎠',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'전구가 반짝이는 눈꽃 회전목마.'},
+  {id:'lux_tunnel',cat:'lux',name:'빛 터널',e:'✨',w:3,d:2,h:0,cost:{gold:20000},env:300,desc:'전구 수천 개로 만든 반짝이는 터널.'},
+  {id:'lux_cake',cat:'lux',name:'초대형 통나무 케이크',e:'🎂',w:2,d:2,h:0,cost:{gold:15000},env:200,desc:'부쉬 드 노엘! 통나무 모양 초코 케이크.'},
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},
@@ -971,7 +989,7 @@ const ORGEL_WHY = {
 // 섬 크기(칸): 처음 14×14에서 시작해 골드를 내고 넓혀요 (최대 30×30)
 const LAND = [14, 18, 22, 26, 30];
 const LAND_COST = [0, 300, 1000, 2500, 6000];
-const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 해'];
+const SKY_STAGES = ['잠든 겨울','별빛 가득한 숲','포근한 기운','봄의 기척'];
 // tools/pack_ox.js가 만든 파일 (직접 고치지 마세요)
 const OX_QUIZ = {"1":[{"q":"달은 둥근 공 모양이다.","a":true,"exp":"맞아. 달은 둥근 공 모양이야."},{"q":"달 표면의 어두운 곳을 달의 바다라고 한다.","a":true,"exp":"맞아. 어두운 곳을 달의 바다라고 불러."},{"q":"달의 표면에는 크고 작은 충돌 구덩이가 많다.","a":true,"exp":"맞아. 크고 작은 충돌 구덩이가 많아."},{"q":"달의 표면에는 매끈매끈한 면과 울퉁불퉁한 면이 있다.","a":true,"exp":"맞아. 매끈한 곳도, 울퉁불퉁한 곳도 있어."},{"q":"음력 1일에서 15일로 갈수록 달의 모양이 점점 커진다.","a":true,"exp":"맞아. 점점 커져서 15일 무렵 보름달이 돼."},{"q":"달의 모양 변화는 약 30일마다 되풀이된다.","a":true,"exp":"맞아. 약 30일마다 반복돼."},{"q":"음력 15일 무렵에는 보름달을 볼 수 있다.","a":true,"exp":"맞아."},{"q":"음력 8일~9일 무렵에는 상현달을 볼 수 있다.","a":true,"exp":"맞아."},{"q":"음력 27일~28일 무렵에는 그믐달을 볼 수 있다.","a":true,"exp":"맞아."},{"q":"보름달은 한 해 동안 약 12번 볼 수 있다.","a":true,"exp":"맞아. 약 30일마다 한 번씩이니까."},{"q":"음력은 달의 모양 변화를 보고 날짜를 계산한 달력이다.","a":true,"exp":"맞아."},{"q":"다누리호는 우리나라의 첫 달 탐사선이다.","a":true,"exp":"맞아. 2022년에 발사됐어."},{"q":"태양은 태양계에서 스스로 빛을 내는 오직 하나의 천체이다.","a":true,"exp":"맞아."},{"q":"행성은 지구처럼 태양 주위를 도는 둥근 천체이다.","a":true,"exp":"맞아."},{"q":"태양계 행성은 크기와 색깔이 저마다 다르다.","a":true,"exp":"맞아."},{"q":"태양계 행성 가운데 고리를 가진 행성도 있다.","a":true,"exp":"맞아. 토성, 천왕성, 해왕성 등에 고리가 있어."},{"q":"태양에서 가장 가까운 행성은 수성이다.","a":true,"exp":"맞아."},{"q":"태양에서 가장 먼 행성은 해왕성이다.","a":true,"exp":"맞아."},{"q":"지구는 태양에서 세 번째로 가까운 행성이다.","a":true,"exp":"맞아. 수-금-지!"},{"q":"천체에는 태양, 달, 행성, 별 등이 있다.","a":true,"exp":"맞아."},{"q":"수성은 대기가 없고 표면에 충돌 구덩이가 많다.","a":true,"exp":"맞아."},{"q":"금성은 매우 두꺼운 대기로 둘러싸여 있다.","a":true,"exp":"맞아."},{"q":"화성의 표면은 붉은색 암석과 흙으로 이루어져 있다.","a":true,"exp":"맞아."},{"q":"목성은 기체로 이루어져 있다.","a":true,"exp":"맞아. 줄무늬와 소용돌이가 보여."},{"q":"토성에는 여러 겹으로 된 크고 뚜렷한 고리가 있다.","a":true,"exp":"맞아."},{"q":"천왕성은 전체적으로 연한 청록색을 띤다.","a":true,"exp":"맞아."},{"q":"목성은 태양계에서 가장 큰 행성이다.","a":true,"exp":"맞아."},{"q":"별은 태양처럼 스스로 빛을 내는 천체이다.","a":true,"exp":"맞아."},{"q":"행성은 별의 빛을 받아 밝게 보인다.","a":true,"exp":"맞아."},{"q":"북극성은 언제나 북쪽 하늘에 있다.","a":true,"exp":"맞아. 그래서 방향을 찾을 수 있어."},{"q":"북두칠성은 큰곰자리의 꼬리 부분에 있다.","a":true,"exp":"맞아."},{"q":"카시오페이아자리는 W 자처럼 보인다.","a":true,"exp":"맞아."},{"q":"작은곰자리는 국자 모양처럼 보인다.","a":true,"exp":"맞아. 북두칠성도 국자 모양이야."},{"q":"별자리는 무리 지어 보이는 별에 사람, 동물, 물건의 이름을 붙인 것이다.","a":true,"exp":"맞아."},{"q":"밤하늘에서 반짝이는 것 가운데에는 행성도 있다.","a":true,"exp":"맞아."},{"q":"달은 납작한 원판 모양이다.","a":false,"exp":"달은 둥근 공 모양이야."},{"q":"달의 바다에는 바닷물이 가득 차 있다.","a":false,"exp":"어두운 곳을 바다라고 부를 뿐, 물이 있는 건 아니야."},{"q":"달의 표면은 모든 곳이 매끈매끈하다.","a":false,"exp":"충돌 구덩이가 많아 울퉁불퉁한 곳도 있어."},{"q":"음력 2일~3일 무렵에는 보름달을 볼 수 있다.","a":false,"exp":"음력 2~3일 무렵에는 초승달이야."},{"q":"음력 8일~9일 무렵 볼 수 있는 달은 하현달이다.","a":false,"exp":"음력 8~9일 무렵은 상현달이야."},{"q":"음력 22일~23일 무렵 볼 수 있는 달은 상현달이다.","a":false,"exp":"음력 22~23일 무렵은 하현달이야."},{"q":"음력 27일~28일 무렵에는 초승달을 볼 수 있다.","a":false,"exp":"음력 27~28일 무렵은 그믐달이야."},{"q":"달의 모양은 날마다 똑같다.","a":false,"exp":"달의 모양은 날마다 조금씩 달라져."},{"q":"달의 모양 변화는 약 7일마다 되풀이된다.","a":false,"exp":"약 30일마다 되풀이돼."},{"q":"보름달은 1년에 딱 한 번만 볼 수 있다.","a":false,"exp":"약 30일마다 뜨니까 1년에 약 12번 볼 수 있어."},{"q":"다누리호는 화성을 조사하는 탐사선이다.","a":false,"exp":"다누리호는 달 탐사선이야."},{"q":"태양계에서 스스로 빛을 내는 천체는 지구이다.","a":false,"exp":"스스로 빛을 내는 것은 태양뿐이야."},{"q":"태양은 태양계 행성 가운데 하나이다.","a":false,"exp":"태양은 스스로 빛을 내는 별이야. 행성은 태양 주위를 돌아."},{"q":"달은 태양계 행성 가운데 하나이다.","a":false,"exp":"달은 지구 주위를 도는 천체야. 행성이 아니야."},{"q":"태양계 행성은 모두 크기와 색깔이 같다.","a":false,"exp":"행성마다 크기와 색깔이 달라."},{"q":"태양에서 가장 가까운 행성은 금성이다.","a":false,"exp":"가장 가까운 행성은 수성이야."},{"q":"태양에서 가장 먼 행성은 천왕성이다.","a":false,"exp":"가장 먼 행성은 해왕성이야."},{"q":"지구는 태양에서 가장 가까운 행성이다.","a":false,"exp":"지구는 세 번째야. 수성, 금성 다음!"},{"q":"화성은 목성보다 태양에서 멀리 있다.","a":false,"exp":"화성이 목성보다 태양에 더 가까워."},{"q":"수성은 매우 두꺼운 대기로 둘러싸여 있다.","a":false,"exp":"수성은 대기가 없어. 두꺼운 대기는 금성이야."},{"q":"화성의 표면은 파란 바다로 덮여 있다.","a":false,"exp":"화성 표면은 붉은색 암석과 흙이야."},{"q":"목성은 단단한 암석으로만 이루어져 있다.","a":false,"exp":"목성은 기체로 이루어져 있어."},{"q":"태양계 행성 가운데 고리가 있는 행성은 하나도 없다.","a":false,"exp":"토성, 천왕성, 해왕성 등에 고리가 있어."},{"q":"천왕성은 전체적으로 붉은색을 띤다.","a":false,"exp":"천왕성은 연한 청록색이야. 붉은 행성은 화성이야."},{"q":"수성은 태양계에서 가장 큰 행성이다.","a":false,"exp":"가장 큰 행성은 목성이야. 수성은 가장 작아."},{"q":"행성은 스스로 빛을 낸다.","a":false,"exp":"행성은 스스로 빛을 내지 않고 별빛을 받아 밝게 보여."},{"q":"밤하늘에서 반짝이는 것은 모두 별이다.","a":false,"exp":"반짝이는 것 중에는 행성도 있어."},{"q":"북극성은 언제나 남쪽 하늘에 있다.","a":false,"exp":"북극성은 북쪽 하늘에 있어."},{"q":"카시오페이아자리는 국자 모양처럼 보인다.","a":false,"exp":"카시오페이아자리는 W 자 모양이야."},{"q":"북두칠성은 카시오페이아자리의 일부이다.","a":false,"exp":"북두칠성은 큰곰자리의 꼬리 부분이야."},{"q":"별자리는 행성들을 이어서 만든 것이다.","a":false,"exp":"별자리는 별들을 무리 지어 이름 붙인 거야."}],"2":[{"q":"생물이 살아가는 데 영향을 주는 주변의 모든 것을 환경이라고 한다.","a":true,"exp":"맞아."},{"q":"어떤 장소의 생물과 이를 둘러싼 환경을 통틀어 생태계라고 한다.","a":true,"exp":"맞아."},{"q":"연못이나 화단 같은 작은 생태계도 있다.","a":true,"exp":"맞아."},{"q":"햇빛, 물, 공기, 온도, 흙은 비생물 요소이다.","a":true,"exp":"맞아."},{"q":"세균과 곰팡이는 생물 요소이다.","a":true,"exp":"맞아. 아주 작아도 살아 있어."},{"q":"생물은 다른 생물이나 비생물 요소와 서로 영향을 주고받는다.","a":true,"exp":"맞아."},{"q":"생산자는 햇빛과 물 등을 이용해 스스로 양분을 만든다.","a":true,"exp":"맞아."},{"q":"소비자는 다른 생물을 먹어 양분을 얻는다.","a":true,"exp":"맞아."},{"q":"분해자는 죽은 생물이나 배출물을 분해해 양분을 얻는다.","a":true,"exp":"맞아."},{"q":"분해된 양분은 생산자가 살아가는 데 이용된다.","a":true,"exp":"맞아."},{"q":"논에서 벼와 개구리밥은 생산자이다.","a":true,"exp":"맞아."},{"q":"버섯과 곰팡이는 분해자이다.","a":true,"exp":"맞아."},{"q":"먹고 먹히는 관계가 사슬처럼 연결된 것을 먹이사슬이라고 한다.","a":true,"exp":"맞아."},{"q":"여러 먹이사슬이 그물처럼 얽힌 것을 먹이그물이라고 한다.","a":true,"exp":"맞아."},{"q":"먹이그물이 복잡하면 생물 하나가 사라져도 생태계가 유지될 수 있다.","a":true,"exp":"맞아."},{"q":"어떤 동물은 다른 동물의 먹이가 되기도 한다.","a":true,"exp":"맞아. 개구리는 메뚜기를 먹지만 뱀에게 먹히기도 해."},{"q":"메뚜기는 벼를 먹고, 개구리는 메뚜기를 먹는다.","a":true,"exp":"맞아."},{"q":"인간의 활동은 때로 생태계에 해로운 영향을 미친다.","a":true,"exp":"맞아."},{"q":"쓰레기, 매연, 폐수는 환경오염의 원인이 된다.","a":true,"exp":"맞아."},{"q":"수질오염이 생기면 물고기가 살기 힘들어진다.","a":true,"exp":"맞아."},{"q":"토양이 오염되면 식물이 잘 자라지 못한다.","a":true,"exp":"맞아."},{"q":"지나친 개발로 생물의 수가 줄어들기도 한다.","a":true,"exp":"맞아."},{"q":"한번 훼손된 생태계는 회복하는 데 많은 시간이 걸린다.","a":true,"exp":"맞아."},{"q":"멸종은 생물의 한 종류가 완전히 없어지는 것이다.","a":true,"exp":"맞아."},{"q":"생태 통로는 야생 동물이 안전하게 이동하도록 만든 길이다.","a":true,"exp":"맞아."},{"q":"터널형 생태 통로는 반대편이 잘 보이게 만들어야 한다.","a":true,"exp":"맞아."},{"q":"멸종 위기 동물인 따오기를 키워 자연으로 돌려보내기도 한다.","a":true,"exp":"맞아."},{"q":"햇빛과 물은 생물 요소이다.","a":false,"exp":"햇빛과 물은 살아 있지 않은 비생물 요소야."},{"q":"세균은 너무 작아서 생물 요소가 아니다.","a":false,"exp":"세균도 살아 있는 생물 요소야."},{"q":"바위와 흙은 생물 요소이다.","a":false,"exp":"바위와 흙은 비생물 요소야."},{"q":"숲, 바다, 강에는 모두 똑같은 생물이 산다.","a":false,"exp":"장소의 특징에 따라 사는 생물이 달라."},{"q":"생물은 혼자서 다른 것과 아무 영향도 주고받지 않는다.","a":false,"exp":"생물은 다른 생물, 비생물 요소와 서로 영향을 주고받아."},{"q":"토끼는 스스로 양분을 만드는 생산자이다.","a":false,"exp":"토끼는 풀을 먹는 소비자야."},{"q":"버섯은 햇빛으로 양분을 만드는 생산자이다.","a":false,"exp":"버섯은 분해자야."},{"q":"벼는 다른 생물을 먹어 양분을 얻는 소비자이다.","a":false,"exp":"벼는 스스로 양분을 만드는 생산자야."},{"q":"분해자가 없어도 죽은 생물은 그대로 사라진다.","a":false,"exp":"분해자가 죽은 생물을 분해해야 양분이 다시 쓰여."},{"q":"검독수리는 죽은 생물을 분해하는 분해자이다.","a":false,"exp":"검독수리는 다른 동물을 먹는 소비자야."},{"q":"먹이사슬에서 화살표가 시작되는 생물은 먹는 생물이다.","a":false,"exp":"화살표가 시작되는 곳의 생물이 먹이가 돼."},{"q":"먹이그물이 단순할수록 생태계가 잘 유지된다.","a":false,"exp":"먹이그물이 복잡해야 잘 유지돼."},{"q":"메뚜기는 벼 한 가지만 먹고 산다.","a":false,"exp":"메뚜기는 여러 가지 식물을 먹어."},{"q":"뱀은 메뚜기의 먹이가 된다.","a":false,"exp":"반대야. 뱀은 개구리를 먹고, 개구리가 메뚜기를 먹어."},{"q":"생태계에서 한 생물이 사라져도 다른 생물에게는 아무 영향이 없다.","a":false,"exp":"먹이 관계로 얽혀 있어서 영향을 받아."},{"q":"인간의 활동은 생태계에 아무 영향을 주지 않는다.","a":false,"exp":"인간의 활동은 생태계에 큰 영향을 줘."},{"q":"쓰레기 소각장의 매연은 수질오염을 일으킨다.","a":false,"exp":"매연은 공기를 더럽히는 대기오염이야."},{"q":"토양오염이 생기면 식물이 더 잘 자란다.","a":false,"exp":"토양이 오염되면 식물이 잘 자라지 못해."},{"q":"훼손된 생태계는 하루 만에 저절로 회복된다.","a":false,"exp":"회복하는 데 많은 노력과 시간이 필요해."},{"q":"생태 통로는 사람만 다니는 길이다.","a":false,"exp":"생태 통로는 야생 동물이 다니는 길이야."},{"q":"터널형 생태 통로는 반대편이 보이지 않게 어둡게 만든다.","a":false,"exp":"반대편이 잘 보여야 동물이 편하게 다녀."},{"q":"산에 떨어진 도토리를 몽땅 주워 오면 야생 동물에게 도움이 된다.","a":false,"exp":"도토리는 야생 동물의 먹이라서 남겨 둬야 해."},{"q":"멸종 위기 생물은 수가 아주 많은 생물이다.","a":false,"exp":"수가 크게 줄어 사라질 위기에 처한 생물이야."}],"3":[{"q":"공기는 눈에 보이지 않지만 무게가 있다.","a":true,"exp":"맞아."},{"q":"공기 주입 용기에 공기를 넣으면 무게가 늘어난다.","a":true,"exp":"맞아."},{"q":"온도가 높아지면 기체의 부피는 늘어난다.","a":true,"exp":"맞아."},{"q":"온도가 낮아지면 기체의 부피는 줄어든다.","a":true,"exp":"맞아."},{"q":"압력이 높아지면 기체의 부피는 줄어든다.","a":true,"exp":"맞아."},{"q":"압력이 낮아지면 기체의 부피는 늘어난다.","a":true,"exp":"맞아."},{"q":"찌그러진 탁구공을 뜨거운 물에 넣으면 펴진다.","a":true,"exp":"맞아. 안의 기체 부피가 늘어나."},{"q":"비행기가 하늘 높이 올라가면 과자 봉지가 부풀어 오른다.","a":true,"exp":"맞아. 압력이 낮아지거든."},{"q":"주사기 입구를 막고 피스톤을 누르면 공기의 부피가 줄어든다.","a":true,"exp":"맞아."},{"q":"냉장고에 넣어 둔 페트병이 찌그러지는 것은 온도 때문이다.","a":true,"exp":"맞아."},{"q":"높은 곳으로 올라갈수록 압력은 낮아진다.","a":true,"exp":"맞아."},{"q":"산소는 생물이 숨을 쉬는 데 필요하다.","a":true,"exp":"맞아."},{"q":"산소는 다른 물질이 타는 것을 도와준다.","a":true,"exp":"맞아."},{"q":"이산화 탄소는 다른 물질이 타는 것을 막아 준다.","a":true,"exp":"맞아. 그래서 소화기에 써."},{"q":"이산화 탄소는 물에 녹아 톡 쏘는 맛을 낸다.","a":true,"exp":"맞아. 탄산수!"},{"q":"질소는 식품을 신선하게 보관하는 데 이용한다.","a":true,"exp":"맞아."},{"q":"헬륨은 풍선이나 비행선을 공중에 띄우는 데 이용한다.","a":true,"exp":"맞아."},{"q":"질소, 산소, 이산화 탄소, 헬륨은 색깔과 냄새가 없다.","a":true,"exp":"맞아."},{"q":"드라이아이스는 이산화 탄소로 만든다.","a":true,"exp":"맞아."},{"q":"자동차의 에어백에는 질소를 이용한다.","a":true,"exp":"맞아."},{"q":"네온은 간판에서 불빛을 내는 데 이용한다.","a":true,"exp":"맞아."},{"q":"수소는 친환경 연료로 수소 버스를 움직이는 데 쓰인다.","a":true,"exp":"맞아."},{"q":"오늘날 가스 기구에는 수소보다 안전한 헬륨을 주로 넣는다.","a":true,"exp":"맞아."},{"q":"공기 주머니 운동화는 압력에 따라 공기 주머니 속 기체의 부피가 변한다.","a":true,"exp":"맞아."},{"q":"같은 공이라도 넣은 공기의 양이 다르면 무게가 다르다.","a":true,"exp":"맞아."},{"q":"산소 캔에는 산소가 들어 있다.","a":true,"exp":"맞아."},{"q":"헬륨은 잠수병 예방에도 이용한다.","a":true,"exp":"맞아."},{"q":"몽골피에 형제는 뜨거운 공기를 넣은 열기구를 만들었다.","a":true,"exp":"맞아. 1783년이었어."},{"q":"공기는 눈에 보이지 않으므로 무게가 없다.","a":false,"exp":"공기도 무게가 있어."},{"q":"공기 주입 용기에서 공기를 빼면 무게가 늘어난다.","a":false,"exp":"공기를 빼면 가벼워져."},{"q":"온도가 높아지면 기체의 부피는 줄어든다.","a":false,"exp":"온도가 높아지면 부피는 늘어나."},{"q":"온도가 낮아지면 기체의 부피는 늘어난다.","a":false,"exp":"온도가 낮아지면 부피는 줄어들어."},{"q":"압력이 높아지면 기체의 부피는 늘어난다.","a":false,"exp":"압력이 높아지면 부피는 줄어들어."},{"q":"압력이 낮아지면 기체의 부피는 줄어든다.","a":false,"exp":"압력이 낮아지면 부피는 늘어나."},{"q":"주사기 입구를 막고 피스톤을 당기면 공기의 부피가 줄어든다.","a":false,"exp":"당기면 압력이 낮아져 부피가 늘어나."},{"q":"차가운 물에 넣은 페트병의 고무풍선은 부풀어 오른다.","a":false,"exp":"차가우면 부피가 줄어 풍선이 오그라들어."},{"q":"하늘 높이 올라가면 압력이 높아진다.","a":false,"exp":"높이 올라가면 압력은 낮아져."},{"q":"기체의 부피는 온도나 압력이 바뀌어도 변하지 않는다.","a":false,"exp":"온도와 압력에 따라 부피가 변해."},{"q":"이산화 탄소는 다른 물질이 타는 것을 도와준다.","a":false,"exp":"이산화 탄소는 타는 것을 막아. 돕는 건 산소야."},{"q":"산소는 소화기에 넣어 불을 끄는 데 이용한다.","a":false,"exp":"산소는 오히려 불이 타는 것을 도와. 소화기에는 이산화 탄소야."},{"q":"헬륨은 물에 녹아 톡 쏘는 맛을 낸다.","a":false,"exp":"톡 쏘는 맛은 이산화 탄소야."},{"q":"과자 봉지에는 주로 헬륨을 넣는다.","a":false,"exp":"과자 봉지에는 질소를 넣어."},{"q":"산소 캔에는 이산화 탄소가 들어 있다.","a":false,"exp":"산소 캔에는 산소가 들어 있어."},{"q":"풍선을 하늘로 띄우는 데에는 질소를 쓴다.","a":false,"exp":"하늘로 뜨는 풍선에는 헬륨을 써."},{"q":"질소, 산소, 이산화 탄소, 헬륨은 모두 고유한 색깔이 있다.","a":false,"exp":"모두 색깔과 냄새가 없어."},{"q":"드라이아이스는 헬륨으로 만든다.","a":false,"exp":"드라이아이스는 이산화 탄소로 만들어."},{"q":"오늘날 가스 기구에는 헬륨보다 수소를 주로 넣는다.","a":false,"exp":"수소보다 안전한 헬륨을 주로 넣어."},{"q":"같은 공에는 공기를 얼마나 넣든 무게가 똑같다.","a":false,"exp":"공기의 양에 따라 무게가 달라."},{"q":"아르곤은 간판에서 불빛을 내는 데 이용한다.","a":false,"exp":"간판 불빛은 네온, 아르곤은 전구를 오래 쓰게 해."},{"q":"몽골피에 형제는 수소를 넣은 기구를 만들었다.","a":false,"exp":"몽골피에 형제는 뜨거운 공기의 열기구, 수소 기구는 샤를이야."}],"4":[{"q":"기후는 약 30년 동안 나타난 날씨의 상태이다.","a":true,"exp":"맞아."},{"q":"일반적인 기후와 다른 날씨가 오랜 기간 나타나는 것을 기후변화라고 한다.","a":true,"exp":"맞아."},{"q":"폭염이 발생하면 밤에도 더위가 이어져 잠을 자기 어렵다.","a":true,"exp":"맞아."},{"q":"한파가 발생하면 수도관이 터지는 피해가 생기기도 한다.","a":true,"exp":"맞아."},{"q":"가뭄이 생기면 사용할 물이 부족해진다.","a":true,"exp":"맞아."},{"q":"홍수가 나면 강물이 넘쳐 집과 농경지가 물에 잠기기도 한다.","a":true,"exp":"맞아."},{"q":"폭설이 내리면 비닐하우스 지붕이 무너지기도 한다.","a":true,"exp":"맞아."},{"q":"최근에는 평년보다 폭염 일수가 많아졌다.","a":true,"exp":"맞아."},{"q":"기후변화 현상은 지구 곳곳에서 나타나고 있다.","a":true,"exp":"맞아."},{"q":"폭염과 한파는 지나친 더위와 추위와 관련된 현상이다.","a":true,"exp":"맞아."},{"q":"기후변화로 물이나 식량이 부족해질 수 있다.","a":true,"exp":"맞아."},{"q":"기후변화로 교통과 통신이 마비되기도 한다.","a":true,"exp":"맞아."},{"q":"기후변화의 영향으로 해수면이 점점 높아지고 있다.","a":true,"exp":"맞아."},{"q":"해수면이 상승하면 사람들이 사용할 물이 줄어든다.","a":true,"exp":"맞아. 육지의 물에 바닷물이 섞이거든."},{"q":"해수면 상승으로 집을 잃고 떠나는 섬나라 사람들이 있다.","a":true,"exp":"맞아."},{"q":"우리나라도 해수면 상승의 영향을 받고 있다.","a":true,"exp":"맞아."},{"q":"투발루는 해수면 상승으로 섬 일부가 바닷속으로 사라졌다.","a":true,"exp":"맞아. 아홉 개 섬 중 두 개가 사라졌어."},{"q":"기후변화로 우리나라에서도 망고를 재배할 수 있다.","a":true,"exp":"맞아."},{"q":"북극의 얼음이 줄어들어 북극곰이 사냥하기 어려워졌다.","a":true,"exp":"맞아."},{"q":"양치할 때 컵을 쓰는 것은 기후변화 대응 방법이다.","a":true,"exp":"맞아. 물을 절약할 수 있어."},{"q":"가까운 곳은 걷거나 자전거를 타는 것이 좋다.","a":true,"exp":"맞아."},{"q":"일회용 비닐봉지보다 장바구니를 쓰는 것이 좋다.","a":true,"exp":"맞아."},{"q":"재활용품을 올바르게 분리배출하면 기후변화를 줄이는 데 도움이 된다.","a":true,"exp":"맞아."},{"q":"겨울철 난방 온도는 적정 온도로 유지하는 것이 좋다.","a":true,"exp":"맞아."},{"q":"기후 과학자는 기후변화의 원인을 과학적으로 분석한다.","a":true,"exp":"맞아."},{"q":"학생도 생활 속에서 기후변화 대응을 실천할 수 있다.","a":true,"exp":"맞아."},{"q":"기후변화로 건강과 재산에 피해가 생기기도 한다.","a":true,"exp":"맞아."},{"q":"음식을 먹을 수 있을 만큼만 주문하면 버려지는 음식물이 줄어든다.","a":true,"exp":"맞아."},{"q":"기후는 하루 동안의 날씨를 말한다.","a":false,"exp":"기후는 약 30년 동안의 날씨 상태야."},{"q":"폭설은 비가 너무 많이 내릴 때 나타나는 현상이다.","a":false,"exp":"비가 너무 많이 내리는 것은 홍수, 폭설은 눈이 너무 많이 내리는 거야."},{"q":"가뭄은 비가 지나치게 많이 내리는 현상이다.","a":false,"exp":"가뭄은 비나 눈이 지나치게 적게 내리는 거야."},{"q":"한파가 발생하면 냉방기를 많이 사용한다.","a":false,"exp":"한파에는 난방기를 많이 써."},{"q":"폭염이 발생하면 난방기를 많이 사용한다.","a":false,"exp":"폭염에는 냉방기를 많이 써."},{"q":"최근에는 평년보다 폭염 일수가 줄어들었다.","a":false,"exp":"최근에는 평년보다 폭염 일수가 많아."},{"q":"기후변화 현상은 우리나라에서만 나타난다.","a":false,"exp":"지구 곳곳에서 나타나."},{"q":"홍수는 지나친 추위 때문에 생기는 현상이다.","a":false,"exp":"홍수는 비가 지나치게 많이 내려서 생겨."},{"q":"기후변화는 인간의 생활을 늘 편리하게 만든다.","a":false,"exp":"기후변화는 피해를 주고 생활을 불편하게 해."},{"q":"기후변화의 영향으로 해수면이 점점 낮아지고 있다.","a":false,"exp":"해수면은 점점 높아지고 있어."},{"q":"해수면이 상승하면 바닷가의 땅이 넓어진다.","a":false,"exp":"바닷가 땅이 바닷물에 잠겨 좁아져."},{"q":"해수면이 상승해도 논밭의 농작물에는 아무 영향이 없다.","a":false,"exp":"바닷물이 스며들어 농작물이 잘 자라지 못해."},{"q":"우리나라는 해수면 상승과 아무 관계가 없다.","a":false,"exp":"섬이 많고 삼면이 바다라 영향을 받아."},{"q":"투발루의 섬들은 높이가 수백 미터라서 안전하다.","a":false,"exp":"보통 2m가 안 되고, 가장 높은 곳도 5m를 넘지 못해."},{"q":"모형실험에서 물을 더 넣어도 장구 핀은 잠기지 않는다.","a":false,"exp":"물을 더 넣으면 장구 핀이 잠겨."},{"q":"기후변화 대응 방법으로 일회용품을 많이 사용한다.","a":false,"exp":"일회용품 사용을 줄여야 해."},{"q":"쓰레기는 분리하지 않고 한곳에 모두 버리는 것이 좋다.","a":false,"exp":"올바르게 분리배출해야 해."},{"q":"물을 틀어 놓고 양치하는 것은 기후변화 대응 방법이다.","a":false,"exp":"컵에 물을 받아 써야 해."},{"q":"가까운 곳도 자동차를 타고 가는 것이 기후변화를 줄인다.","a":false,"exp":"가까운 곳은 걷거나 자전거를 타."},{"q":"기후변화 대응은 어른들만 할 수 있다.","a":false,"exp":"학생도 생활 속에서 실천할 수 있어."},{"q":"환경 운동가는 대기의 오염 상태를 측정하는 기계를 만든다.","a":false,"exp":"환경 운동가는 캠페인과 홍보로 사람들의 참여를 이끌어."},{"q":"기후변화 현상에는 무지개와 낮과 밤이 있다.","a":false,"exp":"기후변화 현상에는 폭염, 한파, 가뭄, 홍수, 폭설 등이 있어."},{"q":"난방 온도를 최대로 올리는 것이 기후변화 대응 방법이다.","a":false,"exp":"적정 온도를 유지하고 옷을 한 겹 더 입어."}]};
 // tools/pack_art.py가 만든 파일 (직접 고치지 마세요)
@@ -1001,11 +1019,11 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qVer:2, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:6, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qVer:3, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:6, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
-      arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0},
+      arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0, correct:0, zoneBest:0, cropKinds:{}},
     treeLit:false, ending:0, achs:{}, achSeen:{},
     eco:{slots:Array(12).fill(null), p:0, h:0, c:0, gifts:0, good:false, everGood:false, everBad:false, giftTick:0, storm:0, status:'none'},
     introSeen:false, uid:1, zoom:1, panX:0, panY:0
@@ -1025,7 +1043,7 @@ function load(){
       s.stats.gen = Object.assign(defState().stats.gen, (d.stats||{}).gen||{});
       s.eco = Object.assign(defState().eco, d.eco||{});
       s.sizeVer = d.sizeVer || 1;
-      if(!d.qVer && d.questStep >= 17) s.questStep = d.questStep + 1; s.qVer = 2; // 17번(첫 수확) 퀘스트가 새로 들어가서 그 뒤 번호를 한 칸씩 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로)
+      if(!d.qVer && d.questStep >= 17) s.questStep = d.questStep + 1; if((d.qVer||1) < 3 && s.questStep >= 29) s.questStep++; s.qVer = 3; // 17번(첫 수확)·29번(생태 관찰소) 퀘스트가 새로 들어가서 그 뒤 번호를 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로) // 17번(첫 수확) 퀘스트가 새로 들어가서 그 뒤 번호를 한 칸씩 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로)
       if(d.landVer !== 3){ // 예전 저장(16칸·20칸 지도)을 30칸 지도 가운데로 옮기기
         const shift = d.landVer === 2 ? 5 : 7, oldSize = d.landVer === 2 ? [12,14,16,18,20][d.land||0] : 16;
         s.buildings.forEach(b => { b.x += shift; b.y += shift; });
@@ -1135,6 +1153,7 @@ const QUESTS = [null,
  {id:'q_fert', t:'거름의 힘', d:'자라는 채소를 누르고 🟤 거름을 주어 바로 키우기를 5번 해요.', p:()=>st(qd('fert'),5), base:['fert'], rw:{gold:100}},
  {id:'q_eco1', t:'생태 숲 첫걸음', d:'🗺️ 탐험 → 🌳 생태 숲에서 생산자·초식 동물·분해자 서식지를 하나씩 들여요.', p:()=>{const c=ecoCounts(); return st((c.p>0)+(c.c1>0)+(c.d>0),3);}, rw:{gold:100}},
  {id:'q_eco2', t:'균형 잡힌 생태계', d:'🌳 생태 숲의 균형을 "좋음"으로 만들어요. 육식 동물도 필요해요!', p:()=>st(S.eco.good?1:0,1), rw:{gold:150}},
+ {id:'q_lodge', t:'생태 관찰소', d:'🛠️ 제작소 [농사] 탭에서 🏕️ 생태 관찰소를 놓아요. 숲에서도 동물들의 선물을 받고, 생태 숲으로 바로 갈 수 있어요.', p:()=>st(count('ecolodge'),1), rw:{gold:100}},
  {id:'q_env', t:'아름다운 숲', d:'꽃, 나무, 장식으로 환경 점수 800을 달성해요.', p:()=>st(envScore(),800), rw:{gold:150}},
  {id:'q_deliver1', t:'대량 납품 계약', d:'⭐ 별자리 조각 10개와 🟤 거름 10개를 납품해요.', p:()=>st(Math.min(S.res.constel,10)+Math.min(S.res.compost,10),20), deliver:{constel:10,compost:10}, rw:{gold:300}},
  {id:'q_deliver2', t:'고급 납품 계약', d:'💨 산소 10개와 ☁️ 구름 10개를 납품해요.', p:()=>st(Math.min(S.res.oxygen,10)+Math.min(S.res.cloud,10),20), deliver:{oxygen:10,cloud:10}, rw:{gold:400}},
@@ -1146,7 +1165,7 @@ const QUESTS = [null,
  {id:'q_wind', t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (공기 10 + 구름 5)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['air',10],['cloud',5]], rw:{gold:150}},
  {id:'q_lit', t:'꼭대기 별 점등', d:'빛 1000을 모아 🌲 세계수를 누르고 꼭대기 별을 켜요!', p:()=>st(S.treeLit?1:0,1), rw:{gold:500}},
  {id:'q_food', t:'마지막 준비', d:'식량(🥬채소+🌰솔방울) 50개와 🟤 거름 10개를 모아요.', p:()=>st(Math.min(food(),50)+Math.min(S.res.compost,10),60), rw:{}},
- {id:'q_sun', t:'새해 첫 해', d:'🌲 세계수를 눌러 식량과 거름을 바치고 새해 첫 해를 불러요.', p:()=>st(S.ending>=3?1:0,1), rw:{gold:1000}},
+ {id:'q_sun', t:'봄을 기다리며', d:'🌲 세계수를 눌러 식량과 거름을 바치고, 따스한 기운을 불어넣어요.', p:()=>st(S.ending>=3?1:0,1), rw:{gold:1000}},
  {id:'q_arcade', t:'게임장 오픈!', d:'🗺️ 탐험 지도에 🎮 게임장이 열렸어요. 별자리 따라 잇기를 해 봐요.', p:()=>st(qd('arcade'),1), base:['arcade'], rw:{gold:100}},
  {id:'q_lux', t:'사치품 감상하기', d:'🛠️ 제작소 [사치품] 탭의 초호화 장식을 하나 들여 보세요.', p:()=>st(S.buildings.some(b=>itemOf(b.id)?.cat==='lux')?1:0,1), rw:{}}
 ];
@@ -1187,7 +1206,7 @@ function deliverQuest(){
 }
 function stageChanged(){
   const s = skyStage();
-  const msg = ['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요. 이제 숲을 꾸며 볼까요?','🌅 하늘 끝이 조금씩 밝아지고 있어요. 세계수를 밝혀요!','☀️ 새해 첫 해가 떠올랐어요!'][s];
+  const msg = ['❄️ 한파에 숲이 꽁꽁 얼고, 세계수가 잠들어 있어요.','✨ 숲에 별빛이 가득 찼어요. 이제 숲을 꾸며 볼까요?','🌤️ 숲에 조금씩 포근한 기운이 돌아요. 세계수를 밝혀요!','🌸 세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요!'][s];
   banner(msg); renderSky();
 }
 
@@ -1207,8 +1226,34 @@ const ACHS = [
  {id:'birds',e:'🐦',title:'철새 도래지',desc:'생태 숲에 철새가 50번 다녀가기',trophy:'철새 떼',gold:200,v:()=>S.stats.birdVisits,max:50},
  {id:'wish',e:'🌠',title:'소원 성취',desc:'별똥별 퀴즈 10연속 정답',trophy:'소원 별병',gold:300,v:()=>S.stats.starBest,max:10},
  {id:'snowmen',e:'⛄',title:'눈사람 공장장',desc:'눈사람 10개 놓기',trophy:'눈사람 가족',gold:100,v:()=>count('snowman'),max:10},
- {id:'spring',e:'🌸',title:'봄 마중',desc:'새해 첫 해 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
- {id:'donate',e:'💸',title:'돌아온 기부 천사',desc:'혹한 챌린지 첫 문제에서 5번 탈락',trophy:'날개 달린 돈',gold:10,v:()=>S.stats.chalFirstFail,max:5}
+ {id:'spring',e:'🌸',title:'봄 마중',desc:'세계수 꽃봉오리 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
+ {id:'donate',e:'💸',title:'돌아온 기부 천사',desc:'혹한 챌린지 첫 문제에서 5번 탈락',trophy:'날개 달린 돈',gold:10,v:()=>S.stats.chalFirstFail,max:5},
+ // ---- 더 많은 업적 ----
+ {id:'farmer',e:'🧑‍🌾',title:'겨울 농부',desc:'온실에서 채소 100번 거두기',trophy:'황금 호미',gold:300,v:()=>S.stats.harvest,max:100},
+ {id:'veggies',e:'🧺',title:'채소 박사',desc:'6가지 채소를 모두 한 번씩 거두기',trophy:'채소 바구니',gold:200,v:()=>Object.keys(S.stats.cropKinds||{}).length,max:6},
+ {id:'bulk',e:'🛖',title:'한 번에 쓱싹',desc:'통나무 오두막으로 모두 거두기 20번',trophy:'나무 수레',gold:150,v:()=>S.stats.bulk,max:20},
+ {id:'fert',e:'💩',title:'거름 장인',desc:'온실에 거름 30번 주기',trophy:'거름 포대',gold:150,v:()=>S.stats.fert,max:30},
+ {id:'cones',e:'🌰',title:'다람쥐 친구',desc:'솔방울 50개 줍기',trophy:'솔방울 왕관',gold:150,v:()=>S.stats.cones,max:50},
+ {id:'merchant',e:'🏪',title:'숲속 상인',desc:'상점에서 200번 팔기',trophy:'황금 주판',gold:200,v:()=>S.stats.sells,max:200},
+ {id:'oxygen',e:'🫧',title:'산소 공장',desc:'산소 100개 만들기',trophy:'산소 방울 병',gold:300,v:()=>S.stats.crafts.oxygen,max:100},
+ {id:'cloudy',e:'☁️',title:'구름 조각가',desc:'구름 100개 만들기',trophy:'구름 솜사탕',gold:300,v:()=>S.stats.crafts.cloud,max:100},
+ {id:'lampman',e:'🏮',title:'등불지기',desc:'별빛 등불로 빛 3000 만들기',trophy:'황금 등불',gold:300,v:()=>S.stats.gen.lantern,max:3000},
+ {id:'windy',e:'🌬️',title:'바람의 주인',desc:'풍차로 빛 3000 만들기',trophy:'무지개 바람개비',gold:300,v:()=>S.stats.gen.windmill,max:3000},
+ {id:'orgel',e:'🎶',title:'오르골 마니아',desc:'날씨 오르골 30번 돌리기',trophy:'태엽 열쇠',gold:200,v:()=>S.stats.spins,max:30},
+ {id:'jackpot',e:'🎰',title:'날씨 대박',desc:'날씨 오르골 대박 3번',trophy:'무지개 오르골',gold:300,v:()=>S.stats.jackpots,max:3},
+ {id:'chalfan',e:'🥶',title:'추위쯤이야',desc:'혹한 챌린지 10번 도전',trophy:'얼음 메달',gold:200,v:()=>S.stats.chal,max:10},
+ {id:'chalpro',e:'👑',title:'혹한의 왕',desc:'혹한 챌린지 15문제 연속 맞히기',trophy:'눈꽃 왕관',gold:400,v:()=>S.stats.chalBest,max:15},
+ {id:'scholar',e:'📚',title:'척척박사',desc:'구역 퀴즈 500개 맞히기',trophy:'두꺼운 백과사전',gold:500,v:()=>S.stats.correct,max:500},
+ {id:'streak',e:'🔥',title:'멈출 수 없어',desc:'구역 퀴즈 20문제 연속 맞히기',trophy:'불꽃 연필',gold:300,v:()=>S.stats.zoneBest,max:20},
+ {id:'gamer',e:'🎮',title:'게임장 단골',desc:'게임장 30판 하기',trophy:'황금 조이스틱',gold:100,v:()=>S.stats.arcade,max:30},
+ {id:'quick',e:'⚡',title:'번개 손가락',desc:'번개 반응 평균 0.3초 안에 성공',trophy:'번개 시계',gold:150,v:()=>{ const b = (S.stats.arcBests||{}).flash; return b && b < 300 ? 1 : 0; },max:1},
+ {id:'land',e:'🏝️',title:'개척자',desc:'섬을 끝까지 넓히기',trophy:'개척 깃발',gold:500,v:()=>S.land||0,max:LAND.length-1},
+ {id:'builder',e:'🔨',title:'건축왕',desc:'숲에 건물·장식 60개 놓기',trophy:'황금 망치',gold:300,v:()=>S.buildings.filter(b => b.uid >= 0).length,max:60},
+ {id:'green',e:'🌍',title:'초록 지구 지킴이',desc:'환경 점수 3000 만들기',trophy:'초록 지구본',gold:400,v:()=>envScore(),max:3000},
+ {id:'xmas',e:'🎄',title:'메리 크리스마스',desc:'크리스마스트리 5그루 놓기',trophy:'황금 오너먼트',gold:200,v:()=>count('xtree')+count('xtreebig'),max:5},
+ {id:'xmasall',e:'🎅',title:'크리스마스 수집가',desc:'크리스마스 소품 8가지 모두 놓기',trophy:'산타 모자',gold:300,v:()=>['candycane','wreath','stocking','candle','ornament','snowglobe','reindeer','bellarch','giftpile','gingerhouse'].filter(id => count(id) > 0).length,max:8},
+ {id:'rich',e:'💎',title:'숲속 부자',desc:'사치품 3가지 놓기',trophy:'다이아 반지',gold:500,v:()=>ITEMS.filter(i => i.cat === 'lux' && count(i.id) > 0).length,max:3},
+ {id:'florist',e:'💐',title:'꽃집 주인',desc:'화단에 서로 다른 꽃 6가지 피우기',trophy:'꽃다발',gold:200,v:()=>new Set(S.buildings.filter(b => b.id === 'flowerbed' && b.flower).map(b => b.flower)).size,max:6},
 ];
 function checkAchs(){
   let changed = false;
@@ -1579,6 +1624,7 @@ function drawBody(g, b){
       let hx = bx + W*.5; if(b.rot) hx = 2*base[0] - hx; const hy = bottom - H + H*.36, s = W*.95, dur = S.weather === 'wind' ? 1600 : 3600;
       const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, holder);
       sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
+    if(b.id === 'ecolodge' && S.eco.gifts > 0) readyBadge(g, base[0], bottom - H - 10, `🎁 선물 ${S.eco.gifts}`);
     } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
     if(tree && litNow){ sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.18, fill:'url(#glow)'}, g);
       if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_tree_star){ const sz = W*.2; sv('image', {href:ART_DATA.fx_tree_star, x:base[0]-sz/2, y:bottom-H*.93-sz/2, width:sz, height:sz, class:'tstar'}, g); } }
@@ -1817,6 +1863,7 @@ function tapBuilding(b){
   if(b.id === 'greenhouse') return tapGreenhouse(b);
   if(b.id === 'evergreen'){ if(b.cones > 0){ S.res.pinecone += b.cones; S.stats.cones += b.cones; toast(`🌰 솔방울 ${b.cones}개를 주웠어요`); b.cones = 0; sndCoin(); afterChange(); } else toast('🌲 아직 솔방울이 없어요'); return; }
   if(b.id === 'cabin') return bulkHarvest();
+  if(b.id === 'ecolodge') return lodgePanel();
   if(b.id === 'flowerbed') return tapFlowerbed(b);
   if(b.id === 'balloon'){ S.stats.balloons++; toast('🎈 공기를 데우니 둥실! 부피가 커졌어요'); beep(880,.1); afterChange(); return; }
   if(b.id === 'snowman'){ toast('⛄ 안녕! 춥지만 즐거운 밤이야'); return; }
@@ -1915,21 +1962,21 @@ function treePanel(b){
   }
   if(S.ending < 3){
     const ok = food() >= 50 && S.res.compost >= 10;
-    const m = modal(`<h2>🌟 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 긴 밤이 끝나고 새해 첫 해가 떠올라요.</p>
+    const m = modal(`<h2>🌟 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 세계수가 따스한 기운을 되찾을 거예요.</p>
       <p style="line-height:1.8;margin-bottom:12px">🥬 채소 + 🌰 솔방울: <b>${food()}</b> / 50<br>🟤 거름: <b>${S.res.compost}</b> / 10</p>
-      <button class="mbtn" id="sun" ${ok?'':'disabled'}>☀️ 새해 첫 해 부르기</button>`);
+      <button class="mbtn" id="sun" ${ok?'':'disabled'}>🌸 따스한 기운 불어넣기</button>`);
     m.querySelector('#sun').onclick = () => {
       m.close(); let need = 50; const v = Math.min(vegTotal(), need); payVeg(v); need -= v; S.res.pinecone -= need; S.res.compost -= 10;
       S.ending = 3; afterChange(); endingSun();
     };
     return;
   }
-  modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>긴 밤이 끝나고 새해가 밝았어요. 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
+  modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요! 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
 }
-function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
+function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
 function bulkHarvest(){
   let v = 0, c = 0; const got = {};
-  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
+  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
   S.res.pinecone += c; S.stats.cones += c;
   if(v + c === 0) return toast('🛖 지금은 거둘 것이 없어요');
   S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! ${Object.entries(got).map(([k,n]) => RES[k].e + n).join(' ')} 🌰${c}`); afterChange();
@@ -2005,7 +2052,7 @@ function askZone(){
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
     if(sel === q.a){
       sndOK(); const zone = session.zone;
-      S.quiz[zone]++; session.streak++; session.solved++;
+      S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if((zone===1 && S.weather==='clear' && S.night) || (zone===4 && S.weather==='snow')) amt *= 2;
       if(auroraOn()) amt *= 2;
@@ -2092,7 +2139,7 @@ function renderSky(){
     sv('circle', {cx:W*.88, cy:H*.13, r:30, fill:'#fff6da'}, gD);
     [[.28,.16,1],[.58,.10,.8],[.78,.24,.7]].forEach(([x,y,k]) => { const g = sv('g', {transform:`translate(${W*x} ${H*y}) scale(${k})`, opacity:.9}, gD);
       [[-46,8,40,20],[0,0,56,30],[44,8,40,20],[-14,-14,34,24],[20,-12,30,20]].forEach(([cx,cy,rx,ry]) => sv('ellipse', {cx, cy, rx, ry, fill:'url(#sk-cloud)'}, g)); });
-  } else { // 새해 첫 해: 지평선에 큰 해
+  } else { // 마지막 단계: 따스한 햇살
     sv('circle', {cx:W*.5+48, cy:H*.98, r:230, fill:'url(#sk-sun)', opacity:.9}, gD);
     sv('circle', {cx:W*.5+48, cy:H*.98, r:100, fill:'#ffe3a1'}, gD);
   }
@@ -2165,6 +2212,7 @@ function bgmWant(){
 }
 function bgmTick(){
   if(!BGM.started || typeof BGM_DATA === 'undefined') return;
+  if(document.hidden){ Object.values(BGM.el).forEach(a => { if(!a.paused) a.pause(); }); return; } // 다른 앱·탭으로 가면 멈춰요
   const want = BGM.on ? bgmWant() : null;
   const duck = document.querySelector('#modals .quiz') ? .45 : 1;
   if(want && !BGM.el[want] && BGM_DATA[want]){ const a = new Audio(BGM_DATA[want]); a.loop = true; a.volume = 0; BGM.el[want] = a; }
@@ -2182,6 +2230,7 @@ function setupBgm(){
   document.addEventListener('pointerdown', start, {once:true, capture:true});
   const b = $('#bgm-btn'); if(b) b.onclick = e => { e.stopPropagation(); BGM.on = !BGM.on; try{ localStorage.setItem('sciforest2_bgm', BGM.on ? 'on' : 'off'); }catch(e){} bgmButton(); toast(BGM.on ? '🎵 배경음악을 켰어요' : '배경음악을 껐어요'); };
   bgmButton(); setInterval(bgmTick, 100);
+  document.addEventListener('visibilitychange', () => { if(document.hidden) Object.values(BGM.el).forEach(a => a.pause()); else bgmTick(); });
 }
 
 function cycleTick(){
@@ -2428,6 +2477,14 @@ function slotPanel(i){
   if(h.id === 'h_bear'){ S.stats.bearTaps++; toast('🐻💤 쿨쿨... 겨울잠 자는 중이니 깨우지 말아 주세요!'); afterChange(); return; }
   const m = modal(`<div style="text-align:center">${pic(h.id, '', 140)}</div><h2>${h.e} ${h.name}</h2><p style="margin-bottom:6px">${ROLE_NAME[h.role]} · ${h.desc}</p><p style="font-size:13px;margin-bottom:14px;color:#6b5940">치우면 들인 골드의 절반(🪙${Math.floor(h.cost/2)})을 돌려받아요.</p><button class="mbtn sub" id="rm">🧹 치우기</button>`);
   m.querySelector('#rm').onclick = () => { S.eco.slots[i] = null; S.gold += Math.floor(h.cost/2); m.close(); afterChange(); };
+}
+function lodgePanel(){
+  const E = S.eco, c = ecoCounts(), st = E.status === 'good' ? '😊 좋음' : E.status === 'bad' ? '😟 위험' : E.status === 'none' ? '아직 비어 있어요' : '🙂 보통';
+  const m = modal(`<div class="pnl-head"><span class="pic">${pic('ecolodge','🏕️',54)}</span><div><h2>🏕️ 생태 관찰소</h2><p>생태 숲 균형: <b>${st}</b> · 생산자 ${c.p} · 소비자 ${c.c1 + (c.c2||0)} · 분해자 ${c.d}</p></div></div>
+    <p style="margin:10px 0;font-size:14px">${E.gifts ? `동물들이 놓고 간 선물이 <b>🎁 ${E.gifts}개</b> 있어요!` : E.good ? '균형이 좋으면 동물들이 가끔 선물을 놓고 가요.' : '생태 숲 균형이 "좋음"이면 동물들이 선물을 놓고 가요.'}</p>
+    <div class="row" style="gap:8px"><button class="mbtn" id="lg-g" style="flex:1" ${E.gifts?'':'disabled'}>🎁 선물 모두 받기</button><button class="mbtn sub" id="lg-go" style="flex:1">🌳 생태 숲으로 가기</button></div>`, 'panel');
+  m.querySelector('#lg-g').onclick = () => { const n = E.gifts; for(let k = 0; k < n; k++) openGift(); m.close(); };
+  m.querySelector('#lg-go').onclick = () => { closeModals(); go('eco'); };
 }
 function openGift(){
   if(S.eco.gifts < 1) return; S.eco.gifts--;
@@ -2693,7 +2750,7 @@ function testCharge(){ S.gold += 5000; Object.keys(RES).forEach(k => { if(!RES[k
   sndFan(); toast('🧪 테스트 충전! 🪙+5000 · 모든 자원 +50 · 빛 +300', 'gold', 3000); afterChange(); }
 function jumpQuest(n){
   n = Math.max(1, Math.min(QUESTS.length - 1, n));
-  // 별 점등·첫 해 엔딩은 이동한 단계에 맞춰 켜고 꺼요
+  // 별 점등·꽃봉오리 엔딩은 이동한 단계에 맞춰 켜고 꺼요
   if(n <= qAt('q_lit')){ S.treeLit = false; S.ending = 0; }
   else { S.treeLit = true; S.ending = n <= qAt('q_sun') ? 2 : 3; }
   S.questStep = n; S.qReady = false; S.qbase = {}; startQuest(); afterChange(); render(); save();
@@ -2706,7 +2763,7 @@ function testTools(){
     <div class="lbl" style="margin:14px 0 6px;font-weight:800">📜 퀘스트 단계로 이동 (앞뒤 모두)</div>
     <div class="row" style="gap:8px"><select id="tt-q" style="flex:1;font-size:15px;padding:8px;border-radius:10px">${opts}</select><button class="mbtn" id="tt-go">이동</button></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="mbtn sub" id="tt-prev" style="flex:1">◀ 이전 퀘스트</button><button class="mbtn sub" id="tt-next" style="flex:1">다음 퀘스트 ▶</button></div>
-    <p style="font-size:12px;color:#55678f;margin-top:8px">숲에 지은 건물·자원은 그대로 두고 퀘스트만 바뀌어요. 세계수 별과 새해 첫 해는 고른 단계에 맞춰 켜지거나 꺼져요.</p>
+    <p style="font-size:12px;color:#55678f;margin-top:8px">숲에 지은 건물·자원은 그대로 두고 퀘스트만 바뀌어요. 세계수 별과 꽃봉오리 엔딩은 고른 단계에 맞춰 켜지거나 꺼져요.</p>
     <button class="mbtn sub" id="tt-reset" style="width:100%;margin-top:12px;color:#b91c1c">🗑️ 저장 지우고 처음부터</button>`);
   m.querySelector('#tt-ch').onclick = () => { testCharge(); };
   m.querySelector('#tt-go').onclick = () => { closeModals(); jumpQuest(+m.querySelector('#tt-q').value); };
@@ -2878,7 +2935,7 @@ function endingStar(){
   sndFan();
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'rgba(11,16,48,.92)';
   const hasE = typeof ART_DATA !== 'undefined' && ART_DATA['story/end_star.png'];
-  e.innerHTML = `${hasE ? `<img class="endimg" src="${ART_DATA['story/end_star.png']}" alt="">` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div>`}<div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 긴 밤을 끝내 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
+  e.innerHTML = `${hasE ? `<img class="endimg" src="${ART_DATA['story/end_star.png']}" alt="">` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div>`}<div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 세계수에 따스한 기운을 불어넣어 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
   document.body.appendChild(e); e.querySelector('#eok').onclick = () => { e.remove(); render(); };
 }
 function endingSun(){
@@ -2886,13 +2943,13 @@ function endingSun(){
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'linear-gradient(180deg,#0b1030,#2c2a58)';
   const AE = k => typeof ART_DATA !== 'undefined' && ART_DATA['story/'+k];
   e.innerHTML = `${AE('end_sun.png') ? `<div class="endstack"><img class="endimg" id="e1" src="${AE('end_star.png')}" alt=""><img class="endimg" id="e2" src="${AE('end_sun.png')}" alt="" style="opacity:0"><img class="endimg" id="bud" src="${AE('end_seed.png')}" alt="" style="opacity:0"></div>` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px">⭐</span><span id="bud" style="position:absolute;right:-10px;top:40px;font-size:34px;opacity:0;transition:opacity 2s">🌸</span></div>`}
-    <div class="big" id="et">가장 긴 밤이 끝나고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">${AE('end_seed.png') ? '' : '🌰'}</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
+    <div class="big" id="et">세계수가 따스한 기운을 되찾고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">${AE('end_seed.png') ? '' : '🌰'}</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
   document.body.appendChild(e);
   setTimeout(() => { e.style.background = 'linear-gradient(180deg,#3d5ea8 0%,#8aa6d8 40%,#f6c38b 80%,#ffd79a 100%)'; }, 600);
-  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 새해 첫 해가 떠올랐어요!'; const e1 = e.querySelector('#e1'), e2 = e.querySelector('#e2'); if(e2){ e2.style.opacity = 1; e1.style.opacity = 0; } }, 2200);
+  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 구름 사이로 따스한 햇살이 비쳤어요!'; const e1 = e.querySelector('#e1'), e2 = e.querySelector('#e2'); if(e2){ e2.style.opacity = 1; e1.style.opacity = 0; } }, 2200);
   setTimeout(() => { e.querySelector('#bud').style.opacity = 1; const e2 = e.querySelector('#e2'); if(e2) e2.style.opacity = 0; }, 4400);
   setTimeout(() => { const s = e.querySelector('#seed'); s.style.opacity = 1; setTimeout(() => { s.style.left = '110%'; s.style.top = '10%'; }, 100);
-    e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>그리고 작은 씨앗 하나가 바람을 타고 숲 밖으로 날아갔어요.<br>씨앗은 어디에 내려앉을까요? 봄은 곧 올 거예요.';
+    e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>눈 녹은 자리엔 새싹이 고개를 내밀고, 작은 씨앗 하나가 바람을 타고 날아갔어요.<br>꽁꽁 얼었던 숲에도… 이제 봄이 오려나 봐요.';
     e.querySelector('#eok').classList.remove('hidden'); }, 5200);
   e.querySelector('#eok').onclick = () => { e.remove(); stageChanged(); render(); };
 }
@@ -2954,17 +3011,18 @@ const STORY = [
   {img:'s1_tree.png', bg:'bg.jpg', text:'그렇게 모은 힘으로 마침내 세계수가 깨어났어요!', veil:'radial-gradient(circle,rgba(255,244,190,.35),transparent 65%)', dx:'0', dy:'-1%'},
   {img:'s1_house.png', bg:'bg.jpg', text:'숲에는 다시 초록빛 생명이 가득해졌답니다.', dx:'-1%', dy:'0'},
   {blackout:true, duration:1.2},
-  {night:true, snow:true, emo:'🌲', img2:'s2_season.png', text:'그리고 계절이 바뀌었어요…', veil:'rgba(10,14,40,.2)'},
-  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'숲에 1년 중 가장 긴 밤이 찾아왔어요.', veil:'rgba(5,8,25,.45)', dark:true},
-  {night:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'추위에 지친 세계수는 다시 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
-  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
-  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+  {night:true, snow:true, emo:'🌲', img2:'s2_season.png', text:'그런데 그해 겨울, 매서운 한파가 몰아쳤어요.', veil:'rgba(10,14,40,.2)'},
+  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'눈보라가 그치지 않고, 숲은 꽁꽁 얼어붙었어요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'추위에 지친 세계수는 깊은 잠에 빠져 버렸어요. 해가 바뀌어도 겨울은 끝나지 않았지요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 깨워 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울 숲 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
 // 과학의숲 1을 안 해 본 친구용: 지난 이야기 없이 바로 겨울 숲에서 시작
 const STORY_NEW = [
-  {night:true, snow:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'생명이 가득하던 숲에 끝나지 않는 겨울이 찾아와 세계수가 잠들었어요.', veil:'rgba(5,8,25,.35)', dark:true},
-  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
-  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+  {night:true, snow:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'생명이 가득하던 숲에 매서운 한파가 몰아쳐, 세계수가 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'해가 바뀌어도 숲은 꽁꽁 언 겨울 그대로예요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 깨워 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울 숲 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
 const storyFor = () => S.playedS1 === false ? STORY_NEW : STORY;
 const TYPE_SPEED = 22;
@@ -3020,11 +3078,11 @@ function playStory(done, STORY = storyFor()){
 const stayOpen = bg => bg.addEventListener('pointerdown', e => { if(e.target === bg) e.stopImmediatePropagation(); }, true); // 바깥을 눌러도 안 닫히게
 function intro(){
   const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 과학의숲 2</h2>
-    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">눈 덮인 겨울 숲, 세계수가 잠들어 있어요.<br>별빛과 공기, 구름을 모아 잠든 세계수를 밝히고<br>새해 첫 해를 불러 주세요!</p>
+    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">한파에 꽁꽁 언 겨울 숲, 세계수가 깊이 잠들어 있어요.<br>별빛과 공기, 구름을 모아<br>잠든 세계수를 깨워 주세요!</p>
     <input class="q-input" id="nm" maxlength="10" placeholder="우리 숲 이름을 지어 주세요 (최대 10자)">
     <button class="mbtn" id="go" style="width:100%">🌙 시작하기</button>`);
   m.querySelector('.x').remove(); stayOpen(m);
-  const begin = () => playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner(S.playedS1 === false ? '끝나지 않는 겨울, 세계수가 잠들어 있어요.' : '숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); });
+  const begin = () => playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner('❄️ 한파에 숲이 꽁꽁 얼고, 세계수가 잠들어 있어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); });
   // 시작하기 → 과학의숲 1을 해 봤는지 묻고, 그에 맞는 이야기로
   m.querySelector('#go').onclick = () => {
     S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; m.remove();
@@ -3144,7 +3202,7 @@ function init(){
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
   // 밤·낮은 자동으로 바뀌어요. 표시만 하고, 직접 바꾸기는 오르골 룰렛으로만 (누르면 안내)
-  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별을 관측하는 긴 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
+  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별을 관측하는 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
   $('#btn-zoom').onclick = () => { if(S.zoom > 1.01){ S.zoom = 1; S.panX = S.panY = 0; applyView(); } else { const r = $('#map').getBoundingClientRect(); zoomAt(1.8, r.x + r.width/2, r.y + r.height/2); } save(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
@@ -3161,7 +3219,7 @@ function init(){
   if(S.weatherAt === 0) S.weatherAt = now() + 60e3;
   go('forest');
   if(DEMO) banner('🧪 체험용 숲 · 모든 단계를 끝낸 상태예요 (학생 기록과 따로 저장)');
-  else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
+  else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['❄️ 한파에 잠든 겨울 숲이에요.','✨ 숲에 별빛이 가득 찼어요.','🌤️ 숲에 조금씩 포근한 기운이 돌아요.','🌸 봄이 오려나 봐요. 꽃봉오리 맺힌 숲이에요.'][skyStage()]); }
   if(!S.cycT0) setPhase(S.night !== false);
   setInterval(tick, 1000); setInterval(cycleTick, 1000); setupBgm();
   requestAnimationFrame(animShoot);

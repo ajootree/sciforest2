@@ -20,11 +20,11 @@ function defState(){
   const res = {}; Object.keys(RES).forEach(k => res[k] = 0);
   return {
     name:'', gold:0, light:0, res, buildings:[], stored:{}, paths:{},
-    questStep:1, qVer:2, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:6, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
+    questStep:1, qVer:3, qReady:false, qbase:{}, land:0, landVer:3, sizeVer:6, quiz:{1:0,2:0,3:0,4:0}, z4combo:false,
     night:true, weather:'calm', weatherAt:0,
     stats:{sells:0, crafts:{constel:0,compost:0,oxygen:0,cloud:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightStar:0, balloons:0, lanternStreak:0, cones:0, chal:0, chalBest:0, chalFirstFail:0,
-      arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0},
+      arcade:0, arcBest:0, spins:0, jackpots:0, birdVisits:0, bearTaps:0, weatherSeen:{}, painted:0, correct:0, zoneBest:0, cropKinds:{}},
     treeLit:false, ending:0, achs:{}, achSeen:{},
     eco:{slots:Array(12).fill(null), p:0, h:0, c:0, gifts:0, good:false, everGood:false, everBad:false, giftTick:0, storm:0, status:'none'},
     introSeen:false, uid:1, zoom:1, panX:0, panY:0
@@ -44,7 +44,7 @@ function load(){
       s.stats.gen = Object.assign(defState().stats.gen, (d.stats||{}).gen||{});
       s.eco = Object.assign(defState().eco, d.eco||{});
       s.sizeVer = d.sizeVer || 1;
-      if(!d.qVer && d.questStep >= 17) s.questStep = d.questStep + 1; s.qVer = 2; // 17번(첫 수확) 퀘스트가 새로 들어가서 그 뒤 번호를 한 칸씩 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로)
+      if(!d.qVer && d.questStep >= 17) s.questStep = d.questStep + 1; if((d.qVer||1) < 3 && s.questStep >= 29) s.questStep++; s.qVer = 3; // 17번(첫 수확)·29번(생태 관찰소) 퀘스트가 새로 들어가서 그 뒤 번호를 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로) // 17번(첫 수확) 퀘스트가 새로 들어가서 그 뒤 번호를 한 칸씩 밀기 (QUESTS는 아직 안 만들어진 때라 숫자로)
       if(d.landVer !== 3){ // 예전 저장(16칸·20칸 지도)을 30칸 지도 가운데로 옮기기
         const shift = d.landVer === 2 ? 5 : 7, oldSize = d.landVer === 2 ? [12,14,16,18,20][d.land||0] : 16;
         s.buildings.forEach(b => { b.x += shift; b.y += shift; });
@@ -154,6 +154,7 @@ const QUESTS = [null,
  {id:'q_fert', t:'거름의 힘', d:'자라는 채소를 누르고 🟤 거름을 주어 바로 키우기를 5번 해요.', p:()=>st(qd('fert'),5), base:['fert'], rw:{gold:100}},
  {id:'q_eco1', t:'생태 숲 첫걸음', d:'🗺️ 탐험 → 🌳 생태 숲에서 생산자·초식 동물·분해자 서식지를 하나씩 들여요.', p:()=>{const c=ecoCounts(); return st((c.p>0)+(c.c1>0)+(c.d>0),3);}, rw:{gold:100}},
  {id:'q_eco2', t:'균형 잡힌 생태계', d:'🌳 생태 숲의 균형을 "좋음"으로 만들어요. 육식 동물도 필요해요!', p:()=>st(S.eco.good?1:0,1), rw:{gold:150}},
+ {id:'q_lodge', t:'생태 관찰소', d:'🛠️ 제작소 [농사] 탭에서 🏕️ 생태 관찰소를 놓아요. 숲에서도 동물들의 선물을 받고, 생태 숲으로 바로 갈 수 있어요.', p:()=>st(count('ecolodge'),1), rw:{gold:100}},
  {id:'q_env', t:'아름다운 숲', d:'꽃, 나무, 장식으로 환경 점수 800을 달성해요.', p:()=>st(envScore(),800), rw:{gold:150}},
  {id:'q_deliver1', t:'대량 납품 계약', d:'⭐ 별자리 조각 10개와 🟤 거름 10개를 납품해요.', p:()=>st(Math.min(S.res.constel,10)+Math.min(S.res.compost,10),20), deliver:{constel:10,compost:10}, rw:{gold:300}},
  {id:'q_deliver2', t:'고급 납품 계약', d:'💨 산소 10개와 ☁️ 구름 10개를 납품해요.', p:()=>st(Math.min(S.res.oxygen,10)+Math.min(S.res.cloud,10),20), deliver:{oxygen:10,cloud:10}, rw:{gold:400}},
@@ -165,7 +166,7 @@ const QUESTS = [null,
  {id:'q_wind', t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (공기 10 + 구름 5)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['air',10],['cloud',5]], rw:{gold:150}},
  {id:'q_lit', t:'꼭대기 별 점등', d:'빛 1000을 모아 🌲 세계수를 누르고 꼭대기 별을 켜요!', p:()=>st(S.treeLit?1:0,1), rw:{gold:500}},
  {id:'q_food', t:'마지막 준비', d:'식량(🥬채소+🌰솔방울) 50개와 🟤 거름 10개를 모아요.', p:()=>st(Math.min(food(),50)+Math.min(S.res.compost,10),60), rw:{}},
- {id:'q_sun', t:'새해 첫 해', d:'🌲 세계수를 눌러 식량과 거름을 바치고 새해 첫 해를 불러요.', p:()=>st(S.ending>=3?1:0,1), rw:{gold:1000}},
+ {id:'q_sun', t:'봄을 기다리며', d:'🌲 세계수를 눌러 식량과 거름을 바치고, 따스한 기운을 불어넣어요.', p:()=>st(S.ending>=3?1:0,1), rw:{gold:1000}},
  {id:'q_arcade', t:'게임장 오픈!', d:'🗺️ 탐험 지도에 🎮 게임장이 열렸어요. 별자리 따라 잇기를 해 봐요.', p:()=>st(qd('arcade'),1), base:['arcade'], rw:{gold:100}},
  {id:'q_lux', t:'사치품 감상하기', d:'🛠️ 제작소 [사치품] 탭의 초호화 장식을 하나 들여 보세요.', p:()=>st(S.buildings.some(b=>itemOf(b.id)?.cat==='lux')?1:0,1), rw:{}}
 ];
@@ -206,7 +207,7 @@ function deliverQuest(){
 }
 function stageChanged(){
   const s = skyStage();
-  const msg = ['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요. 이제 숲을 꾸며 볼까요?','🌅 하늘 끝이 조금씩 밝아지고 있어요. 세계수를 밝혀요!','☀️ 새해 첫 해가 떠올랐어요!'][s];
+  const msg = ['❄️ 한파에 숲이 꽁꽁 얼고, 세계수가 잠들어 있어요.','✨ 숲에 별빛이 가득 찼어요. 이제 숲을 꾸며 볼까요?','🌤️ 숲에 조금씩 포근한 기운이 돌아요. 세계수를 밝혀요!','🌸 세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요!'][s];
   banner(msg); renderSky();
 }
 
@@ -226,8 +227,34 @@ const ACHS = [
  {id:'birds',e:'🐦',title:'철새 도래지',desc:'생태 숲에 철새가 50번 다녀가기',trophy:'철새 떼',gold:200,v:()=>S.stats.birdVisits,max:50},
  {id:'wish',e:'🌠',title:'소원 성취',desc:'별똥별 퀴즈 10연속 정답',trophy:'소원 별병',gold:300,v:()=>S.stats.starBest,max:10},
  {id:'snowmen',e:'⛄',title:'눈사람 공장장',desc:'눈사람 10개 놓기',trophy:'눈사람 가족',gold:100,v:()=>count('snowman'),max:10},
- {id:'spring',e:'🌸',title:'봄 마중',desc:'새해 첫 해 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
- {id:'donate',e:'💸',title:'돌아온 기부 천사',desc:'혹한 챌린지 첫 문제에서 5번 탈락',trophy:'날개 달린 돈',gold:10,v:()=>S.stats.chalFirstFail,max:5}
+ {id:'spring',e:'🌸',title:'봄 마중',desc:'세계수 꽃봉오리 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
+ {id:'donate',e:'💸',title:'돌아온 기부 천사',desc:'혹한 챌린지 첫 문제에서 5번 탈락',trophy:'날개 달린 돈',gold:10,v:()=>S.stats.chalFirstFail,max:5},
+ // ---- 더 많은 업적 ----
+ {id:'farmer',e:'🧑‍🌾',title:'겨울 농부',desc:'온실에서 채소 100번 거두기',trophy:'황금 호미',gold:300,v:()=>S.stats.harvest,max:100},
+ {id:'veggies',e:'🧺',title:'채소 박사',desc:'6가지 채소를 모두 한 번씩 거두기',trophy:'채소 바구니',gold:200,v:()=>Object.keys(S.stats.cropKinds||{}).length,max:6},
+ {id:'bulk',e:'🛖',title:'한 번에 쓱싹',desc:'통나무 오두막으로 모두 거두기 20번',trophy:'나무 수레',gold:150,v:()=>S.stats.bulk,max:20},
+ {id:'fert',e:'💩',title:'거름 장인',desc:'온실에 거름 30번 주기',trophy:'거름 포대',gold:150,v:()=>S.stats.fert,max:30},
+ {id:'cones',e:'🌰',title:'다람쥐 친구',desc:'솔방울 50개 줍기',trophy:'솔방울 왕관',gold:150,v:()=>S.stats.cones,max:50},
+ {id:'merchant',e:'🏪',title:'숲속 상인',desc:'상점에서 200번 팔기',trophy:'황금 주판',gold:200,v:()=>S.stats.sells,max:200},
+ {id:'oxygen',e:'🫧',title:'산소 공장',desc:'산소 100개 만들기',trophy:'산소 방울 병',gold:300,v:()=>S.stats.crafts.oxygen,max:100},
+ {id:'cloudy',e:'☁️',title:'구름 조각가',desc:'구름 100개 만들기',trophy:'구름 솜사탕',gold:300,v:()=>S.stats.crafts.cloud,max:100},
+ {id:'lampman',e:'🏮',title:'등불지기',desc:'별빛 등불로 빛 3000 만들기',trophy:'황금 등불',gold:300,v:()=>S.stats.gen.lantern,max:3000},
+ {id:'windy',e:'🌬️',title:'바람의 주인',desc:'풍차로 빛 3000 만들기',trophy:'무지개 바람개비',gold:300,v:()=>S.stats.gen.windmill,max:3000},
+ {id:'orgel',e:'🎶',title:'오르골 마니아',desc:'날씨 오르골 30번 돌리기',trophy:'태엽 열쇠',gold:200,v:()=>S.stats.spins,max:30},
+ {id:'jackpot',e:'🎰',title:'날씨 대박',desc:'날씨 오르골 대박 3번',trophy:'무지개 오르골',gold:300,v:()=>S.stats.jackpots,max:3},
+ {id:'chalfan',e:'🥶',title:'추위쯤이야',desc:'혹한 챌린지 10번 도전',trophy:'얼음 메달',gold:200,v:()=>S.stats.chal,max:10},
+ {id:'chalpro',e:'👑',title:'혹한의 왕',desc:'혹한 챌린지 15문제 연속 맞히기',trophy:'눈꽃 왕관',gold:400,v:()=>S.stats.chalBest,max:15},
+ {id:'scholar',e:'📚',title:'척척박사',desc:'구역 퀴즈 500개 맞히기',trophy:'두꺼운 백과사전',gold:500,v:()=>S.stats.correct,max:500},
+ {id:'streak',e:'🔥',title:'멈출 수 없어',desc:'구역 퀴즈 20문제 연속 맞히기',trophy:'불꽃 연필',gold:300,v:()=>S.stats.zoneBest,max:20},
+ {id:'gamer',e:'🎮',title:'게임장 단골',desc:'게임장 30판 하기',trophy:'황금 조이스틱',gold:100,v:()=>S.stats.arcade,max:30},
+ {id:'quick',e:'⚡',title:'번개 손가락',desc:'번개 반응 평균 0.3초 안에 성공',trophy:'번개 시계',gold:150,v:()=>{ const b = (S.stats.arcBests||{}).flash; return b && b < 300 ? 1 : 0; },max:1},
+ {id:'land',e:'🏝️',title:'개척자',desc:'섬을 끝까지 넓히기',trophy:'개척 깃발',gold:500,v:()=>S.land||0,max:LAND.length-1},
+ {id:'builder',e:'🔨',title:'건축왕',desc:'숲에 건물·장식 60개 놓기',trophy:'황금 망치',gold:300,v:()=>S.buildings.filter(b => b.uid >= 0).length,max:60},
+ {id:'green',e:'🌍',title:'초록 지구 지킴이',desc:'환경 점수 3000 만들기',trophy:'초록 지구본',gold:400,v:()=>envScore(),max:3000},
+ {id:'xmas',e:'🎄',title:'메리 크리스마스',desc:'크리스마스트리 5그루 놓기',trophy:'황금 오너먼트',gold:200,v:()=>count('xtree')+count('xtreebig'),max:5},
+ {id:'xmasall',e:'🎅',title:'크리스마스 수집가',desc:'크리스마스 소품 8가지 모두 놓기',trophy:'산타 모자',gold:300,v:()=>['candycane','wreath','stocking','candle','ornament','snowglobe','reindeer','bellarch','giftpile','gingerhouse'].filter(id => count(id) > 0).length,max:8},
+ {id:'rich',e:'💎',title:'숲속 부자',desc:'사치품 3가지 놓기',trophy:'다이아 반지',gold:500,v:()=>ITEMS.filter(i => i.cat === 'lux' && count(i.id) > 0).length,max:3},
+ {id:'florist',e:'💐',title:'꽃집 주인',desc:'화단에 서로 다른 꽃 6가지 피우기',trophy:'꽃다발',gold:200,v:()=>new Set(S.buildings.filter(b => b.id === 'flowerbed' && b.flower).map(b => b.flower)).size,max:6},
 ];
 function checkAchs(){
   let changed = false;
@@ -598,6 +625,7 @@ function drawBody(g, b){
       let hx = bx + W*.5; if(b.rot) hx = 2*base[0] - hx; const hy = bottom - H + H*.36, s = W*.95, dur = S.weather === 'wind' ? 1600 : 3600;
       const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, holder);
       sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
+    if(b.id === 'ecolodge' && S.eco.gifts > 0) readyBadge(g, base[0], bottom - H - 10, `🎁 선물 ${S.eco.gifts}`);
     } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
     if(tree && litNow){ sv('circle', {cx:base[0], cy:bottom-H*.93, r:W*.18, fill:'url(#glow)'}, g);
       if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_tree_star){ const sz = W*.2; sv('image', {href:ART_DATA.fx_tree_star, x:base[0]-sz/2, y:bottom-H*.93-sz/2, width:sz, height:sz, class:'tstar'}, g); } }
@@ -836,6 +864,7 @@ function tapBuilding(b){
   if(b.id === 'greenhouse') return tapGreenhouse(b);
   if(b.id === 'evergreen'){ if(b.cones > 0){ S.res.pinecone += b.cones; S.stats.cones += b.cones; toast(`🌰 솔방울 ${b.cones}개를 주웠어요`); b.cones = 0; sndCoin(); afterChange(); } else toast('🌲 아직 솔방울이 없어요'); return; }
   if(b.id === 'cabin') return bulkHarvest();
+  if(b.id === 'ecolodge') return lodgePanel();
   if(b.id === 'flowerbed') return tapFlowerbed(b);
   if(b.id === 'balloon'){ S.stats.balloons++; toast('🎈 공기를 데우니 둥실! 부피가 커졌어요'); beep(880,.1); afterChange(); return; }
   if(b.id === 'snowman'){ toast('⛄ 안녕! 춥지만 즐거운 밤이야'); return; }
@@ -934,21 +963,21 @@ function treePanel(b){
   }
   if(S.ending < 3){
     const ok = food() >= 50 && S.res.compost >= 10;
-    const m = modal(`<h2>🌟 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 긴 밤이 끝나고 새해 첫 해가 떠올라요.</p>
+    const m = modal(`<h2>🌟 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 세계수가 따스한 기운을 되찾을 거예요.</p>
       <p style="line-height:1.8;margin-bottom:12px">🥬 채소 + 🌰 솔방울: <b>${food()}</b> / 50<br>🟤 거름: <b>${S.res.compost}</b> / 10</p>
-      <button class="mbtn" id="sun" ${ok?'':'disabled'}>☀️ 새해 첫 해 부르기</button>`);
+      <button class="mbtn" id="sun" ${ok?'':'disabled'}>🌸 따스한 기운 불어넣기</button>`);
     m.querySelector('#sun').onclick = () => {
       m.close(); let need = 50; const v = Math.min(vegTotal(), need); payVeg(v); need -= v; S.res.pinecone -= need; S.res.compost -= 10;
       S.ending = 3; afterChange(); endingSun();
     };
     return;
   }
-  modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>긴 밤이 끝나고 새해가 밝았어요. 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
+  modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요! 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적과 도감을 모아 보세요.</p>`);
 }
-function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
+function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
 function bulkHarvest(){
   let v = 0, c = 0; const got = {};
-  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
+  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
   S.res.pinecone += c; S.stats.cones += c;
   if(v + c === 0) return toast('🛖 지금은 거둘 것이 없어요');
   S.stats.bulk++; sndCoin(); toast(`🛖 한 번에 수확! ${Object.entries(got).map(([k,n]) => RES[k].e + n).join(' ')} 🌰${c}`); afterChange();
@@ -1024,7 +1053,7 @@ function askZone(){
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
     if(sel === q.a){
       sndOK(); const zone = session.zone;
-      S.quiz[zone]++; session.streak++; session.solved++;
+      S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if((zone===1 && S.weather==='clear' && S.night) || (zone===4 && S.weather==='snow')) amt *= 2;
       if(auroraOn()) amt *= 2;
@@ -1111,7 +1140,7 @@ function renderSky(){
     sv('circle', {cx:W*.88, cy:H*.13, r:30, fill:'#fff6da'}, gD);
     [[.28,.16,1],[.58,.10,.8],[.78,.24,.7]].forEach(([x,y,k]) => { const g = sv('g', {transform:`translate(${W*x} ${H*y}) scale(${k})`, opacity:.9}, gD);
       [[-46,8,40,20],[0,0,56,30],[44,8,40,20],[-14,-14,34,24],[20,-12,30,20]].forEach(([cx,cy,rx,ry]) => sv('ellipse', {cx, cy, rx, ry, fill:'url(#sk-cloud)'}, g)); });
-  } else { // 새해 첫 해: 지평선에 큰 해
+  } else { // 마지막 단계: 따스한 햇살
     sv('circle', {cx:W*.5+48, cy:H*.98, r:230, fill:'url(#sk-sun)', opacity:.9}, gD);
     sv('circle', {cx:W*.5+48, cy:H*.98, r:100, fill:'#ffe3a1'}, gD);
   }
@@ -1184,6 +1213,7 @@ function bgmWant(){
 }
 function bgmTick(){
   if(!BGM.started || typeof BGM_DATA === 'undefined') return;
+  if(document.hidden){ Object.values(BGM.el).forEach(a => { if(!a.paused) a.pause(); }); return; } // 다른 앱·탭으로 가면 멈춰요
   const want = BGM.on ? bgmWant() : null;
   const duck = document.querySelector('#modals .quiz') ? .45 : 1;
   if(want && !BGM.el[want] && BGM_DATA[want]){ const a = new Audio(BGM_DATA[want]); a.loop = true; a.volume = 0; BGM.el[want] = a; }
@@ -1201,6 +1231,7 @@ function setupBgm(){
   document.addEventListener('pointerdown', start, {once:true, capture:true});
   const b = $('#bgm-btn'); if(b) b.onclick = e => { e.stopPropagation(); BGM.on = !BGM.on; try{ localStorage.setItem('sciforest2_bgm', BGM.on ? 'on' : 'off'); }catch(e){} bgmButton(); toast(BGM.on ? '🎵 배경음악을 켰어요' : '배경음악을 껐어요'); };
   bgmButton(); setInterval(bgmTick, 100);
+  document.addEventListener('visibilitychange', () => { if(document.hidden) Object.values(BGM.el).forEach(a => a.pause()); else bgmTick(); });
 }
 
 function cycleTick(){
@@ -1447,6 +1478,14 @@ function slotPanel(i){
   if(h.id === 'h_bear'){ S.stats.bearTaps++; toast('🐻💤 쿨쿨... 겨울잠 자는 중이니 깨우지 말아 주세요!'); afterChange(); return; }
   const m = modal(`<div style="text-align:center">${pic(h.id, '', 140)}</div><h2>${h.e} ${h.name}</h2><p style="margin-bottom:6px">${ROLE_NAME[h.role]} · ${h.desc}</p><p style="font-size:13px;margin-bottom:14px;color:#6b5940">치우면 들인 골드의 절반(🪙${Math.floor(h.cost/2)})을 돌려받아요.</p><button class="mbtn sub" id="rm">🧹 치우기</button>`);
   m.querySelector('#rm').onclick = () => { S.eco.slots[i] = null; S.gold += Math.floor(h.cost/2); m.close(); afterChange(); };
+}
+function lodgePanel(){
+  const E = S.eco, c = ecoCounts(), st = E.status === 'good' ? '😊 좋음' : E.status === 'bad' ? '😟 위험' : E.status === 'none' ? '아직 비어 있어요' : '🙂 보통';
+  const m = modal(`<div class="pnl-head"><span class="pic">${pic('ecolodge','🏕️',54)}</span><div><h2>🏕️ 생태 관찰소</h2><p>생태 숲 균형: <b>${st}</b> · 생산자 ${c.p} · 소비자 ${c.c1 + (c.c2||0)} · 분해자 ${c.d}</p></div></div>
+    <p style="margin:10px 0;font-size:14px">${E.gifts ? `동물들이 놓고 간 선물이 <b>🎁 ${E.gifts}개</b> 있어요!` : E.good ? '균형이 좋으면 동물들이 가끔 선물을 놓고 가요.' : '생태 숲 균형이 "좋음"이면 동물들이 선물을 놓고 가요.'}</p>
+    <div class="row" style="gap:8px"><button class="mbtn" id="lg-g" style="flex:1" ${E.gifts?'':'disabled'}>🎁 선물 모두 받기</button><button class="mbtn sub" id="lg-go" style="flex:1">🌳 생태 숲으로 가기</button></div>`, 'panel');
+  m.querySelector('#lg-g').onclick = () => { const n = E.gifts; for(let k = 0; k < n; k++) openGift(); m.close(); };
+  m.querySelector('#lg-go').onclick = () => { closeModals(); go('eco'); };
 }
 function openGift(){
   if(S.eco.gifts < 1) return; S.eco.gifts--;
@@ -1712,7 +1751,7 @@ function testCharge(){ S.gold += 5000; Object.keys(RES).forEach(k => { if(!RES[k
   sndFan(); toast('🧪 테스트 충전! 🪙+5000 · 모든 자원 +50 · 빛 +300', 'gold', 3000); afterChange(); }
 function jumpQuest(n){
   n = Math.max(1, Math.min(QUESTS.length - 1, n));
-  // 별 점등·첫 해 엔딩은 이동한 단계에 맞춰 켜고 꺼요
+  // 별 점등·꽃봉오리 엔딩은 이동한 단계에 맞춰 켜고 꺼요
   if(n <= qAt('q_lit')){ S.treeLit = false; S.ending = 0; }
   else { S.treeLit = true; S.ending = n <= qAt('q_sun') ? 2 : 3; }
   S.questStep = n; S.qReady = false; S.qbase = {}; startQuest(); afterChange(); render(); save();
@@ -1725,7 +1764,7 @@ function testTools(){
     <div class="lbl" style="margin:14px 0 6px;font-weight:800">📜 퀘스트 단계로 이동 (앞뒤 모두)</div>
     <div class="row" style="gap:8px"><select id="tt-q" style="flex:1;font-size:15px;padding:8px;border-radius:10px">${opts}</select><button class="mbtn" id="tt-go">이동</button></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="mbtn sub" id="tt-prev" style="flex:1">◀ 이전 퀘스트</button><button class="mbtn sub" id="tt-next" style="flex:1">다음 퀘스트 ▶</button></div>
-    <p style="font-size:12px;color:#55678f;margin-top:8px">숲에 지은 건물·자원은 그대로 두고 퀘스트만 바뀌어요. 세계수 별과 새해 첫 해는 고른 단계에 맞춰 켜지거나 꺼져요.</p>
+    <p style="font-size:12px;color:#55678f;margin-top:8px">숲에 지은 건물·자원은 그대로 두고 퀘스트만 바뀌어요. 세계수 별과 꽃봉오리 엔딩은 고른 단계에 맞춰 켜지거나 꺼져요.</p>
     <button class="mbtn sub" id="tt-reset" style="width:100%;margin-top:12px;color:#b91c1c">🗑️ 저장 지우고 처음부터</button>`);
   m.querySelector('#tt-ch').onclick = () => { testCharge(); };
   m.querySelector('#tt-go').onclick = () => { closeModals(); jumpQuest(+m.querySelector('#tt-q').value); };
@@ -1897,7 +1936,7 @@ function endingStar(){
   sndFan();
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'rgba(11,16,48,.92)';
   const hasE = typeof ART_DATA !== 'undefined' && ART_DATA['story/end_star.png'];
-  e.innerHTML = `${hasE ? `<img class="endimg" src="${ART_DATA['story/end_star.png']}" alt="">` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div>`}<div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 긴 밤을 끝내 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
+  e.innerHTML = `${hasE ? `<img class="endimg" src="${ART_DATA['story/end_star.png']}" alt="">` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px;filter:drop-shadow(0 0 24px #fde68a)">⭐</span></div>`}<div class="big">꼭대기 별이 켜졌어요!</div><div class="txt">모은 별빛과 산소, 구름으로 만든 빛이 세계수를 밝혔어요.<br>💎 제작소에 사치품이 열렸어요.<br>이제 식량과 거름을 모아 세계수에 따스한 기운을 불어넣어 볼까요?</div><button class="mbtn" id="eok">계속하기</button>`;
   document.body.appendChild(e); e.querySelector('#eok').onclick = () => { e.remove(); render(); };
 }
 function endingSun(){
@@ -1905,13 +1944,13 @@ function endingSun(){
   const e = document.createElement('div'); e.id = 'ending'; e.style.background = 'linear-gradient(180deg,#0b1030,#2c2a58)';
   const AE = k => typeof ART_DATA !== 'undefined' && ART_DATA['story/'+k];
   e.innerHTML = `${AE('end_sun.png') ? `<div class="endstack"><img class="endimg" id="e1" src="${AE('end_star.png')}" alt=""><img class="endimg" id="e2" src="${AE('end_sun.png')}" alt="" style="opacity:0"><img class="endimg" id="bud" src="${AE('end_seed.png')}" alt="" style="opacity:0"></div>` : `<div class="tree">🌲<span style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:60px">⭐</span><span id="bud" style="position:absolute;right:-10px;top:40px;font-size:34px;opacity:0;transition:opacity 2s">🌸</span></div>`}
-    <div class="big" id="et">가장 긴 밤이 끝나고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">${AE('end_seed.png') ? '' : '🌰'}</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
+    <div class="big" id="et">세계수가 따스한 기운을 되찾고...</div><div class="txt" id="ex"></div><span class="seed" id="seed" style="left:52%;top:46%;opacity:0">${AE('end_seed.png') ? '' : '🌰'}</span><button class="mbtn hidden" id="eok">나의 숲으로</button>`;
   document.body.appendChild(e);
   setTimeout(() => { e.style.background = 'linear-gradient(180deg,#3d5ea8 0%,#8aa6d8 40%,#f6c38b 80%,#ffd79a 100%)'; }, 600);
-  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 새해 첫 해가 떠올랐어요!'; const e1 = e.querySelector('#e1'), e2 = e.querySelector('#e2'); if(e2){ e2.style.opacity = 1; e1.style.opacity = 0; } }, 2200);
+  setTimeout(() => { e.querySelector('#et').textContent = '☀️ 구름 사이로 따스한 햇살이 비쳤어요!'; const e1 = e.querySelector('#e1'), e2 = e.querySelector('#e2'); if(e2){ e2.style.opacity = 1; e1.style.opacity = 0; } }, 2200);
   setTimeout(() => { e.querySelector('#bud').style.opacity = 1; const e2 = e.querySelector('#e2'); if(e2) e2.style.opacity = 0; }, 4400);
   setTimeout(() => { const s = e.querySelector('#seed'); s.style.opacity = 1; setTimeout(() => { s.style.left = '110%'; s.style.top = '10%'; }, 100);
-    e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>그리고 작은 씨앗 하나가 바람을 타고 숲 밖으로 날아갔어요.<br>씨앗은 어디에 내려앉을까요? 봄은 곧 올 거예요.';
+    e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>눈 녹은 자리엔 새싹이 고개를 내밀고, 작은 씨앗 하나가 바람을 타고 날아갔어요.<br>꽁꽁 얼었던 숲에도… 이제 봄이 오려나 봐요.';
     e.querySelector('#eok').classList.remove('hidden'); }, 5200);
   e.querySelector('#eok').onclick = () => { e.remove(); stageChanged(); render(); };
 }
@@ -1973,17 +2012,18 @@ const STORY = [
   {img:'s1_tree.png', bg:'bg.jpg', text:'그렇게 모은 힘으로 마침내 세계수가 깨어났어요!', veil:'radial-gradient(circle,rgba(255,244,190,.35),transparent 65%)', dx:'0', dy:'-1%'},
   {img:'s1_house.png', bg:'bg.jpg', text:'숲에는 다시 초록빛 생명이 가득해졌답니다.', dx:'-1%', dy:'0'},
   {blackout:true, duration:1.2},
-  {night:true, snow:true, emo:'🌲', img2:'s2_season.png', text:'그리고 계절이 바뀌었어요…', veil:'rgba(10,14,40,.2)'},
-  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'숲에 1년 중 가장 긴 밤이 찾아왔어요.', veil:'rgba(5,8,25,.45)', dark:true},
-  {night:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'추위에 지친 세계수는 다시 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
-  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
-  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 가장 긴 밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+  {night:true, snow:true, emo:'🌲', img2:'s2_season.png', text:'그런데 그해 겨울, 매서운 한파가 몰아쳤어요.', veil:'rgba(10,14,40,.2)'},
+  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'눈보라가 그치지 않고, 숲은 꽁꽁 얼어붙었어요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'추위에 지친 세계수는 깊은 잠에 빠져 버렸어요. 해가 바뀌어도 겨울은 끝나지 않았지요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 깨워 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울 숲 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
 // 과학의숲 1을 안 해 본 친구용: 지난 이야기 없이 바로 겨울 숲에서 시작
 const STORY_NEW = [
-  {night:true, snow:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'생명이 가득하던 숲에 끝나지 않는 겨울이 찾아와 세계수가 잠들었어요.', veil:'rgba(5,8,25,.35)', dark:true},
-  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 밝혀 줄 수 있을까요?'},
-  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울밤 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
+  {night:true, snow:true, emo:'🌲', img2:'s2_sleep.png', zz:true, text:'생명이 가득하던 숲에 매서운 한파가 몰아쳐, 세계수가 깊은 잠에 빠졌어요.', veil:'rgba(5,8,25,.35)', dark:true},
+  {night:true, snow:true, emo:'🌙', img2:'s2_longnight.png', text:'해가 바뀌어도 숲은 꽁꽁 언 겨울 그대로예요.', veil:'rgba(5,8,25,.45)', dark:true},
+  {night:true, emo:'✨', img2:'s2_gather.png', text:'별빛과 공기, 구름을 모아 세계수를 깨워 줄 수 있을까요?'},
+  {night:true, emo:'⭐', img2:'end_star.png', text:'{name}의 겨울 숲 이야기, 지금 시작!', veil:'radial-gradient(circle,rgba(253,230,138,.3),transparent 60%)'}
 ];
 const storyFor = () => S.playedS1 === false ? STORY_NEW : STORY;
 const TYPE_SPEED = 22;
@@ -2039,11 +2079,11 @@ function playStory(done, STORY = storyFor()){
 const stayOpen = bg => bg.addEventListener('pointerdown', e => { if(e.target === bg) e.stopImmediatePropagation(); }, true); // 바깥을 눌러도 안 닫히게
 function intro(){
   const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 과학의숲 2</h2>
-    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">눈 덮인 겨울 숲, 세계수가 잠들어 있어요.<br>별빛과 공기, 구름을 모아 잠든 세계수를 밝히고<br>새해 첫 해를 불러 주세요!</p>
+    <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">한파에 꽁꽁 언 겨울 숲, 세계수가 깊이 잠들어 있어요.<br>별빛과 공기, 구름을 모아<br>잠든 세계수를 깨워 주세요!</p>
     <input class="q-input" id="nm" maxlength="10" placeholder="우리 숲 이름을 지어 주세요 (최대 10자)">
     <button class="mbtn" id="go" style="width:100%">🌙 시작하기</button>`);
   m.querySelector('.x').remove(); stayOpen(m);
-  const begin = () => playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner(S.playedS1 === false ? '끝나지 않는 겨울, 세계수가 잠들어 있어요.' : '숲에 1년 중 가장 긴 밤이 찾아왔어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); });
+  const begin = () => playStory(() => { S.introSeen = true; S.gold = 100; startQuest(); render(); save(); banner('❄️ 한파에 숲이 꽁꽁 얼고, 세계수가 잠들어 있어요.'); toast('📜 첫 퀘스트: 🗺️ 탐험에서 별빛 언덕으로 가 보세요'); });
   // 시작하기 → 과학의숲 1을 해 봤는지 묻고, 그에 맞는 이야기로
   m.querySelector('#go').onclick = () => {
     S.name = m.querySelector('#nm').value.trim() || '별빛 숲'; m.remove();
@@ -2163,7 +2203,7 @@ function init(){
   document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
   // 밤·낮은 자동으로 바뀌어요. 표시만 하고, 직접 바꾸기는 오르골 룰렛으로만 (누르면 안내)
-  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별을 관측하는 긴 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
+  ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별을 관측하는 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 바로 바꾸고 싶으면 날씨 오르골 룰렛을 돌려 보세요'));
   $('#btn-zoom').onclick = () => { if(S.zoom > 1.01){ S.zoom = 1; S.panX = S.panY = 0; applyView(); } else { const r = $('#map').getBoundingClientRect(); zoomAt(1.8, r.x + r.width/2, r.y + r.height/2); } save(); };
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
@@ -2180,7 +2220,7 @@ function init(){
   if(S.weatherAt === 0) S.weatherAt = now() + 60e3;
   go('forest');
   if(DEMO) banner('🧪 체험용 숲 · 모든 단계를 끝낸 상태예요 (학생 기록과 따로 저장)');
-  else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['숲에 1년 중 가장 긴 밤이 찾아왔어요.','✨ 숲에 별이 가득 찼어요.','🌅 하늘 끝이 조금씩 밝아지고 있어요.','☀️ 새해 첫 해가 떠오른 숲이에요.'][skyStage()]); }
+  else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['❄️ 한파에 잠든 겨울 숲이에요.','✨ 숲에 별빛이 가득 찼어요.','🌤️ 숲에 조금씩 포근한 기운이 돌아요.','🌸 봄이 오려나 봐요. 꽃봉오리 맺힌 숲이에요.'][skyStage()]); }
   if(!S.cycT0) setPhase(S.night !== false);
   setInterval(tick, 1000); setInterval(cycleTick, 1000); setupBgm();
   requestAnimationFrame(animShoot);

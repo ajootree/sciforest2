@@ -152,11 +152,12 @@ const ITEMS = [
   // 발전기
   {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'공기 10 + 산소 5를 넣으면 💡빛 80. 산소는 불이 잘 타도록 도와줘요!',gen:{inp:{air:10,oxygen:5},light:80}},
   {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'공기 10 + 구름 5를 넣으면 💡빛 80. 바람 부는 날엔 1.5배!',gen:{inp:{air:10,cloud:5},light:80}},
-  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 새해 첫 해를 불러요.'},
+  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 거름으로 따스한 기운을 불어넣어요.'},
   {id:'musicbox',cat:'power',name:'날씨 오르골',e:'🎶',w:2,d:2,h:30,c:['#f5b8e0','#d98bc4','#b86ba8'],cost:{gold:500,vapor:20},unlockQ:'q_power',env:30,desc:'태엽을 감으면 다이얼이 돌아가며 시간과 날씨가 바뀌어요. 한 번에 구름 2개.'},
   // 농사·채집
   {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
   {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
+  {id:'ecolodge',cat:'farm',name:'생태 관찰소',e:'🏕️',w:2,d:2,h:0,cost:{gold:300},unlockQ:'q_eco2',env:40,desc:'생태 숲 소식을 숲에서 바로 봐요. 동물 선물을 받고, 생태 숲으로 바로 갈 수 있어요.'},
   {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
   {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',bed:true,w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
   // 크리스마스·겨울 장식
@@ -166,6 +167,18 @@ const ITEMS = [
   {id:'gift',cat:'deco',name:'선물 상자',e:'🎁',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'무엇이 들었을까?'},
   {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'공기를 데우면 부피가 커져 둥실 떠올라요.'},
   {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
+  // 🎄 크리스마스 소품 (꾸미기)
+  {id:'candycane',cat:'deco',name:'지팡이 사탕',e:'🍬',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'빨갛고 하얀 줄무늬 사탕 지팡이.'},
+  {id:'wreath',cat:'deco',name:'크리스마스 리스',e:'🎀',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:15,desc:'솔잎과 빨간 리본으로 만든 둥근 리스.'},
+  {id:'stocking',cat:'deco',name:'양말 걸이',e:'🧦',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:12,desc:'선물을 기다리는 빨간 양말들.'},
+  {id:'candle',cat:'deco',name:'촛불 랜턴',e:'🕯️',w:1,d:1,h:0,cost:{gold:140},unlockQ:'q_green',env:12,desc:'눈밭을 따뜻하게 비추는 촛불.'},
+  {id:'ornament',cat:'deco',name:'반짝이 장식공',e:'🎊',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:15,desc:'알록달록 커다란 트리 장식공 더미.'},
+  {id:'snowglobe',cat:'deco',name:'스노볼',e:'🔮',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:25,desc:'흔들면 눈이 내리는 작은 유리 구슬.'},
+  {id:'reindeer',cat:'deco',name:'루돌프 사슴',e:'🦌',w:1,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'빨간 코가 반짝이는 사슴.'},
+  {id:'bellarch',cat:'deco',name:'종 아치',e:'🔔',w:2,d:1,h:0,cost:{gold:450},unlockQ:'q_green',env:40,desc:'금빛 종이 달린 눈꽃 아치. 회전할 수 있어요.'},
+  {id:'giftpile',cat:'deco',name:'선물 산더미',e:'🎁',w:2,d:2,h:0,cost:{gold:500},unlockQ:'q_green',env:50,desc:'리본 달린 선물 상자가 산처럼 쌓였어요.'},
+  {id:'gingerhouse',cat:'deco',name:'진저브레드 하우스',e:'🍪',w:2,d:2,h:0,cost:{gold:600},unlockQ:'q_green',env:60,desc:'과자와 사탕으로 지은 달콤한 집.'},
+  {id:'xtreebig',cat:'deco',name:'광장 대형 트리',e:'🎄',w:2,d:2,h:0,cost:{gold:900},unlockQ:'q_green',env:90,desc:'별과 전구가 가득한 커다란 크리스마스트리.'},
   // 사치품 (별 점등 후)
   {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:3,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:20000},env:300,desc:'오로라 빛 물줄기가 솟는 분수.'},
   {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
@@ -173,7 +186,12 @@ const ITEMS = [
   {id:'lux_sled',cat:'lux',name:'보석 썰매',e:'🛷',w:3,d:2,h:8,c:['#f0abfc','#d946ef','#a21caf'],cost:{gold:20000},env:300,desc:'보석이 촘촘히 박힌 썰매.'},
   {id:'lux_dtree',cat:'lux',name:'별빛 다이아몬드 트리',e:'💎',w:3,d:3,h:8,c:['#e0e7ff','#c7d2fe','#a5b4fc'],cost:{gold:30000},env:400,desc:'잎마다 다이아몬드가 반짝이는 궁극의 트리.'},
   {id:'lux_dragon',cat:'lux',name:'용자리 수호룡',e:'🐉',w:3,d:3,h:10,c:['#a78bfa','#7c3aed','#5b21b6'],cost:{gold:20000},env:300,desc:'북쪽 하늘 용자리의 수호룡.'},
-  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'}
+  {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'},
+  {id:'lux_village',cat:'lux',name:'크리스마스 마을',e:'🏘️',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'불 켜진 작은 집들이 모인 눈 덮인 마을.'},
+  {id:'lux_globe',cat:'lux',name:'거대 스노볼',e:'🔮',w:3,d:3,h:0,cost:{gold:20000},env:300,desc:'사람도 들어갈 만한 커다란 스노볼. 안에서 눈이 내려요.'},
+  {id:'lux_carousel',cat:'lux',name:'겨울 회전목마',e:'🎠',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'전구가 반짝이는 눈꽃 회전목마.'},
+  {id:'lux_tunnel',cat:'lux',name:'빛 터널',e:'✨',w:3,d:2,h:0,cost:{gold:20000},env:300,desc:'전구 수천 개로 만든 반짝이는 터널.'},
+  {id:'lux_cake',cat:'lux',name:'초대형 통나무 케이크',e:'🎂',w:2,d:2,h:0,cost:{gold:15000},env:200,desc:'부쉬 드 노엘! 통나무 모양 초코 케이크.'},
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},
@@ -226,4 +244,4 @@ const ORGEL_WHY = {
 // 섬 크기(칸): 처음 14×14에서 시작해 골드를 내고 넓혀요 (최대 30×30)
 const LAND = [14, 18, 22, 26, 30];
 const LAND_COST = [0, 300, 1000, 2500, 6000];
-const SKY_STAGES = ['깊은 밤','별이 가득한 밤','새벽빛','새해 첫 해'];
+const SKY_STAGES = ['잠든 겨울','별빛 가득한 숲','포근한 기운','봄의 기척'];
