@@ -202,16 +202,16 @@ const ROLE_NAME = {p:'생산자',c1:'초식',c2:'육식',d:'분해자',w:'겨울
 
 // ---------- 날씨 ----------
 const WEATHER = {
-  clear:{n:'맑은 밤',e:'✨',tip:'별빛 2배'},
+  clear:{n:'맑은 밤',e:'🌌',tip:'별빛 2배'},
   snow:{n:'눈 오는 날',e:'❄️',tip:'수증기 2배'},
   wind:{n:'바람 부는 날',e:'🌬️',tip:'풍차 1.5배'},
-  calm:{n:'고요한 날',e:'🌙',tip:'평온해요'}
+  calm:{n:'고요한 날',e:'🌛',tip:'평온해요'}
 };
 // ---------- 날씨 오르골 ----------
 const ORGEL_COST = {cloud:2};
 const ORGEL_REELS = {
   time:[{k:'night',e:'🌙',n:'밤'},{k:'day',e:'☀️',n:'낮'}],
-  weather:[{k:'clear',e:'✨',n:'맑음'},{k:'snow',e:'❄️',n:'눈'},{k:'wind',e:'🌬️',n:'바람'},{k:'calm',e:'🌙',n:'고요'}],
+  weather:[{k:'clear',e:'🌌',n:'맑음'},{k:'snow',e:'❄️',n:'눈'},{k:'wind',e:'🌬️',n:'바람'},{k:'calm',e:'🌛',n:'고요'}],
   bonus:[{k:'none',e:'🎵',n:'음표',w:50},{k:'ext',e:'⏳',n:'30초 연장',w:30},{k:'star',e:'🌠',n:'별똥별',w:20}]
 };
 const ORGEL_WHY = {

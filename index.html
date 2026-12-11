@@ -576,7 +576,7 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
   <button class="rk ex" data-go="explore">🗺️<span>탐험</span></button>
   <div class="rsep"></div>
   <button class="rk" data-open="build">🛠️<span>제작소</span></button>
-  <button class="rk" data-open="shop">🪙<span>상점</span></button>
+  <button class="rk" data-open="shop">🏪<span>상점</span></button>
   <button class="rk" data-open="bag">🎒<span>가방</span><i class="bdg hidden" id="bdg-bag"></i></button>
   <button class="rk" data-open="ach">🏆<span>업적</span><i class="bdg hidden" id="bdg-ach"></i></button>
   <div style="flex:1"></div>
@@ -813,16 +813,16 @@ const ROLE_NAME = {p:'생산자',c1:'초식',c2:'육식',d:'분해자',w:'겨울
 
 // ---------- 날씨 ----------
 const WEATHER = {
-  clear:{n:'맑은 밤',e:'✨',tip:'별빛 2배'},
+  clear:{n:'맑은 밤',e:'🌌',tip:'별빛 2배'},
   snow:{n:'눈 오는 날',e:'❄️',tip:'수증기 2배'},
   wind:{n:'바람 부는 날',e:'🌬️',tip:'풍차 1.5배'},
-  calm:{n:'고요한 날',e:'🌙',tip:'평온해요'}
+  calm:{n:'고요한 날',e:'🌛',tip:'평온해요'}
 };
 // ---------- 날씨 오르골 ----------
 const ORGEL_COST = {cloud:2};
 const ORGEL_REELS = {
   time:[{k:'night',e:'🌙',n:'밤'},{k:'day',e:'☀️',n:'낮'}],
-  weather:[{k:'clear',e:'✨',n:'맑음'},{k:'snow',e:'❄️',n:'눈'},{k:'wind',e:'🌬️',n:'바람'},{k:'calm',e:'🌙',n:'고요'}],
+  weather:[{k:'clear',e:'🌌',n:'맑음'},{k:'snow',e:'❄️',n:'눈'},{k:'wind',e:'🌬️',n:'바람'},{k:'calm',e:'🌛',n:'고요'}],
   bonus:[{k:'none',e:'🎵',n:'음표',w:50},{k:'ext',e:'⏳',n:'30초 연장',w:30},{k:'star',e:'🌠',n:'별똥별',w:20}]
 };
 const ORGEL_WHY = {
@@ -1425,7 +1425,7 @@ function drawBody(g, b){
   }
   // 상태 표시
   if(b.uid < 0) return;
-  if(b.id === 'evergreen' && b.cones > 0){ svgText(g, base[0]+16, base[1]-10, 16, '🌰'); if(b.cones>1) badgeNum(g, base[0]+26, base[1]-26, b.cones); }
+  if(b.id === 'evergreen' && b.cones > 0){ svgRich(g, base[0]+16, base[1]-10, 16, '🌰'); if(b.cones>1) badgeNum(g, base[0]+26, base[1]-26, b.cones); }
   const it2 = it;
   if(it2.recipe){
     const topY = base[1] - it2.h - 40;
@@ -1436,10 +1436,26 @@ function drawBody(g, b){
     }
   }
 }
+// 지도(SVG) 글자 속 이모지·자원 표시를 그림 아이콘으로 바꿔 그리기
+function svgRich(parent, x, y, size, txt, extra={}){
+  if(typeof ART_DATA === 'undefined' || !EMO_RE){ return svgText(parent, x, y, size, txt, extra); }
+  const segs = []; let last = 0, m; EMO_RE.lastIndex = 0;
+  while((m = EMO_RE.exec(txt))){ if(m.index > last) segs.push({t:txt.slice(last, m.index)}); segs.push({i:ART_DATA[EMO_ICON[m[1]]]}); last = m.index + m[0].length; }
+  if(last < txt.length) segs.push({t:txt.slice(last)});
+  if(!segs.some(sg => sg.i)) return svgText(parent, x, y, size, txt, extra);
+  const cw = ch => /[ㄱ-힝]/.test(ch) ? size*.98 : size*.6, iw = size*1.35;
+  segs.forEach(sg => sg.w = sg.i ? iw : [...sg.t].reduce((a,c) => a + cw(c), 0));
+  let cx = x - segs.reduce((a,sg) => a + sg.w, 0)/2;
+  segs.forEach(sg => {
+    if(sg.i) sv('image', {href:sg.i, x:cx, y:y - iw/2, width:iw, height:iw, class:extra.class||''}, parent);
+    else svgText(parent, cx + sg.w/2, y, size, sg.t, extra);
+    cx += sg.w;
+  });
+}
 function readyBadge(g, x, y, txt, col='#7BA876'){
   const w = txt.length*10 + 18;
   sv('rect', {x:x-w/2, y:y-12, width:w, height:24, rx:12, fill:col, class:'ready-badge'}, g);
-  svgText(g, x, y+1, 12, txt, {fill: col==='#7BA876' ? '#111' : '#fff', 'font-weight':800, class:'ready-badge'});
+  svgRich(g, x, y+1, 12, txt, {fill: col==='#7BA876' ? '#111' : '#fff', 'font-weight':800, class:'ready-badge'});
 }
 function badgeNum(g, x, y, n){ sv('circle',{cx:x,cy:y,r:9,fill:'#ef4444'},g); svgText(g,x,y+1,11,String(n),{fill:'#fff','font-weight':800}); }
 
@@ -1656,13 +1672,13 @@ function treePanel(b){
     const ok = S.light >= 1000;
     const m = modal(`<h2>🌲 잠든 세계수</h2><p style="margin-bottom:10px">별빛 등불과 봄바람 풍차로 빛을 모아 꼭대기 별을 켜 주세요.</p>
       <div class="pbar" style="height:14px"><div style="width:${Math.min(100,S.light/10)}%;background:#fbbf24"></div></div><p style="margin:8px 0 14px;font-weight:800">💡 ${fmt(S.light)} / 1000</p>
-      <button class="mbtn" id="lit" ${ok?'':'disabled'}>⭐ 꼭대기 별 켜기</button>`);
+      <button class="mbtn" id="lit" ${ok?'':'disabled'}>🌟 꼭대기 별 켜기</button>`);
     m.querySelector('#lit').onclick = () => { m.close(); S.light -= 1000; S.treeLit = true; S.ending = Math.max(S.ending, 2); afterChange(); endingStar(); };
     return;
   }
   if(S.ending < 3){
     const ok = food() >= 50 && S.res.compost >= 10;
-    const m = modal(`<h2>⭐ 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 긴 밤이 끝나고 새해 첫 해가 떠올라요.</p>
+    const m = modal(`<h2>🌟 별이 켜진 세계수</h2><p style="margin-bottom:10px">마지막으로 식량과 거름을 바치면 긴 밤이 끝나고 새해 첫 해가 떠올라요.</p>
       <p style="line-height:1.8;margin-bottom:12px">🥬 채소 + 🌰 솔방울: <b>${food()}</b> / 50<br>🟤 거름: <b>${S.res.compost}</b> / 10</p>
       <button class="mbtn" id="sun" ${ok?'':'disabled'}>☀️ 새해 첫 해 부르기</button>`);
     m.querySelector('#sun').onclick = () => {
@@ -1901,7 +1917,7 @@ function renderTop(){
   $('#t-name').textContent = S.name || '내 숲';
   $('#t-gold').textContent = fmt(S.gold);
   $('#t-env').textContent = fmt(envScore());
-  $('#t-light').textContent = S.treeLit ? '⭐ 별 점등 완료' : `💡 빛 ${fmt(S.light)}/1000`;
+  $('#t-light').textContent = S.treeLit ? '🌟 별 점등 완료' : `💡 빛 ${fmt(S.light)}/1000`;
   $('#t-lightbar').style.width = (S.treeLit ? 100 : Math.min(100, S.light/10)) + '%';
   const q = curQuest();
   if(q){
@@ -2046,7 +2062,7 @@ function renderExplore(){
     if(n.k === 'forest') sv('rect', {x:n.x-tw/2, y:n.y-36, width:tw, height:32, rx:16, fill:'#5aa9e6', stroke:'#fff', 'stroke-width':2}, g);
     svgText(g, n.x, n.y-19, 15, n.t, {fill: n.k === 'forest' ? '#fff' : '#1f3d6b', 'font-weight':900});
     sv('rect', {x:n.x-subw/2, y:n.y-2, width:subw, height:20, rx:10, fill:n.lock?'rgba(71,85,105,.9)':'rgba(230,240,252,.95)', stroke:n.lock?'none':'#a9c4e6', 'stroke-width':1.2}, g);
-    svgText(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#2f5f9e', 'font-weight':700});
+    svgRich(g, n.x, n.y+8.5, 11, sub, {fill:n.lock?'#fff':'#2f5f9e', 'font-weight':700});
     g.addEventListener('click', () => {
       if(n.lock) return toast('🔒 ' + n.why, 'warn');
       if(n.k === 'forest') return go('forest');
@@ -2456,7 +2472,7 @@ function tick(){
 const ART = {};
 // ---------- 이모지 → 그림 아이콘 (기기마다 모양이 달라지거나 깨지지 않게) ----------
 const EMO_ICON = {'✨':'res_starlight','⭐':'res_constel','🍂':'res_leaf','🟤':'res_compost','🫧':'res_air','💨':'res_oxygen',
-  '🌫':'res_vapor','☁':'res_cloud','🌱':'res_seed','🥬':'res_veg','🌰':'res_pinecone','🥗':'res_seed_spinach','🥕':'res_seed_carrot','🫛':'res_seed_radish','🍓':'res_seed_berry','🧄':'res_seed_garlic','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
+  '🌫':'res_vapor','☁':'res_cloud','🌱':'crop_sprout','🏪':'ui_shop','🌌':'wx_clear','🌛':'wx_calm','🌟':'fx_tree_star','🥬':'res_veg','🌰':'res_pinecone','🥗':'res_seed_spinach','🥕':'res_seed_carrot','🫛':'res_seed_radish','🍓':'res_seed_berry','🧄':'res_seed_garlic','🪙':'ic_gold','💡':'ic_light','🌿':'ic_env',
   '🌙':'time_night','☀':'time_day','❄':'wx_snow','🌬':'wx_wind','🎵':'ob_note','⏳':'ob_ext','🌠':'ob_star',
   '🏠':'ui_forest','🐇':'ani_rabbit','🐿':'ani_squirrel','🐦':'ani_sparrow','🦊':'ani_fox','🦉':'ani_owl','🪱':'ani_worm','🐻':'ani_bear','🐸':'ani_frog','🦢':'ani_swan','🎁':'fx_gift','💤':'fx_zz','🗺':'ui_explore','🛠':'ui_build','🎒':'ui_bag','🏆':'ui_ach','✏':'ui_edit','🔍':'ui_zoom'};
 let EMO_RE = null; const TOKEN_EMO = {};
