@@ -576,6 +576,8 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .lk-h span{font-weight:800}.lk-h em{font-style:normal;color:#c2410c;font-size:13.5px}
 .lk-hint{font-size:13.5px;color:#3d4f75;margin:3px 0 8px}
 .lk .mbtn{white-space:nowrap;padding:10px 14px}
+.qacts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.qacts .mbtn{width:100%;font-size:15.5px;padding:11px}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 과학의숲 2는<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -1109,7 +1111,9 @@ function completeQuest(){
 function showNextQuest(nq){ // 이야기·엔딩 화면이 끝난 뒤에 새 퀘스트 창
   if(document.getElementById('ending') || document.getElementById('story')) return setTimeout(() => showNextQuest(nq), 800);
   if(curQuest() !== nq) return;
-  const m = modal(`<div class="nq"><div class="nq-tag">📜 새 퀘스트</div><h2>Q${S.questStep}. ${nq.t}</h2><p>${nq.d}</p>${nq.rw && Object.keys(nq.rw).length ? `<div class="nq-rw">보상 ${rewardText(nq.rw)}</div>` : ''}<button class="mbtn" id="nqok" style="width:100%;margin-top:14px">좋아요!</button></div>`, '', () => checkQuest());
+  const m = modal(`<div class="nq"><div class="nq-tag">📜 새 퀘스트</div><h2>Q${S.questStep}. ${nq.t}</h2><p>${nq.d}</p>${nq.rw && Object.keys(nq.rw).length ? `<div class="nq-rw">보상 ${rewardText(nq.rw)}</div>` : ''}<div class="qacts">${questActions(nq).slice(0,2).map((a,i) => `<button class="mbtn" data-a="${i}">${a.t} ▶</button>`).join('')}<button class="mbtn sub" id="nqok">좋아요!</button></div></div>`, '', () => checkQuest());
+  const acts = questActions(nq);
+  m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModals(); checkQuest(); acts[+b.dataset.a].go(); });
   m.querySelector('#nqok').onclick = () => m.close();
 }
 function deliverQuest(){
@@ -2354,6 +2358,42 @@ function whereToGet(k){
   if(RES[k] && RES[k].buy) return {t:'🏪 상점에서 사기', go:() => openShop(), hint:'상점에서 살 수 있어요'};
   return {t:'🗺️ 탐험하러 가기', go:() => go('explore'), hint:'탐험과 퀘스트에서 모아요'};
 }
+// 퀘스트 창: 할 일을 보고 바로 하러 가기
+function questActions(q){
+  const acts = [], seen = new Set(), add = (t, go) => { if(!seen.has(t)){ seen.add(t); acts.push({t, go}); } };
+  const needs = q.deliver ? Object.entries(q.deliver) : (q.need ? q.need() : []);
+  needs.filter(([k,v]) => amt(k) < v).forEach(([k]) => { const w = whereToGet(k); add(w.t, w.go); });
+  const d = q.d;
+  Object.keys(ZONES).forEach(z => { if(d.includes(ZONES[z].name)) add(`${ZONES[z].e} ${ZONES[z].name} 퀴즈 풀러 가기`, () => { curZone = +z; go('zone'); }); });
+  if(d.includes('1차 자원')) add('🗺️ 탐험 지도로 가기', () => go('explore'));
+  if(d.includes('상점')) add('🏪 상점 가기', () => openShop());
+  if(d.includes('[🏝️ 땅]') || d.includes('섬을')) add('🏝️ 제작소 땅 탭 열기', () => openBuild('land'));
+  if(d.includes('[길]')) add('🛤️ 제작소 길 탭 열기', () => openBuild('path'));
+  if(d.includes('사치품')) add('💎 제작소 사치품 탭 열기', () => openBuild('lux'));
+  [['혹한 챌린지','chal','❄️'],['생태 숲','eco','🌳'],['게임장','arcade','🎮']].forEach(([n,k,e]) => { if(d.includes(n)) add(`${e} ${n} 가기`, () => go(k)); });
+  if(d.includes('환경 점수')) add('🎄 제작소 꾸미기 탭 열기', () => openBuild('deco'));
+  if(d.includes('식량') || d.includes('채소를 누르고')) add('🏡 숲의 온실 보기', () => go('forest'));
+  if(d.includes('솔방울')) add('🌲 숲의 상록수 보기', () => go('forest'));
+  if(d.includes('거름') && !d.includes('퇴비함')){ const b = S.buildings.find(x => x.id === 'compost'); if(b) add('🪱 분해자 퇴비함 열기', () => { go('forest'); tapBuilding(b); }); }
+  if(d.includes('빛') && /\d00/.test(d) && !S.treeLit) ['lantern','windmill'].forEach(id => { const b = S.buildings.find(x => x.id === id); if(b) add(`${itemOf(id).e} ${itemOf(id).name} 열기`, () => { go('forest'); tapBuilding(b); }); });
+  if(d.includes('별똥별')) add('🌠 숲에서 밤하늘 보기', () => { go('forest'); toast('🌠 별똥별이 밤하늘을 지나가면 눌러요!'); });
+  // 이름이 나온 건물: 이미 있으면 눌러서 열고, 없으면 제작소의 그 탭으로
+  ITEMS.slice().sort((a,b) => b.name.length - a.name.length).forEach(it => {
+    const short = it.name.replace(/^(분해자|별빛|봄바람|잠든|통나무|겨울꽃) /, '');
+    if(!(d.includes(it.name) || (short.length >= 2 && d.includes(short)))) return;
+    const b = S.buildings.find(x => x.id === it.id);
+    const build = /놓|짓|지어|심어|늘려|들여/.test(d) && !/눌러|돌려/.test(d);
+    if(b && !build) add(`${it.e} ${it.name} 열기`, () => { go('forest'); tapBuilding(b); });
+    else if(it.cat) add(`🛠️ 제작소에서 ${it.name} 찾기`, () => openBuild(it.cat));
+  });
+  return acts.slice(0, 5);
+}
+function questPopup(q){
+  const acts = questActions(q);
+  const m = modal(`<div class="nq"><div class="nq-tag">📜 지금 퀘스트</div><h2>Q${S.questStep}. ${q.t}</h2><p>${q.d}</p>${q.rw && Object.keys(q.rw).length ? `<div class="nq-rw">보상 ${rewardText(q.rw)}</div>` : ''}
+    ${acts.length ? `<div class="qacts">${acts.map((a,i) => `<button class="mbtn" data-a="${i}">${a.t} ▶</button>`).join('')}</div>` : ''}</div>`);
+  m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModals(); acts[+b.dataset.a].go(); });
+}
 function lackPopup(it){
   const lack = Object.entries(it.cost).filter(([k,v]) => amt(k) < v);
   const m = modal(`<h2>${pic(it.id, it.e, 40)} ${it.name}</h2><p style="margin:4px 0 12px;font-size:15px">재료가 조금 모자라요. <b>모으러 가 볼까요?</b></p>
@@ -2775,7 +2815,7 @@ function init(){
   $('#zone-go').onclick = () => startZoneQuiz(curZone);
   $('#chal-go').onclick = startChallenge;
   $('#arc-go').onclick = startArcade;
-  $('#quest').onclick = e => { const q0 = curQuest(); if(q0 && !q0.deliver && S.qReady) return completeQuest(); if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) modal(`<h2>📜 Q${S.questStep}. ${q.t}</h2><p style="line-height:1.7;margin-bottom:10px">${q.d}</p><p><b>보상:</b> ${rewardText(q.rw)||'없음'}</p>`); };
+  $('#quest').onclick = e => { const q0 = curQuest(); if(q0 && !q0.deliver && S.qReady) return completeQuest(); if(e.target.id === 'deliver') return deliverQuest(); const q = curQuest(); if(q) questPopup(q); };
   $('#who').onclick = () => { const m = modal(`<h2>🌲 ${S.name}</h2><p style="margin-bottom:14px">모여봐요 과학의숲 2</p><button class="mbtn" id="replay">📖 시작 이야기 다시 보기</button>`); m.querySelector('#replay').onclick = () => { m.close(); playStory(); }; };
   $('#shoot').onpointerdown = e => { e.stopPropagation(); catchShoot(); };
   setupMapInput();
